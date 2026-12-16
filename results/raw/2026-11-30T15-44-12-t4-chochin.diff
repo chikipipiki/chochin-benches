@@ -1,0 +1,138 @@
+diff --git a/src/helper/cookie/index.ts b/src/helper/cookie/index.ts
+index 4602a8db..e3a7696a 100644
+--- a/src/helper/cookie/index.ts
++++ b/src/helper/cookie/index.ts
+@@ -138,6 +138,65 @@ export const setSignedCookie = async (
+   c.header('set-cookie', cookie, { append: true })
+ }
+ 
++const isPlainObject = (value: unknown): value is Record<string, unknown> => {
++  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
++    return false
++  }
++  const proto = Object.getPrototypeOf(value)
++  return proto === null || proto === Object.prototype
++}
++
++export const setSignedPayloadCookie = async (
++  c: Context,
++  name: string,
++  payload: Record<string, unknown>,
++  secret: string,
++  opt?: CookieOptions
++): Promise<void> => {
++  if (!isPlainObject(payload)) {
++    throw new TypeError('Cookie payload must be a plain object')
++  }
++  if (typeof secret !== 'string' || secret.length === 0) {
++    throw new Error('Secret must be a non-empty string')
++  }
++  const serialized = JSON.stringify(payload)
++  if (typeof serialized !== 'string' || !serialized.startsWith('{')) {
++    throw new TypeError('Cookie payload must serialize to a JSON object')
++  }
++  await setSignedCookie(c, name, serialized, secret, opt)
++}
++
++export const getSignedPayloadCookie = async (
++  c: Context,
++  name: string,
++  secret: string
++): Promise<Record<string, unknown> | undefined> => {
++  if (typeof name !== 'string' || name.length === 0) {
++    return undefined
++  }
++  if (typeof secret !== 'string' || secret.length === 0) {
++    return undefined
++  }
++  try {
++    const signedValue = await getSignedCookie(c, secret, name)
++    if (typeof signedValue !== 'string') {
++      return undefined
++    }
++    const parsed: unknown = JSON.parse(signedValue, (key, value) => {
++      if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
++        return undefined
++      }
++      return value
++    })
++    if (!isPlainObject(parsed)) {
++      return undefined
++    }
++    return parsed
++  } catch {
++    return undefined
++  }
++}
++
+ export const deleteCookie = (c: Context, name: string, opt?: CookieOptions): string | undefined => {
+   const deletedCookie = getCookie(c, name, opt?.prefix)
+   setCookie(c, name, '', { ...opt, maxAge: 0 })
+diff --git a/src/validator/index.ts b/src/validator/index.ts
+index e5e130ed..9595c9e1 100644
+--- a/src/validator/index.ts
++++ b/src/validator/index.ts
+@@ -3,6 +3,6 @@
+  * Validator for Hono.
+  */
+ 
+-export { validator } from './validator'
+-export type { ValidationFunction } from './validator'
++export { validator, cookiePayloadValidator } from './validator'
++export type { CookiePayloadValidatorOptions, ValidationFunction } from './validator'
+ export type { InferInput } from './utils'
+diff --git a/src/validator/validator.ts b/src/validator/validator.ts
+index 32d64c13..5606dd01 100644
+--- a/src/validator/validator.ts
++++ b/src/validator/validator.ts
+@@ -1,5 +1,5 @@
+ import type { Context } from '../context'
+-import { getCookie } from '../helper/cookie'
++import { getCookie, getSignedPayloadCookie } from '../helper/cookie'
+ import { HTTPException } from '../http-exception'
+ import type { Env, MiddlewareHandler, TypedResponse, ValidationTargets, FormValue } from '../types'
+ import type { BodyData } from '../utils/body'
+@@ -172,6 +172,43 @@ export const validator = <
+   }
+ }
+ 
++export interface CookiePayloadValidatorOptions<T> {
++  cookieName: string
++  secret: string
++  validate: (data: Record<string, unknown>, c: Context) => T | Response | Promise<T | Response>
++}
++
++export const cookiePayloadValidator = <T>(
++  options: CookiePayloadValidatorOptions<T>
++): MiddlewareHandler => {
++  if (!options || typeof options.cookieName !== 'string' || options.cookieName.length === 0) {
++    throw new Error('cookiePayloadValidator requires a non-empty "cookieName" string')
++  }
++  if (typeof options.secret !== 'string' || options.secret.length === 0) {
++    throw new Error('cookiePayloadValidator requires a non-empty "secret" string')
++  }
++  if (typeof options.validate !== 'function') {
++    throw new Error('cookiePayloadValidator requires a "validate" function')
++  }
++
++  const { cookieName, secret, validate } = options
++
++  return async function cookiePayloadValidator(c, next) {
++    const data = await getSignedPayloadCookie(c, cookieName, secret)
++    if (data === undefined) {
++      throw new HTTPException(400, { message: 'Invalid or missing signed cookie payload' })
++    }
++
++    const res = await validate(data, c)
++    if (res instanceof Response) {
++      return res
++    }
++
++    c.req.addValidatedData('cookie', res as never)
++    await next()
++  }
++}
++
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ export type ExtractValidatorOutput<VF> = VF extends (value: any, c: any) => infer R
+   ? R extends Promise<infer PR>

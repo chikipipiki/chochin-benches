@@ -1,0 +1,34 @@
+diff --git a/adapters/aws-lambda/src/handler.test.ts b/adapters/aws-lambda/src/handler.test.ts
+index 90f93a24..cf7c6a4b 100644
+--- a/adapters/aws-lambda/src/handler.test.ts
++++ b/adapters/aws-lambda/src/handler.test.ts
+@@ -113,6 +113,12 @@ describe('isContentTypeBinary', () => {
+     ['APPLICATION/VND.APPLE.INSTALLER+XML', true],
+     ['APPLICATION/JSON', false],
+     ['TEXT/PLAIN', false],
++    ['text/plain; charset=shift_jis', true],
++    ['text/html; charset="Shift_JIS"', true],
++    ['application/json; charset=iso-8859-1', true],
++    ['text/plain;charset=utf8', false],
++    ['text/plain; charset="utf-8"', false],
++    ['text/plain; x-charset=shift_jis', false],
+   ])('Should determine whether %s it is binary', (mimeType: string, expected: boolean) => {
+     expect(defaultIsContentTypeBinary(mimeType)).toBe(expected)
+   })
+diff --git a/adapters/lambda-edge/src/handler.test.ts b/adapters/lambda-edge/src/handler.test.ts
+index 4e77a91a..9de877f0 100644
+--- a/adapters/lambda-edge/src/handler.test.ts
++++ b/adapters/lambda-edge/src/handler.test.ts
+@@ -30,6 +30,12 @@ describe('isContentTypeBinary', () => {
+     ['APPLICATION/VND.APPLE.INSTALLER+XML', true],
+     ['APPLICATION/JSON', false],
+     ['TEXT/PLAIN', false],
++    ['text/plain; charset=shift_jis', true],
++    ['text/html; charset="Shift_JIS"', true],
++    ['application/json; charset=iso-8859-1', true],
++    ['text/plain;charset=utf8', false],
++    ['text/plain; charset="utf-8"', false],
++    ['text/plain; x-charset=shift_jis', false],
+   ])('Should determine whether %s it is binary', (mimeType: string, expected: boolean) => {
+     expect(isContentTypeBinary(mimeType)).toBe(expected)
+   })

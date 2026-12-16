@@ -1,0 +1,191 @@
+diff --git a/build/declaration-emit.test.ts b/build/declaration-emit.test.ts
+index a399ad23..784b0ba3 100644
+--- a/build/declaration-emit.test.ts
++++ b/build/declaration-emit.test.ts
+@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
+ const compiler = createRequire(import.meta.url).resolve('typescript/bin/tsc')
+ const packageRoot = fileURLToPath(new URL('..', import.meta.url))
+ 
+-const compileFixture = (name: string) => {
++const compileFixture = (name: string, tsconfig = 'tsconfig.json') => {
+   // The fixture must live outside this package: inside it, tsc can always reach
+   // `dist/*` with a relative path, so it never sees the package as a consumer does.
+   const project = mkdtempSync(join(tmpdir(), `hono-${name}-`))
+@@ -23,7 +23,7 @@ const compileFixture = (name: string) => {
+ 
+     return spawnSync(
+       process.execPath,
+-      [compiler, '--project', project, '--outDir', join(project, 'out')],
++      [compiler, '--project', join(project, tsconfig), '--outDir', join(project, 'out')],
+       { encoding: 'utf8' }
+     )
+   } finally {
+@@ -48,4 +48,10 @@ describe('published declarations', () => {
+     expect(result.stdout + result.stderr).toBe('')
+     expect(result.status).toBe(0)
+   })
++
++  it('apply hono/jwk module augmentation without hono/jwt', { timeout: 30_000 }, () => {
++    const result = compileFixture('module-augmentation', 'tsconfig.jwk.json')
++    expect(result.stdout + result.stderr).toBe('')
++    expect(result.status).toBe(0)
++  })
+ })
+diff --git a/build/fixtures/module-augmentation/index.ts b/build/fixtures/module-augmentation/index.ts
+index 865e5d18..31a5029f 100644
+--- a/build/fixtures/module-augmentation/index.ts
++++ b/build/fixtures/module-augmentation/index.ts
+@@ -1,4 +1,5 @@
+ import { Hono } from 'hono'
++import 'hono/jwk'
+ import 'hono/jwt'
+ import 'hono/language'
+ import 'hono/request-id'
+diff --git a/src/middleware/jwk/index.test.ts b/src/middleware/jwk/index.test.ts
+index bfbe1bcc..aa14e5e7 100644
+--- a/src/middleware/jwk/index.test.ts
++++ b/src/middleware/jwk/index.test.ts
+@@ -1,6 +1,8 @@
+ import { HttpResponse, http } from 'msw'
+ import { setupServer } from 'msw/node'
++import { expectTypeOf } from 'vitest'
+ import { jwk } from '.'
++import type { JwtVariables } from '.'
+ import { setSignedCookie } from '../../helper/cookie'
+ import { Hono } from '../../hono'
+ import { HTTPException } from '../../http-exception'
+@@ -1132,4 +1134,43 @@ describe('JWK', () => {
+       )
+     })
+   })
++
++  describe('Type tests', () => {
++    it('Should infer unknown for jwtPayload by default', () => {
++      const app = new Hono()
++
++      app.get('/', (c) => {
++        const payload = c.get('jwtPayload')
++        expectTypeOf(payload).toEqualTypeOf<unknown>()
++        return c.json({ hasPayload: !!payload })
++      })
++    })
++
++    it('Should infer correct payload type when JwtVariables<T> is specified', () => {
++      type User = {
++        id: string
++        email: string
++        isAdmin: boolean
++      }
++
++      const app = new Hono<{ Variables: JwtVariables<User> }>()
++
++      app.get('/', (c) => {
++        const payload = c.var.jwtPayload
++        expectTypeOf(payload).toEqualTypeOf<User>()
++        return c.json(payload)
++      })
++    })
++
++    it('Should infer any when JwtVariables is used without type parameter in Variables', () => {
++      const app = new Hono<{ Variables: JwtVariables }>()
++
++      app.get('/', (c) => {
++        const payload = c.var.jwtPayload
++        // eslint-disable-next-line @typescript-eslint/no-explicit-any
++        expectTypeOf(payload).toEqualTypeOf<any>()
++        return c.json(payload)
++      })
++    })
++  })
+ })
+diff --git a/src/middleware/jwk/index.ts b/src/middleware/jwk/index.ts
+index f4066e00..7785a50a 100644
+--- a/src/middleware/jwk/index.ts
++++ b/src/middleware/jwk/index.ts
+@@ -1 +1,8 @@
++import type { JwtVariables } from './jwk'
++export type { JwtVariables }
+ export { jwk } from './jwk'
++import type {} from '../..'
++
++declare module '../..' {
++  interface ContextVariableMap extends JwtVariables<unknown> {}
++}
+diff --git a/src/middleware/jwk/jwk.ts b/src/middleware/jwk/jwk.ts
+index 8760bf6a..77244334 100644
+--- a/src/middleware/jwk/jwk.ts
++++ b/src/middleware/jwk/jwk.ts
+@@ -14,6 +14,8 @@ import type { AsymmetricAlgorithm } from '../../utils/jwt/jwa'
+ import type { HonoJsonWebKey } from '../../utils/jwt/jws'
+ import type { VerifyOptions } from '../../utils/jwt/jwt'
+ 
++export type { JwtVariables } from '../../utils/jwt/types'
++
+ /**
+  * JWK Auth Middleware for Hono.
+  *
+diff --git a/src/middleware/jwt/jwt.ts b/src/middleware/jwt/jwt.ts
+index eb3c8c77..a5f53be9 100644
+--- a/src/middleware/jwt/jwt.ts
++++ b/src/middleware/jwt/jwt.ts
+@@ -14,10 +14,7 @@ import type { SignatureAlgorithm } from '../../utils/jwt/jwa'
+ import type { SignatureKey } from '../../utils/jwt/jws'
+ import type { VerifyOptions } from '../../utils/jwt/jwt'
+ 
+-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+-export type JwtVariables<T = any> = {
+-  jwtPayload: T
+-}
++export type { JwtVariables } from '../../utils/jwt/types'
+ 
+ /**
+  * JWT Auth Middleware for Hono.
+diff --git a/src/utils/jwt/types.ts b/src/utils/jwt/types.ts
+index 05c6f649..ef7803d1 100644
+--- a/src/utils/jwt/types.ts
++++ b/src/utils/jwt/types.ts
+@@ -153,4 +153,9 @@ export type JWTPayload = {
+   aud?: string | string[]
+ }
+ 
++// eslint-disable-next-line @typescript-eslint/no-explicit-any
++export type JwtVariables<T = any> = {
++  jwtPayload: T
++}
++
+ export type { HonoJsonWebKey } from './jws'
+
++++ b/build/fixtures/module-augmentation/jwk.ts
+import { Hono } from 'hono'
+import 'hono/jwk'
+
+// `hono/jwk` sets `jwtPayload` on the context and must augment `ContextVariableMap`
+// without importing `hono/jwt`.
+export const app = new Hono().get('/', (c) => {
+  const jwtPayload: unknown = c.get('jwtPayload')
+  return c.json({ jwtPayload: !!jwtPayload })
+})
+
++++ b/build/fixtures/module-augmentation/tsconfig.jwk.json
+{
+  "extends": "./tsconfig.json",
+  "include": ["jwk.ts"]
+}
+
++++ b/runtime-tests/deno/jwk.test.ts
+import { assertEquals } from '@std/assert'
+import { Hono } from '../../src/hono.ts'
+import { jwk } from '../../src/middleware/jwk/index.ts'
+
+Deno.test('JWK Authentication middleware', async () => {
+  const app = new Hono()
+  app.use('/auth/*', jwk({ keys: [], allow_anon: true, alg: ['RS256'] }))
+  app.get('/auth/*', (c) => {
+    const jwtPayload: unknown = c.get('jwtPayload')
+    return c.json(jwtPayload ?? { anon: true })
+  })
+
+  const res = await app.request('http://localhost/auth/a')
+  assertEquals(res.status, 200)
+  assertEquals(await res.json(), { anon: true })
+})

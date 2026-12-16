@@ -1,0 +1,101 @@
+diff --git a/src/helper/cookie/index.ts b/src/helper/cookie/index.ts
+index 4602a8db..31ca86e7 100644
+--- a/src/helper/cookie/index.ts
++++ b/src/helper/cookie/index.ts
+@@ -138,6 +138,43 @@ export const setSignedCookie = async (
+   c.header('set-cookie', cookie, { append: true })
+ }
+ 
++export const setSignedPayloadCookie = async (
++  c: Context,
++  name: string,
++  payload: Record<string, unknown>,
++  secret: string,
++  opt?: CookieOptions
++): Promise<void> => {
++  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
++    throw new TypeError('Payload must be a plain object')
++  }
++  const serialized = JSON.stringify(payload)
++  await setSignedCookie(c, name, serialized, secret, opt)
++}
++
++export const getSignedPayloadCookie = async (
++  c: Context,
++  name: string,
++  secret: string
++): Promise<Record<string, unknown> | undefined> => {
++  if (!name || !secret) {
++    return undefined
++  }
++  try {
++    const raw = await getSignedCookie(c, secret, name)
++    if (typeof raw !== 'string') {
++      return undefined
++    }
++    const parsed: unknown = JSON.parse(raw)
++    if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
++      return parsed as Record<string, unknown>
++    }
++    return undefined
++  } catch {
++    return undefined
++  }
++}
++
+ export const deleteCookie = (c: Context, name: string, opt?: CookieOptions): string | undefined => {
+   const deletedCookie = getCookie(c, name, opt?.prefix)
+   setCookie(c, name, '', { ...opt, maxAge: 0 })
+diff --git a/src/validator/index.ts b/src/validator/index.ts
+index e5e130ed..1b1baca3 100644
+--- a/src/validator/index.ts
++++ b/src/validator/index.ts
+@@ -3,6 +3,6 @@
+  * Validator for Hono.
+  */
+ 
+-export { validator } from './validator'
++export { cookiePayloadValidator, validator } from './validator'
+ export type { ValidationFunction } from './validator'
+ export type { InferInput } from './utils'
+diff --git a/src/validator/validator.ts b/src/validator/validator.ts
+index 32d64c13..f05435e8 100644
+--- a/src/validator/validator.ts
++++ b/src/validator/validator.ts
+@@ -1,5 +1,5 @@
+ import type { Context } from '../context'
+-import { getCookie } from '../helper/cookie'
++import { getCookie, getSignedPayloadCookie } from '../helper/cookie'
+ import { HTTPException } from '../http-exception'
+ import type { Env, MiddlewareHandler, TypedResponse, ValidationTargets, FormValue } from '../types'
+ import type { BodyData } from '../utils/body'
+@@ -172,6 +172,29 @@ export const validator = <
+   }
+ }
+ 
++export const cookiePayloadValidator = <T>(options: {
++  cookieName: string
++  secret: string
++  validate: (data: Record<string, unknown>, c: Context) => T | Response | Promise<T | Response>
++}): MiddlewareHandler => {
++  return async (c, next) => {
++    const data = await getSignedPayloadCookie(c, options.cookieName, options.secret)
++    if (data === undefined) {
++      throw new HTTPException(400, { message: 'Invalid or missing signed cookie' })
++    }
++
++    const res = await options.validate(data, c)
++
++    if (res instanceof Response) {
++      return res
++    }
++
++    c.req.addValidatedData('cookie', res as never)
++
++    await next()
++  }
++}
++
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ export type ExtractValidatorOutput<VF> = VF extends (value: any, c: any) => infer R
+   ? R extends Promise<infer PR>

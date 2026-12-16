@@ -1,0 +1,31 @@
+{
+  "name": "chochin-benches",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "author": "chikipipiki",
+  "description": "Reproducible real-PR evaluation suites comparing baseline, hierarchical docs trees, and Chochin path-scoped ADR hooks on coding agents.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chikipipiki/chochin-benches.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "run": "tsx scripts/run.ts",
+    "grade": "tsx scripts/grade.ts",
+    "compile:docs-tree": "tsx scripts/compile-docs-tree.ts",
+    "compile:monolithic": "tsx scripts/compile-monolithic.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "chochin": "^1.0.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.11",
+    "yaml": "^2.9.0"
+  }
+}

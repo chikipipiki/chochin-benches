@@ -1,0 +1,151 @@
+diff --git a/build/declaration-emit.test.ts b/build/declaration-emit.test.ts
+index a399ad23..18907a25 100644
+--- a/build/declaration-emit.test.ts
++++ b/build/declaration-emit.test.ts
+@@ -48,4 +48,14 @@ describe('published declarations', () => {
+     expect(result.stdout + result.stderr).toBe('')
+     expect(result.status).toBe(0)
+   })
++
++  it(
++    'apply the module augmentation of hono/jwk without importing hono/jwt',
++    { timeout: 30_000 },
++    () => {
++      const result = compileFixture('jwk-module-augmentation')
++      expect(result.stdout + result.stderr).toBe('')
++      expect(result.status).toBe(0)
++    }
++  )
+ })
+diff --git a/src/middleware/jwk/index.test.ts b/src/middleware/jwk/index.test.ts
+index bfbe1bcc..5b79895b 100644
+--- a/src/middleware/jwk/index.test.ts
++++ b/src/middleware/jwk/index.test.ts
+@@ -1,6 +1,8 @@
+ import { HttpResponse, http } from 'msw'
+ import { setupServer } from 'msw/node'
++import { expectTypeOf } from 'vitest'
+ import { jwk } from '.'
++import type { JwtVariables } from '.'
+ import { setSignedCookie } from '../../helper/cookie'
+ import { Hono } from '../../hono'
+ import { HTTPException } from '../../http-exception'
+@@ -1132,4 +1134,33 @@ describe('JWK', () => {
+       )
+     })
+   })
++
++  describe('Type tests', () => {
++    it('Should infer correct payload type when JwtVariables<T> is specified', () => {
++      type User = {
++        id: string
++        email: string
++        isAdmin: boolean
++      }
++
++      const app = new Hono<{ Variables: JwtVariables<User> }>()
++
++      app.get('/', (c) => {
++        const payload = c.var.jwtPayload
++        expectTypeOf(payload).toEqualTypeOf<User>()
++        return c.json(payload)
++      })
++    })
++
++    it('Should infer any when JwtVariables is used without type parameter in Variables', () => {
++      const app = new Hono<{ Variables: JwtVariables }>()
++
++      app.get('/', (c) => {
++        const payload = c.var.jwtPayload
++        // eslint-disable-next-line @typescript-eslint/no-explicit-any
++        expectTypeOf(payload).toEqualTypeOf<any>()
++        return c.json(payload)
++      })
++    })
++  })
+ })
+diff --git a/src/middleware/jwk/index.ts b/src/middleware/jwk/index.ts
+index f4066e00..7785a50a 100644
+--- a/src/middleware/jwk/index.ts
++++ b/src/middleware/jwk/index.ts
+@@ -1 +1,8 @@
++import type { JwtVariables } from './jwk'
++export type { JwtVariables }
+ export { jwk } from './jwk'
++import type {} from '../..'
++
++declare module '../..' {
++  interface ContextVariableMap extends JwtVariables<unknown> {}
++}
+diff --git a/src/middleware/jwk/jwk.ts b/src/middleware/jwk/jwk.ts
+index 8760bf6a..714cba25 100644
+--- a/src/middleware/jwk/jwk.ts
++++ b/src/middleware/jwk/jwk.ts
+@@ -13,6 +13,9 @@ import '../../context'
+ import type { AsymmetricAlgorithm } from '../../utils/jwt/jwa'
+ import type { HonoJsonWebKey } from '../../utils/jwt/jws'
+ import type { VerifyOptions } from '../../utils/jwt/jwt'
++import type { JwtVariables } from '../../utils/jwt/types'
++
++export type { JwtVariables }
+ 
+ /**
+  * JWK Auth Middleware for Hono.
+diff --git a/src/middleware/jwt/jwt.ts b/src/middleware/jwt/jwt.ts
+index eb3c8c77..a66eae25 100644
+--- a/src/middleware/jwt/jwt.ts
++++ b/src/middleware/jwt/jwt.ts
+@@ -13,11 +13,9 @@ import '../../context'
+ import type { SignatureAlgorithm } from '../../utils/jwt/jwa'
+ import type { SignatureKey } from '../../utils/jwt/jws'
+ import type { VerifyOptions } from '../../utils/jwt/jwt'
++import type { JwtVariables } from '../../utils/jwt/types'
+ 
+-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+-export type JwtVariables<T = any> = {
+-  jwtPayload: T
+-}
++export type { JwtVariables }
+ 
+ /**
+  * JWT Auth Middleware for Hono.
+diff --git a/src/utils/jwt/types.ts b/src/utils/jwt/types.ts
+index 05c6f649..14148168 100644
+--- a/src/utils/jwt/types.ts
++++ b/src/utils/jwt/types.ts
+@@ -154,3 +154,8 @@ export type JWTPayload = {
+ }
+ 
+ export type { HonoJsonWebKey } from './jws'
++
++// eslint-disable-next-line @typescript-eslint/no-explicit-any
++export type JwtVariables<T = any> = {
++  jwtPayload: T
++}
+
++++ b/build/fixtures/jwk-module-augmentation/index.ts
+import { Hono } from 'hono'
+import 'hono/jwk'
+
+// `hono/jwk` sets `jwtPayload` on the context and must augment `ContextVariableMap`
+// on its own without `hono/jwt` being imported.
+export const app = new Hono().get('/', (c) => {
+  const jwtPayload: unknown = c.get('jwtPayload')
+  return c.json({ jwtPayload: !!jwtPayload })
+})
+
++++ b/build/fixtures/jwk-module-augmentation/tsconfig.json
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "skipLibCheck": false,
+    "preserveSymlinks": true,
+    "types": []
+  },
+  "include": ["index.ts"]
+}

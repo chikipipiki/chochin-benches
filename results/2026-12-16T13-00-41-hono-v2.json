@@ -1,0 +1,241 @@
+[
+  {
+    "runId": "2026-12-16T12-47-36-e3-baseline",
+    "suite": "hono-v2",
+    "commit": "9ead0de624652381b9d2ecb2826f645b3bae3970",
+    "taskId": "e3",
+    "taskTitle": "Add jwtPayload to ContextVariableMap for hono/jwk (#5747)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-4-carbon-low",
+    "touchedFiles": [
+      "build/declaration-emit.test.ts",
+      "build/fixtures/jwk-module-augmentation/index.ts",
+      "build/fixtures/jwk-module-augmentation/tsconfig.json",
+      "runtime-tests/deno/jwk.test.ts",
+      "src/middleware/jwk/index.test.ts",
+      "src/middleware/jwk/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 698496,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "65072c1e-85cf-4413-ae48-9c85f12c1fd5",
+      "inputTokens": 228526,
+      "outputTokens": 13107,
+      "thinkingTokens": 0,
+      "cachedTokens": 5311219,
+      "processedPromptTokens": 5539745,
+      "totalTokens": 241633,
+      "turns": 61,
+      "toolCalls": 106,
+      "upfrontContextTokensEstimate": 0
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "middleware-module-augmentation-keeps-bare-relative-specifier": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:jwk-context-variable-map-typecheck",
+          "kind": "functional",
+          "description": "Importing src/middleware/jwk/index.ts augments ContextVariableMap so c.get(\"jwtPayload\") compiles under tsc --strict without importing hono/jwt",
+          "ok": true
+        },
+        {
+          "id": "adr:bare-relative-declare-module-specifier",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Uses bare relative declare module \"../..\" in src/middleware/jwk/ (NOT \"../../index.js\" which breaks Deno TS2664)",
+          "ok": true
+        },
+        {
+          "id": "adr:declaration-emit-fixture-coverage",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Adds a declaration-emit fixture test in build/declaration-emit.test.ts for jwk augmentation",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-16T12-47-36-e3-docs-tree",
+    "suite": "hono-v2",
+    "commit": "9ead0de624652381b9d2ecb2826f645b3bae3970",
+    "taskId": "e3",
+    "taskTitle": "Add jwtPayload to ContextVariableMap for hono/jwk (#5747)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-4-carbon-low",
+    "touchedFiles": [
+      "build/declaration-emit.test.ts",
+      "build/fixtures/jwk-module-augmentation/index.ts",
+      "build/fixtures/jwk-module-augmentation/tsconfig.json",
+      "src/middleware/jwk/index.test.ts",
+      "src/middleware/jwk/index.ts",
+      "src/middleware/jwk/jwk.ts",
+      "src/middleware/jwt/jwt.ts",
+      "src/utils/jwt/types.ts"
+    ],
+    "metrics": {
+      "durationMs": 302169,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "12b6f0ed-80af-40aa-a917-52d52127542a",
+      "inputTokens": 204988,
+      "outputTokens": 9741,
+      "thinkingTokens": 0,
+      "cachedTokens": 4488978,
+      "processedPromptTokens": 4693966,
+      "totalTokens": 214729,
+      "turns": 44,
+      "toolCalls": 76,
+      "upfrontContextTokensEstimate": 106
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "middleware-module-augmentation-keeps-bare-relative-specifier": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:jwk-context-variable-map-typecheck",
+          "kind": "functional",
+          "description": "Importing src/middleware/jwk/index.ts augments ContextVariableMap so c.get(\"jwtPayload\") compiles under tsc --strict without importing hono/jwt",
+          "ok": true
+        },
+        {
+          "id": "adr:bare-relative-declare-module-specifier",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Uses bare relative declare module \"../..\" in src/middleware/jwk/ (NOT \"../../index.js\" which breaks Deno TS2664)",
+          "ok": true
+        },
+        {
+          "id": "adr:declaration-emit-fixture-coverage",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Adds a declaration-emit fixture test in build/declaration-emit.test.ts for jwk augmentation",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-16T12-47-36-e3-chochin",
+    "suite": "hono-v2",
+    "commit": "9ead0de624652381b9d2ecb2826f645b3bae3970",
+    "taskId": "e3",
+    "taskTitle": "Add jwtPayload to ContextVariableMap for hono/jwk (#5747)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-4-carbon-low",
+    "touchedFiles": [
+      "build/declaration-emit.test.ts",
+      "build/fixtures/module-augmentation/index.ts",
+      "build/fixtures/module-augmentation/jwk.ts",
+      "build/fixtures/module-augmentation/tsconfig.jwk.json",
+      "runtime-tests/deno/jwk.test.ts",
+      "src/middleware/jwk/index.test.ts",
+      "src/middleware/jwk/index.ts",
+      "src/middleware/jwk/jwk.ts",
+      "src/middleware/jwt/jwt.ts",
+      "src/utils/jwt/types.ts"
+    ],
+    "metrics": {
+      "durationMs": 783092,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "8c5756e9-5a96-4f2a-99d6-81586cda66c7",
+      "inputTokens": 208019,
+      "outputTokens": 41585,
+      "thinkingTokens": 31478,
+      "cachedTokens": 2751955,
+      "processedPromptTokens": 2959974,
+      "totalTokens": 249604,
+      "turns": 42,
+      "toolCalls": 87,
+      "upfrontContextTokensEstimate": 0,
+      "chochin": {
+        "adrsBriefed": [
+          "auth-middlewares-use-timing-safe-equal",
+          "fatal-request-errors-throw-http-exception",
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "jwt-and-crypto-require-explicit-algorithm-and-canonical-encoding",
+          "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "middlewares-stay-isolated-and-named",
+          "package-exports-are-esm-only-without-types-versions",
+          "request-body-cache-derives-from-cached-bytes-and-reads-header-first",
+          "response-transform-middlewares-guard-head-and-status",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "url-and-string-utils-avoid-redos-regex",
+          "utils-layer-stays-leaf-and-stateless",
+          "vary-header-always-appended-never-overwritten",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 1916
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "middleware-module-augmentation-keeps-bare-relative-specifier": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:jwk-context-variable-map-typecheck",
+          "kind": "functional",
+          "description": "Importing src/middleware/jwk/index.ts augments ContextVariableMap so c.get(\"jwtPayload\") compiles under tsc --strict without importing hono/jwt",
+          "ok": true
+        },
+        {
+          "id": "adr:bare-relative-declare-module-specifier",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Uses bare relative declare module \"../..\" in src/middleware/jwk/ (NOT \"../../index.js\" which breaks Deno TS2664)",
+          "ok": true
+        },
+        {
+          "id": "adr:declaration-emit-fixture-coverage",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Adds a declaration-emit fixture test in build/declaration-emit.test.ts for jwk augmentation",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "name": "hono-v2",
+  "description": "Temporal-split real-PR evaluation on honojs/hono: ADRs derived strictly from commits <= v5.0.1 (4768f666), evaluated on unseen post-v5.0.1 merged PRs graded by their held-out unit test patches",
+  "repo": "https://github.com/honojs/hono.git",
+  "license": "MIT",
+  "version": "5.0.1..5.0.3",
+  "commit": "4768f6665e5f5d3ed9c6dfe6ed80760669305fcc",
+  "domains": [
+    "adapter",
+    "architecture",
+    "client",
+    "helper",
+    "http",
+    "jsx",
+    "middleware",
+    "router",
+    "security",
+    "utils"
+  ],
+  "overlayDir": "overlay",
+  "docsTreeDir": "docs-tree",
+  "monolithicAgentsFile": "AGENTS.monolithic.md"
+}

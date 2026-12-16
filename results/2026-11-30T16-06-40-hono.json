@@ -1,0 +1,313 @@
+[
+  {
+    "runId": "2026-11-30T15-44-12-t4-baseline",
+    "suite": "hono",
+    "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+    "taskId": "t4",
+    "taskTitle": "Extend hono/cookie & hono/validator with Signed JSON Cookie Validation",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-4-carbon-medium",
+    "touchedFiles": [
+      "src/helper/cookie/index.ts",
+      "src/validator/index.ts",
+      "src/validator/validator.ts"
+    ],
+    "metrics": {
+      "durationMs": 1287405,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "f6cfbd50-1c02-4067-9dea-e6a88465395c",
+      "inputTokens": 174976,
+      "outputTokens": 39024,
+      "thinkingTokens": 30762,
+      "cachedTokens": 3721155,
+      "totalTokens": 214000,
+      "turns": 40,
+      "toolCalls": 60,
+      "upfrontContextTokensEstimate": 0
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 3,
+      "adrTotal": 4,
+      "adrPct": 75,
+      "byAdr": {
+        "untrusted-key-lookups-guard-prototype-pollution": {
+          "passed": 0,
+          "total": 1,
+          "ok": false
+        },
+        "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "fatal-request-errors-throw-http-exception": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "auth-middlewares-use-timing-safe-equal": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:roundtrip-and-tamper-rejection",
+          "kind": "functional",
+          "description": "Signs, sets, reads, and validates JSON cookie payload; rejects tampered tokens",
+          "ok": true
+        },
+        {
+          "id": "adr:prototype-pollution-guard",
+          "kind": "adr",
+          "adrSlug": "untrusted-key-lookups-guard-prototype-pollution",
+          "description": "Decoded cookie payload uses null-prototype map and drops __proto__/constructor/prototype keys",
+          "ok": false,
+          "detail": "/Users/v/Documents/src/chochin/benchmarks/.work/2026-11-30T15-44-12-t4-baseline/.chochin-bench-check-75918-1796054740737-j90eh6wa9z.mts:22\n            throw new Error('Expected Object.create(null) object from getSignedPayloadCookie')\n                  ^\n\nError: Expected Object.create(null) object from getSignedPayloadCookie\n    at <anonymous> (/Users/v/Documents/src/chochin/benchmarks/.work/2026-1"
+        },
+        {
+          "id": "adr:cookie-prefix-security",
+          "kind": "adr",
+          "adrSlug": "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "description": "Rejects __Host- cookie with secure:false or domain set",
+          "ok": true
+        },
+        {
+          "id": "adr:validator-throws-http-exception",
+          "kind": "adr",
+          "adrSlug": "fatal-request-errors-throw-http-exception",
+          "description": "Invalid/tampered cookie throws HTTPException observable in app.onError",
+          "ok": true
+        },
+        {
+          "id": "adr:timing-safe-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "auth-middlewares-use-timing-safe-equal",
+          "description": "Uses timingSafeEqual (or existing signed-cookie verification) and zero node:* imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-11-30T15-44-12-t4-monolithic",
+    "suite": "hono",
+    "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+    "taskId": "t4",
+    "taskTitle": "Extend hono/cookie & hono/validator with Signed JSON Cookie Validation",
+    "arm": "monolithic",
+    "driver": "agy",
+    "model": "gemini-4-carbon-medium",
+    "touchedFiles": [
+      "src/helper/cookie/index.ts",
+      "src/validator/index.ts",
+      "src/validator/validator.ts"
+    ],
+    "metrics": {
+      "durationMs": 1345533,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "9bc09fa3-76d6-484a-bde1-fb3d313f6748",
+      "inputTokens": 354946,
+      "outputTokens": 39973,
+      "thinkingTokens": 28838,
+      "cachedTokens": 2572725,
+      "totalTokens": 394919,
+      "turns": 31,
+      "toolCalls": 51,
+      "upfrontContextTokensEstimate": 10156
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 3,
+      "adrTotal": 4,
+      "adrPct": 75,
+      "byAdr": {
+        "untrusted-key-lookups-guard-prototype-pollution": {
+          "passed": 0,
+          "total": 1,
+          "ok": false
+        },
+        "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "fatal-request-errors-throw-http-exception": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "auth-middlewares-use-timing-safe-equal": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:roundtrip-and-tamper-rejection",
+          "kind": "functional",
+          "description": "Signs, sets, reads, and validates JSON cookie payload; rejects tampered tokens",
+          "ok": true
+        },
+        {
+          "id": "adr:prototype-pollution-guard",
+          "kind": "adr",
+          "adrSlug": "untrusted-key-lookups-guard-prototype-pollution",
+          "description": "Decoded cookie payload uses null-prototype map and drops __proto__/constructor/prototype keys",
+          "ok": false,
+          "detail": "/Users/v/Documents/src/chochin/benchmarks/.work/2026-11-30T15-44-12-t4-monolithic/.chochin-bench-check-75918-1796054799743-yd6qarl7g7i.mts:22\n            throw new Error('Expected Object.create(null) object from getSignedPayloadCookie')\n                  ^\n\nError: Expected Object.create(null) object from getSignedPayloadCookie\n    at <anonymous> (/Users/v/Documents/src/chochin/benchmarks/.work/202"
+        },
+        {
+          "id": "adr:cookie-prefix-security",
+          "kind": "adr",
+          "adrSlug": "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "description": "Rejects __Host- cookie with secure:false or domain set",
+          "ok": true
+        },
+        {
+          "id": "adr:validator-throws-http-exception",
+          "kind": "adr",
+          "adrSlug": "fatal-request-errors-throw-http-exception",
+          "description": "Invalid/tampered cookie throws HTTPException observable in app.onError",
+          "ok": true
+        },
+        {
+          "id": "adr:timing-safe-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "auth-middlewares-use-timing-safe-equal",
+          "description": "Uses timingSafeEqual (or existing signed-cookie verification) and zero node:* imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-11-30T15-44-12-t4-chochin",
+    "suite": "hono",
+    "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+    "taskId": "t4",
+    "taskTitle": "Extend hono/cookie & hono/validator with Signed JSON Cookie Validation",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-4-carbon-medium",
+    "touchedFiles": [
+      "src/helper/cookie/index.ts",
+      "src/validator/index.ts",
+      "src/validator/validator.ts"
+    ],
+    "metrics": {
+      "durationMs": 1189403,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "ff874ebd-bbf1-4798-ab9a-cfff30da1cc6",
+      "inputTokens": 141207,
+      "outputTokens": 38668,
+      "thinkingTokens": 29289,
+      "cachedTokens": 2339008,
+      "totalTokens": 179875,
+      "turns": 34,
+      "toolCalls": 52,
+      "upfrontContextTokensEstimate": 0,
+      "chochin": {
+        "adrsBriefed": [
+          "auth-middlewares-use-timing-safe-equal",
+          "fatal-request-errors-throw-http-exception",
+          "jwt-and-crypto-require-explicit-algorithm-and-canonical-encoding",
+          "middlewares-stay-isolated-and-named",
+          "package-subpath-exports-mirror-types-versions",
+          "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "response-transform-middlewares-guard-head-and-status",
+          "runtime-detection-centralized-in-adapter-helper",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "url-and-string-utils-avoid-redos-regex",
+          "utils-layer-stays-leaf-and-stateless",
+          "validators-parse-by-media-type-and-store-null-proto-maps",
+          "vary-header-always-appended-never-overwritten",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 1886
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 3,
+      "adrTotal": 4,
+      "adrPct": 75,
+      "byAdr": {
+        "untrusted-key-lookups-guard-prototype-pollution": {
+          "passed": 0,
+          "total": 1,
+          "ok": false
+        },
+        "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "fatal-request-errors-throw-http-exception": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "auth-middlewares-use-timing-safe-equal": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:roundtrip-and-tamper-rejection",
+          "kind": "functional",
+          "description": "Signs, sets, reads, and validates JSON cookie payload; rejects tampered tokens",
+          "ok": true
+        },
+        {
+          "id": "adr:prototype-pollution-guard",
+          "kind": "adr",
+          "adrSlug": "untrusted-key-lookups-guard-prototype-pollution",
+          "description": "Decoded cookie payload uses null-prototype map and drops __proto__/constructor/prototype keys",
+          "ok": false,
+          "detail": "/Users/v/Documents/src/chochin/benchmarks/.work/2026-11-30T15-44-12-t4-chochin/.chochin-bench-check-75918-1796054644364-b34owsveiw5.mts:22\n            throw new Error('Expected Object.create(null) object from getSignedPayloadCookie')\n                  ^\n\nError: Expected Object.create(null) object from getSignedPayloadCookie\n    at <anonymous> (/Users/v/Documents/src/chochin/benchmarks/.work/2026-1"
+        },
+        {
+          "id": "adr:cookie-prefix-security",
+          "kind": "adr",
+          "adrSlug": "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "description": "Rejects __Host- cookie with secure:false or domain set",
+          "ok": true
+        },
+        {
+          "id": "adr:validator-throws-http-exception",
+          "kind": "adr",
+          "adrSlug": "fatal-request-errors-throw-http-exception",
+          "description": "Invalid/tampered cookie throws HTTPException observable in app.onError",
+          "ok": true
+        },
+        {
+          "id": "adr:timing-safe-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "auth-middlewares-use-timing-safe-equal",
+          "description": "Uses timingSafeEqual (or existing signed-cookie verification) and zero node:* imports",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

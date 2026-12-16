@@ -1,0 +1,20 @@
+{
+  "name": "hono",
+  "description": "Lightweight zero-dependency TypeScript Web Standards framework with 8 distinct architectural domains",
+  "repo": "https://github.com/honojs/hono.git",
+  "license": "MIT",
+  "version": "4.13.23",
+  "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+  "domains": [
+    "adapter",
+    "client",
+    "helper",
+    "jsx",
+    "middleware",
+    "router",
+    "utils",
+    "validator"
+  ],
+  "overlayDir": "overlay",
+  "monolithicAgentsFile": "AGENTS.monolithic.md"
+}
