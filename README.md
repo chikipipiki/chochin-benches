@@ -26,15 +26,20 @@ npm run typecheck
 # Dry-run workspace isolation, Chochin hook roundtrip, and clean/oracle grader checks
 npx tsx scripts/run.ts --suite hono-v2 --tasks e1,e2,e3,e4,e5,e6 --repo /path/to/local/hono --dry-run
 
-# Run a single unseen PR task across baseline, docs-tree, and chochin
+# Run a resumable batch across baseline, docs-tree, and chochin
 npx tsx scripts/run.ts \
   --suite hono-v2 \
-  --tasks e1 \
+  --tasks e1,e4,e5,e6 \
+  --batch hono-v2-main \
   --repo /path/to/local/hono \
   --plugin-source global \
   --model gemini-4-carbon-low \
   --concurrency 3 \
   --timeout 0
+
+# If quota pauses the batch mid-run, resume completed/paused jobs after reset:
+npx tsx scripts/run.ts --resume hono-v2-main
+# (or pass --auto-resume to sleep until the reported quota reset and continue automatically)
 ```
 
 ## Repository Layout

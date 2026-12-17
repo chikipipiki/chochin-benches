@@ -121,24 +121,50 @@ export function parseAgyStreamJson(raw: string): ParsedStats {
   return out
 }
 
+const QUOTA_ERROR_RE = /RESOURCE_EXHAUSTED|Individual quota reached|quota.*reached|\bcode 429\b/i
+
+export function isQuotaErrorText(text: string): boolean {
+  return QUOTA_ERROR_RE.test(text)
+}
+
+export function parseQuotaResetSeconds(text: string): number | undefined {
+  const m = text.match(/Resets in\s+(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/i)
+  if (!m) return undefined
+  const hours = Number(m[1] ?? 0)
+  const mins = Number(m[2] ?? 0)
+  const secs = Number(m[3] ?? 0)
+  const total = hours * 3600 + mins * 60 + secs
+  return total > 0 ? total : undefined
+}
+
 export class AgyDriver implements AgentDriver {
   readonly name = 'agy'
 
   async run(opts: DriverRunOptions): Promise<DriverRunResult> {
     const hasTimeout = opts.timeoutSec > 0
-    const args = [
+    const args: string[] = []
+    if (opts.resumeConversationId) {
+      args.push('--resume', opts.resumeConversationId)
+    }
+    args.push(
       '-p',
       opts.prompt,
       '--output-format',
       'stream-json',
       '--dangerously-skip-permissions',
-    ]
+    )
     if (hasTimeout) args.push('--print-timeout', `${opts.timeoutSec}s`)
     if (opts.model) args.push('--model', opts.model)
     if (opts.effort) args.push('--effort', opts.effort)
 
     mkdirSync(path.dirname(opts.rawLogPath), { recursive: true })
-    const logStream = createWriteStream(opts.rawLogPath, { encoding: 'utf8' })
+    const logStream = createWriteStream(opts.rawLogPath, {
+      encoding: 'utf8',
+      flags: opts.resumeConversationId ? 'a' : 'w',
+    })
+    if (opts.resumeConversationId) {
+      logStream.write(`\n--- RESUME ${new Date().toISOString()} (${opts.resumeConversationId}) ---\n`)
+    }
 
     const started = Date.now()
     const { stdout, stderr, exitCode, timedOut } = await new Promise<{
@@ -201,11 +227,16 @@ export class AgyDriver implements AgentDriver {
     const parsed = parseAgyStreamJson(stdout)
     const printTimedOut =
       timedOut || parsed.finishedReason === 'print_timeout' || stdout.includes('"finished_reason":"print_timeout"')
-    const status: 'ok' | 'timeout' | 'error' = printTimedOut
-      ? 'timeout'
-      : parsed.resultStatus === 'ERROR' || (exitCode !== null && exitCode !== 0)
-        ? 'error'
-        : 'ok'
+    const combinedErrText = `${parsed.errorMessage ?? ''}\n${stderr}\n${stdout.slice(-2000)}`
+    const hitQuota = isQuotaErrorText(combinedErrText)
+    const quotaResetSec = hitQuota ? parseQuotaResetSeconds(combinedErrText) : undefined
+    const status: 'ok' | 'timeout' | 'error' | 'paused_quota' = hitQuota
+      ? 'paused_quota'
+      : printTimedOut
+        ? 'timeout'
+        : parsed.resultStatus === 'ERROR' || (exitCode !== null && exitCode !== 0)
+          ? 'error'
+          : 'ok'
     const processedPromptTokens =
       parsed.inputTokens !== undefined || parsed.cachedTokens !== undefined
         ? (parsed.inputTokens ?? 0) + (parsed.cachedTokens ?? 0)
@@ -218,8 +249,9 @@ export class AgyDriver implements AgentDriver {
         exitCode,
         timedOut: printTimedOut,
         status,
-        errorMessage: parsed.errorMessage,
-        conversationId: parsed.conversationId,
+        errorMessage: parsed.errorMessage ?? (hitQuota ? 'Quota reached' : undefined),
+        quotaResetSec,
+        conversationId: parsed.conversationId ?? opts.resumeConversationId,
         inputTokens: parsed.inputTokens,
         outputTokens: parsed.outputTokens,
         thinkingTokens: parsed.thinkingTokens,

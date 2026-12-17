@@ -92,8 +92,10 @@ export interface RunMetrics {
   durationMs: number
   exitCode: number | null
   timedOut: boolean
-  status: 'ok' | 'timeout' | 'error'
+  status: 'ok' | 'timeout' | 'error' | 'paused_quota'
   errorMessage?: string
+  quotaResetSec?: number
+  resumes?: number
   conversationId?: string
   inputTokens?: number
   outputTokens?: number
@@ -114,6 +116,7 @@ export interface DriverRunOptions {
   model?: string
   effort?: string
   timeoutSec: number
+  resumeConversationId?: string
   env?: Record<string, string>
 }
 

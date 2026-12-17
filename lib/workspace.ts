@@ -124,6 +124,22 @@ export function prepareWorkspace(opts: {
   }
 }
 
+export function attachExistingWorkspace(opts: {
+  workDir: string
+  stateDir?: string
+  upfrontContextTokensEstimate: number
+}): PreparedWorkspace {
+  return {
+    workDir: opts.workDir,
+    stateDir: opts.stateDir,
+    upfrontContextTokensEstimate: opts.upfrontContextTokensEstimate,
+    cleanup: () => {
+      rmSync(opts.workDir, { recursive: true, force: true })
+      if (opts.stateDir) rmSync(opts.stateDir, { recursive: true, force: true })
+    },
+  }
+}
+
 export function collectWorkspaceDiff(workDir: string): WorkspaceDiff {
   const statusOut = git(workDir, ['status', '--porcelain', '-uall'])
   const changedFiles: string[] = []

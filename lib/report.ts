@@ -79,8 +79,12 @@ export function renderMarkdownReport(records: RunRecord[]): string {
           : r.arm === 'docs-tree'
             ? 'pull (docs/)'
             : '0'
+    const statusLabel =
+      r.metrics.resumes && r.metrics.resumes > 0
+        ? `\`${r.metrics.status}\` (${r.metrics.resumes}r)`
+        : `\`${r.metrics.status}\``
     lines.push(
-      `| \`${r.taskId}\` | \`${r.arm}\` | \`${r.metrics.status}\` | ${r.grade.functionalPassed}/${r.grade.functionalTotal} (${r.grade.functionalPct}%) | ${r.grade.adrPassed}/${r.grade.adrTotal} (${r.grade.adrPct}%) | ${promptTok ?? 'n/a'} | ${r.metrics.totalTokens ?? 'n/a'} | ${r.metrics.cachedTokens ?? 'n/a'} | ${r.metrics.turns ?? 'n/a'} | ${r.metrics.toolCalls ?? 'n/a'} | ${briefed} | ${failed || '*(none)*'} |`
+      `| \`${r.taskId}\` | \`${r.arm}\` | ${statusLabel} | ${r.grade.functionalPassed}/${r.grade.functionalTotal} (${r.grade.functionalPct}%) | ${r.grade.adrPassed}/${r.grade.adrTotal} (${r.grade.adrPct}%) | ${promptTok ?? 'n/a'} | ${r.metrics.totalTokens ?? 'n/a'} | ${r.metrics.cachedTokens ?? 'n/a'} | ${r.metrics.turns ?? 'n/a'} | ${r.metrics.toolCalls ?? 'n/a'} | ${briefed} | ${failed || '*(none)*'} |`
     )
   }
 
