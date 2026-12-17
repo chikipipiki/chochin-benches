@@ -1,0 +1,70 @@
+diff --git a/src/router/pattern-router/router.ts b/src/router/pattern-router/router.ts
+index 24b66e24..44069496 100644
+--- a/src/router/pattern-router/router.ts
++++ b/src/router/pattern-router/router.ts
+@@ -1,5 +1,6 @@
+ import type { Params, Result, Router } from '../../router'
+ import { METHOD_NAME_ALL, UnsupportedPathError } from '../../router'
++import { hasNamedGroupOrBackReference } from '../utils'
+ 
+ type Route<T> = [RegExp, string, T] // [pattern, method, handler]
+ 
+@@ -32,7 +33,7 @@ export class PatternRouter<T> implements Router<T> {
+     const parts = (path.match(/\/?(:\w+(?:{(?:(?:{[\d,]+})|[^}])+})?)|\/?[^\/\?]+/g) || []).map(
+       (part) => {
+         const match = part.match(/^\/:([^{]+)(?:{(.*)})?/)
+-        if (match?.[2]?.startsWith('^')) {
++        if (match?.[2] && (match[2].startsWith('^') || hasNamedGroupOrBackReference(match[2]))) {
+           throw new UnsupportedPathError(routePath)
+         }
+         return match
+diff --git a/src/router/reg-exp-router/router.ts b/src/router/reg-exp-router/router.ts
+index fc86759b..76bb609f 100644
+--- a/src/router/reg-exp-router/router.ts
++++ b/src/router/reg-exp-router/router.ts
+@@ -4,7 +4,7 @@ import {
+   METHOD_NAME_ALL,
+   UnsupportedPathError,
+ } from '../../router'
+-import { checkOptionalParameter, createNullObject } from '../utils'
++import { checkOptionalParameter, createNullObject, hasNamedGroupOrBackReference } from '../utils'
+ import type { HandlerData, StaticMap, Matcher, MatcherMap } from './matcher'
+ import { match, emptyParam } from './matcher'
+ import {
+@@ -49,6 +49,9 @@ export class RegExpRouter<T> implements Router<T> {
+   }
+ 
+   #insertPath(method: string, path: string) {
++    if (hasNamedGroupOrBackReference(path)) {
++      throw new UnsupportedPathError(path)
++    }
+     try {
+       this.#tries![method].insert(path, !/\*|\/:/.test(path))
+     } catch (e) {
+diff --git a/src/router/utils.ts b/src/router/utils.ts
+index f3b441f7..0dd4dd3b 100644
+--- a/src/router/utils.ts
++++ b/src/router/utils.ts
+@@ -42,3 +42,22 @@ export const checkOptionalParameter = (path: string): string[] | null => {
+ 
+   return results.filter((v, i, a) => a.indexOf(v) === i)
+ }
++
++// Named capturing groups and backreferences break combined regexps.
++export const hasNamedGroupOrBackReference = (pattern: string): boolean => {
++  for (let i = 0; i < pattern.length; i++) {
++    const c = pattern[i]
++    if (c === '\\') {
++      const n = pattern[++i]
++      if ((n >= '1' && n <= '9') || (n === 'k' && pattern[i + 1] === '<')) {
++        return true
++      }
++    } else if (c === '(' && pattern[i + 1] === '?' && pattern[i + 2] === '<') {
++      const n = pattern[i + 3]
++      if (n !== '=' && n !== '!') {
++        return true
++      }
++    }
++  }
++  return false
++}

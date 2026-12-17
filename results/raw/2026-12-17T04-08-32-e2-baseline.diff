@@ -1,0 +1,72 @@
+diff --git a/src/router.ts b/src/router.ts
+index ec12588a..7855ae00 100644
+--- a/src/router.ts
++++ b/src/router.ts
+@@ -101,3 +101,29 @@ export type Result<T> = [[T, ParamIndexMap][], ParamStash] | [[T, Params][]]
+  * Error class representing an unsupported path error.
+  */
+ export class UnsupportedPathError extends Error {}
++
++export const hasNamedGroupOrBackreference = (source: string): boolean => {
++  let inClass = false
++  for (let i = 0; i < source.length; i++) {
++    const c = source[i]
++    if (c === '\\') {
++      const n = source[i + 1]
++      if (!inClass && n !== undefined && (/[1-9]/.test(n) || (n === 'k' && source[i + 2] === '<'))) {
++        return true
++      }
++      i++
++    } else if (inClass) {
++      if (c === ']') {
++        inClass = false
++      }
++    } else if (c === '[') {
++      inClass = true
++    } else if (c === '(' && source[i + 1] === '?' && source[i + 2] === '<') {
++      const n = source[i + 3]
++      if (n !== '=' && n !== '!') {
++        return true
++      }
++    }
++  }
++  return false
++}
+diff --git a/src/router/pattern-router/router.ts b/src/router/pattern-router/router.ts
+index 24b66e24..9757d055 100644
+--- a/src/router/pattern-router/router.ts
++++ b/src/router/pattern-router/router.ts
+@@ -1,5 +1,5 @@
+ import type { Params, Result, Router } from '../../router'
+-import { METHOD_NAME_ALL, UnsupportedPathError } from '../../router'
++import { METHOD_NAME_ALL, UnsupportedPathError, hasNamedGroupOrBackreference } from '../../router'
+ 
+ type Route<T> = [RegExp, string, T] // [pattern, method, handler]
+ 
+@@ -32,7 +32,7 @@ export class PatternRouter<T> implements Router<T> {
+     const parts = (path.match(/\/?(:\w+(?:{(?:(?:{[\d,]+})|[^}])+})?)|\/?[^\/\?]+/g) || []).map(
+       (part) => {
+         const match = part.match(/^\/:([^{]+)(?:{(.*)})?/)
+-        if (match?.[2]?.startsWith('^')) {
++        if (match?.[2] && (match[2].startsWith('^') || hasNamedGroupOrBackreference(match[2]))) {
+           throw new UnsupportedPathError(routePath)
+         }
+         return match
+diff --git a/src/router/reg-exp-router/node.ts b/src/router/reg-exp-router/node.ts
+index c9be300d..7dabed9e 100644
+--- a/src/router/reg-exp-router/node.ts
++++ b/src/router/reg-exp-router/node.ts
+@@ -1,3 +1,4 @@
++import { hasNamedGroupOrBackreference } from '../../router'
+ import { createNullObject } from '../utils'
+ 
+ export const LABEL_REG_EXP_STR = '[^/]+'
+@@ -83,7 +84,7 @@ export class Node {
+         const name = pattern[1]
+         let regexpStr = pattern[2] || LABEL_REG_EXP_STR
+         if (name && pattern[2]) {
+-          if (regexpStr.startsWith('^')) {
++          if (regexpStr.startsWith('^') || hasNamedGroupOrBackreference(regexpStr)) {
+             throw PATH_ERROR
+           }
+           if (new RegExp(regexpStr).test('')) {

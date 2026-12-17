@@ -1,0 +1,45 @@
+diff --git a/src/router/pattern-router/router.ts b/src/router/pattern-router/router.ts
+index 24b66e24..56940d32 100644
+--- a/src/router/pattern-router/router.ts
++++ b/src/router/pattern-router/router.ts
+@@ -3,6 +3,16 @@ import { METHOD_NAME_ALL, UnsupportedPathError } from '../../router'
+ 
+ type Route<T> = [RegExp, string, T] // [pattern, method, handler]
+ 
++const hasNamedGroupOrBackref = (re: string): boolean => {
++  // escaped chars are consumed as a pair, so `\\(?<a` and `\\\\1` are not misdetected
++  for (const m of re.matchAll(/\\(?:([1-9]|k<)|[^])|\(\?<(?![=!])/g)) {
++    if (m[1] || m[0].startsWith('(')) {
++      return true
++    }
++  }
++  return false
++}
++
+ const emptyParams = Object.create(null)
+ 
+ export class PatternRouter<T> implements Router<T> {
+@@ -32,7 +42,7 @@ export class PatternRouter<T> implements Router<T> {
+     const parts = (path.match(/\/?(:\w+(?:{(?:(?:{[\d,]+})|[^}])+})?)|\/?[^\/\?]+/g) || []).map(
+       (part) => {
+         const match = part.match(/^\/:([^{]+)(?:{(.*)})?/)
+-        if (match?.[2]?.startsWith('^')) {
++        if (match?.[2] && (match[2].startsWith('^') || hasNamedGroupOrBackref(match[2]))) {
+           throw new UnsupportedPathError(routePath)
+         }
+         return match
+diff --git a/src/router/reg-exp-router/node.ts b/src/router/reg-exp-router/node.ts
+index c9be300d..8185457e 100644
+--- a/src/router/reg-exp-router/node.ts
++++ b/src/router/reg-exp-router/node.ts
+@@ -90,6 +90,10 @@ export class Node {
+             // an empty capture is indistinguishable from the handler marker `$()` at match time
+             throw PATH_ERROR
+           }
++          if (/\\(?:[1-9]|k<)|\(\?<(?![=!])/.test(regexpStr.replace(/\\[^1-9k]|\\k(?!<)/g, ''))) {
++            // named capturing groups and backreferences break the combined regexp
++            throw PATH_ERROR
++          }
+           regexpStr = regexpStr.replace(/^\((?!\?:)(?=[^)]+\)$)/, '(?:') // (a|b) => (?:a|b)
+           if (/\((?!\?:)/.test(regexpStr)) {
+             // prefix(?:a|b) is allowed, but prefix(a|b) is not

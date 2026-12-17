@@ -1,0 +1,30 @@
+diff --git a/src/router/pattern-router/router.ts b/src/router/pattern-router/router.ts
+index 24b66e24..fda78649 100644
+--- a/src/router/pattern-router/router.ts
++++ b/src/router/pattern-router/router.ts
+@@ -35,6 +35,10 @@ export class PatternRouter<T> implements Router<T> {
+         if (match?.[2]?.startsWith('^')) {
+           throw new UnsupportedPathError(routePath)
+         }
++        if (match?.[2] && /(?<!\\)(?:\\\\)*(?:\(\?<[^=!]|\\[1-9]|\\k<)/.test(match[2])) {
++          // named groups and backreferences conflict with the generated named group
++          throw new UnsupportedPathError(routePath)
++        }
+         return match
+           ? `/(?<${match[1]}>${match[2] || '[^/]+'})`
+           : part === '/*'
+diff --git a/src/router/reg-exp-router/node.ts b/src/router/reg-exp-router/node.ts
+index c9be300d..2f5b2850 100644
+--- a/src/router/reg-exp-router/node.ts
++++ b/src/router/reg-exp-router/node.ts
+@@ -86,6 +86,10 @@ export class Node {
+           if (regexpStr.startsWith('^')) {
+             throw PATH_ERROR
+           }
++          if (/(?<!\\)(?:\\\\)*(?:\(\?<[^=!]|\\[1-9]|\\k<)/.test(regexpStr)) {
++            // named groups and backreferences break the combined regexp
++            throw PATH_ERROR
++          }
+           if (new RegExp(regexpStr).test('')) {
+             // an empty capture is indistinguishable from the handler marker `$()` at match time
+             throw PATH_ERROR

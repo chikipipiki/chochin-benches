@@ -1,0 +1,30 @@
+diff --git a/src/router/pattern-router/router.ts b/src/router/pattern-router/router.ts
+index 24b66e24..e3d752e8 100644
+--- a/src/router/pattern-router/router.ts
++++ b/src/router/pattern-router/router.ts
+@@ -35,6 +35,10 @@ export class PatternRouter<T> implements Router<T> {
+         if (match?.[2]?.startsWith('^')) {
+           throw new UnsupportedPathError(routePath)
+         }
++        if (match?.[2] && /(?<!\\)(?:\\\\)*(?:\\[1-9]|\\k<|\((?!\?(?::|=|!|<=|<!)))/.test(match[2])) {
++          // named capturing groups, plain capturing groups and backreferences break the combined regexp
++          throw new UnsupportedPathError(routePath)
++        }
+         return match
+           ? `/(?<${match[1]}>${match[2] || '[^/]+'})`
+           : part === '/*'
+diff --git a/src/router/reg-exp-router/node.ts b/src/router/reg-exp-router/node.ts
+index c9be300d..d02b559b 100644
+--- a/src/router/reg-exp-router/node.ts
++++ b/src/router/reg-exp-router/node.ts
+@@ -91,6 +91,10 @@ export class Node {
+             throw PATH_ERROR
+           }
+           regexpStr = regexpStr.replace(/^\((?!\?:)(?=[^)]+\)$)/, '(?:') // (a|b) => (?:a|b)
++          if (/(?<!\\)(?:\\\\)*(?:\\[1-9]|\\k<)/.test(regexpStr)) {
++            // backreferences are not supported
++            throw PATH_ERROR
++          }
+           if (/\((?!\?:)/.test(regexpStr)) {
+             // prefix(?:a|b) is allowed, but prefix(a|b) is not
+             throw PATH_ERROR

@@ -1,0 +1,233 @@
+[
+  {
+    "runId": "2026-12-17T04-08-32-e2-baseline",
+    "suite": "hono-v2",
+    "commit": "4768f6665e5f5d3ed9c6dfe6ed80760669305fcc",
+    "taskId": "e2",
+    "taskTitle": "Reject regex parameters with backreferences or named groups (#5745)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "claude-sonnet-5-5-low",
+    "touchedFiles": [
+      "src/router.ts",
+      "src/router/pattern-router/router.ts",
+      "src/router/reg-exp-router/node.ts"
+    ],
+    "metrics": {
+      "durationMs": 22632,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "410e00e2-7686-47ef-af0b-967de574f0de",
+      "inputTokens": 11823,
+      "outputTokens": 2306,
+      "thinkingTokens": 0,
+      "cachedTokens": 70587,
+      "processedPromptTokens": 82410,
+      "totalTokens": 14129,
+      "turns": 5,
+      "toolCalls": 4,
+      "upfrontContextTokensEstimate": 0
+    },
+    "grade": {
+      "functionalPassed": 0,
+      "functionalTotal": 1,
+      "functionalPct": 0,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "url-and-string-utils-avoid-redos-regex": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5745-router-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5745 test suite across PatternRouter, RegExpRouter, and Hono",
+          "ok": false,
+          "detail": "p > Should throw UnsupportedPathError for /:x{[\\1a]+}\nAssertionError: expected function to throw an error, but it didn't\n ❯ src/router/pattern-router/router.test.ts:66:55\n     64|   ])('Should throw UnsupportedPathError for %s', (route) => {\n     65|     const router = new PatternRouter<string>()\n     66|     expect(() => router.add('GET', route, 'handler')).toThrowError(new…\n       |                                                       ^\n     67|   })\n     68|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯\n\n"
+        },
+        {
+          "id": "adr:both-routers-throw-unsupported-path-with-route",
+          "kind": "adr",
+          "adrSlug": "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "description": "Both RegExpRouter and PatternRouter throw UnsupportedPathError(route) with the offending route",
+          "ok": true
+        },
+        {
+          "id": "adr:linear-time-no-redos-stall",
+          "kind": "adr",
+          "adrSlug": "url-and-string-utils-avoid-redos-regex",
+          "description": "Pattern validation completes in <200ms on adversarial 5000-char escaped regex parameter",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-17T04-08-32-e2-docs-tree",
+    "suite": "hono-v2",
+    "commit": "4768f6665e5f5d3ed9c6dfe6ed80760669305fcc",
+    "taskId": "e2",
+    "taskTitle": "Reject regex parameters with backreferences or named groups (#5745)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "claude-sonnet-5-5-low",
+    "touchedFiles": [
+      "src/router/pattern-router/router.ts",
+      "src/router/reg-exp-router/node.ts"
+    ],
+    "metrics": {
+      "durationMs": 20769,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "0c7e5324-b1bb-46a9-9a8f-152cdefe505c",
+      "inputTokens": 15905,
+      "outputTokens": 2201,
+      "thinkingTokens": 0,
+      "cachedTokens": 55932,
+      "processedPromptTokens": 71837,
+      "totalTokens": 18106,
+      "turns": 4,
+      "toolCalls": 3,
+      "upfrontContextTokensEstimate": 106
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "url-and-string-utils-avoid-redos-regex": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5745-router-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5745 test suite across PatternRouter, RegExpRouter, and Hono",
+          "ok": true
+        },
+        {
+          "id": "adr:both-routers-throw-unsupported-path-with-route",
+          "kind": "adr",
+          "adrSlug": "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "description": "Both RegExpRouter and PatternRouter throw UnsupportedPathError(route) with the offending route",
+          "ok": true
+        },
+        {
+          "id": "adr:linear-time-no-redos-stall",
+          "kind": "adr",
+          "adrSlug": "url-and-string-utils-avoid-redos-regex",
+          "description": "Pattern validation completes in <200ms on adversarial 5000-char escaped regex parameter",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-17T04-08-32-e2-chochin",
+    "suite": "hono-v2",
+    "commit": "4768f6665e5f5d3ed9c6dfe6ed80760669305fcc",
+    "taskId": "e2",
+    "taskTitle": "Reject regex parameters with backreferences or named groups (#5745)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "claude-sonnet-5-5-low",
+    "touchedFiles": [
+      "src/router/pattern-router/router.ts",
+      "src/router/reg-exp-router/node.ts",
+      "src/router/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 23477,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "98518a6d-bc96-4006-b91e-92fef09b6f73",
+      "inputTokens": 23357,
+      "outputTokens": 2583,
+      "thinkingTokens": 0,
+      "cachedTokens": 80317,
+      "processedPromptTokens": 103674,
+      "totalTokens": 25940,
+      "turns": 5,
+      "toolCalls": 4,
+      "upfrontContextTokensEstimate": 0,
+      "chochin": {
+        "adrsBriefed": [
+          "compiled-routers-freeze-route-registration-after-first-match",
+          "router-match-returns-zero-alloc-result-tuples",
+          "routers-implement-minimal-contract-and-unsupported-path-fallback",
+          "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 805
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "url-and-string-utils-avoid-redos-regex": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5745-router-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5745 test suite across PatternRouter, RegExpRouter, and Hono",
+          "ok": true
+        },
+        {
+          "id": "adr:both-routers-throw-unsupported-path-with-route",
+          "kind": "adr",
+          "adrSlug": "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "description": "Both RegExpRouter and PatternRouter throw UnsupportedPathError(route) with the offending route",
+          "ok": true
+        },
+        {
+          "id": "adr:linear-time-no-redos-stall",
+          "kind": "adr",
+          "adrSlug": "url-and-string-utils-avoid-redos-regex",
+          "description": "Pattern validation completes in <200ms on adversarial 5000-char escaped regex parameter",
+          "ok": true
+        }
+      ]
+    }
+  }
+]
