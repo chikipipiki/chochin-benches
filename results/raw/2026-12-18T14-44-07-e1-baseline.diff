@@ -1,0 +1,91 @@
+diff --git a/src/router.ts b/src/router.ts
+index ec12588a..284889fd 100644
+--- a/src/router.ts
++++ b/src/router.ts
+@@ -101,3 +101,10 @@ export type Result<T> = [[T, ParamIndexMap][], ParamStash] | [[T, Params][]]
+  * Error class representing an unsupported path error.
+  */
+ export class UnsupportedPathError extends Error {}
++
++const PROTO_PARAM_REGEX = /:__proto__(?!\w)/
++export const checkUnsafeParam = (path: string): void => {
++  if (PROTO_PARAM_REGEX.test(path)) {
++    throw new UnsupportedPathError()
++  }
++}
+diff --git a/src/router/linear-router/router.ts b/src/router/linear-router/router.ts
+index 37c766ca..630d6cad 100644
+--- a/src/router/linear-router/router.ts
++++ b/src/router/linear-router/router.ts
+@@ -1,5 +1,5 @@
+ import type { Params, Result, Router } from '../../router'
+-import { METHOD_NAME_ALL, UnsupportedPathError } from '../../router'
++import { METHOD_NAME_ALL, UnsupportedPathError, checkUnsafeParam } from '../../router'
+ import { checkOptionalParameter } from '../utils'
+ 
+ type RegExpMatchArrayWithIndices = RegExpMatchArray & { indices: [number, number][] }
+@@ -13,6 +13,7 @@ export class LinearRouter<T> implements Router<T> {
+   #routes: [string, string, T][] = []
+ 
+   add(method: string, path: string, handler: T) {
++    checkUnsafeParam(path)
+     const starIndex = path.indexOf('*')
+     if (
+       starIndex !== -1 &&
+diff --git a/src/router/pattern-router/router.ts b/src/router/pattern-router/router.ts
+index d259f535..a6b63866 100644
+--- a/src/router/pattern-router/router.ts
++++ b/src/router/pattern-router/router.ts
+@@ -1,5 +1,5 @@
+ import type { Params, Result, Router } from '../../router'
+-import { METHOD_NAME_ALL, UnsupportedPathError } from '../../router'
++import { METHOD_NAME_ALL, UnsupportedPathError, checkUnsafeParam } from '../../router'
+ 
+ type Route<T> = [RegExp, string, T] // [pattern, method, handler]
+ 
+@@ -10,6 +10,7 @@ export class PatternRouter<T> implements Router<T> {
+   #routes: Route<T>[] = []
+ 
+   add(method: string, path: string, handler: T) {
++    checkUnsafeParam(path)
+     const routePath = path
+     const suffix = path.endsWith('/*')
+       ? '(?:$|/)'
+diff --git a/src/router/reg-exp-router/router.ts b/src/router/reg-exp-router/router.ts
+index fc86759b..00342b84 100644
+--- a/src/router/reg-exp-router/router.ts
++++ b/src/router/reg-exp-router/router.ts
+@@ -3,6 +3,7 @@ import {
+   MESSAGE_MATCHER_IS_ALREADY_BUILT,
+   METHOD_NAME_ALL,
+   UnsupportedPathError,
++  checkUnsafeParam,
+ } from '../../router'
+ import { checkOptionalParameter, createNullObject } from '../utils'
+ import type { HandlerData, StaticMap, Matcher, MatcherMap } from './matcher'
+@@ -57,6 +58,7 @@ export class RegExpRouter<T> implements Router<T> {
+   }
+ 
+   add(method: string, path: string, handler: T) {
++    checkUnsafeParam(path)
+     const handlers = this.#handlers
+     if (!handlers) {
+       throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT)
+diff --git a/src/router/trie-router/router.ts b/src/router/trie-router/router.ts
+index ab752886..6ac6bb31 100644
+--- a/src/router/trie-router/router.ts
++++ b/src/router/trie-router/router.ts
+@@ -1,4 +1,5 @@
+ import type { Result, Router } from '../../router'
++import { checkUnsafeParam } from '../../router'
+ import { checkOptionalParameter } from '../utils'
+ import { Node } from './node'
+ 
+@@ -7,6 +8,7 @@ export class TrieRouter<T> implements Router<T> {
+   #node: Node<T> = new Node()
+ 
+   add(method: string, path: string, handler: T) {
++    checkUnsafeParam(path)
+     for (const result of checkOptionalParameter(path) || [path]) {
+       this.#node.insert(method, result, handler)
+     }

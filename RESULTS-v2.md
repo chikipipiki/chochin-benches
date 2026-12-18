@@ -43,6 +43,86 @@ All three diffs touch the same 5 files (Linear, Pattern, RegExp, Trie `router.ts
 - `baseline` is cheapest and fastest. `docs-tree` was costliest (4.5x `baseline` tokens, 16 steps) from navigating docs; `chochin` ~2.2x `baseline`, 0.5x `docs-tree`.
 - Needs more samples and the larger tasks (e3, e6) to be informative.
 
+#### Run 2 (rerun, same settings, fresh clones)
+
+*Batch `hono-v2-e1-sonnet-low-2`. Raw: `results/raw/2026-12-18T14-33-27-e1-*.{diff,jsonl}`, report `results/2026-12-18T14-34-03-hono-v2.md`.*
+
+| Metric | `baseline` | `docs-tree` | **`chochin`** |
+|---|---:|---:|---:|
+| Functional (`vitest`) | **0/1 (0%)** | 1/1 (100%) | 1/1 (100%) |
+| Automated ADR checks | 2/2 (100%) | 2/2 (100%) | 2/2 (100%) |
+| Prompt tokens (`input + cache_read`) | **68,745** | 115,498 | 160,432 |
+| Total tokens | **17,207** | 22,406 | 22,317 |
+| Steps / Tools | 4 / 3 | 6 / 5 | 8 / 7 |
+| Duration | **18s** | 23s | 33s |
+| ADRs briefed | 0 | pull (`docs/`) | 6 |
+
+- **`chochin` (passes):** `checkProtoParameter` in `src/router/utils.ts`, called first in `add()` of the 4 concrete routers (Linear, Pattern, RegExp, Trie); imports merged into existing `../utils` imports. Nit: in `PatternRouter` the new import sits above the `type` import. No tests added.
+- **`docs-tree` (passes):** same shape with `checkUnsafeParameter`; also only the 4 concrete routers, imports merged and ordered consistently. No tests added.
+- **`baseline` (failed):** same helper, but also wired into `SmartRouter.add` and `PreparedRegExpRouter.add` (6 routers). `SmartRouter` now throws before trying its sub-routers, which breaks its unsupported-path fallback (likely `routers-implement-minimal-contract-and-unsupported-path-fallback`), and `hono.test.ts:3673` fails. The automated ADR checks did not catch this. Import placed above the `type` import in every file.
+- `docs-tree` and `chochin` did not guard `PreparedRegExpRouter`; not verified whether that is needed.
+
+#### Run 3 (rerun, same settings, fresh clones)
+
+*Batch `hono-v2-e1-sonnet-low-3`. Raw: `results/raw/2026-12-18T14-40-26-e1-*.{diff,jsonl}`, report `results/2026-12-18T14-41-00-hono-v2.md`.*
+
+| Metric | `baseline` | `docs-tree` | **`chochin`** |
+|---|---:|---:|---:|
+| Functional (`vitest`) | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) |
+| Automated ADR checks | 2/2 (100%) | 2/2 (100%) | 2/2 (100%) |
+| Prompt tokens (`input + cache_read`) | **93,268** | 155,575 | 121,582 |
+| Total tokens | **20,384** | 31,622 | 25,048 |
+| Steps / Tools | 5 / 4 | 7 / 6 | 6 / 5 |
+| Duration | **24s** | 31s | 25s |
+| ADRs briefed | 0 | pull (`docs/`) | 6 |
+
+- **`chochin` (passes):** `checkUnsupportedParam` in `src/router/utils.ts`, called first in `add()` of the 4 concrete routers; imports merged. No tests added. `PreparedRegExpRouter` and `SmartRouter` untouched.
+- **`docs-tree` (passes):** `assertNoProtoParam` with a hoisted `PROTO_PARAM_RE` and an `includes(':__proto__')` fast path, placed at the top of `utils.ts`; same 4 routers. No tests added.
+- **`baseline` (passes):** `checkProtoParameter`, regex inline, wired into 5 routers (the 4 plus `PreparedRegExpRouter`); `SmartRouter` untouched this time, so the fallback is intact. Import placed above the `type` import in every file. No tests added.
+- **Cross-run note:** the Run 2 baseline failure came from guarding `SmartRouter`; it did not recur. Across Runs 1-3, all 9 samples are equivalent in design except that one `baseline` failure, so e1 does not separate the arms on correctness.
+
+#### Run 4 (rerun, same settings, fresh clones)
+
+*Batch `hono-v2-e1-sonnet-low-4`. Raw: `results/raw/2026-12-18T14-44-07-e1-*.{diff,jsonl}`, report `results/2026-12-18T14-44-32-hono-v2.md`.*
+
+| Metric | `baseline` | `docs-tree` | **`chochin`** |
+|---|---:|---:|---:|
+| Functional (`vitest`) | **0/1 (0%)** | 1/1 (100%) | 1/1 (100%) |
+| Automated ADR checks | **1/2 (50%)** | 2/2 (100%) | 2/2 (100%) |
+| Prompt tokens (`input + cache_read`) | **84,112** | 118,718 | 94,404 |
+| Total tokens | **14,686** | 24,761 | 21,697 |
+| Steps / Tools | 5 / 4 | 6 / 5 | 5 / 4 |
+| Duration | **19s** | 23s | 21s |
+| ADRs briefed | 0 | pull (`docs/`) | 6 |
+
+- **`chochin` (passes):** `checkReservedParameter` in `src/router/utils.ts` with a hoisted `PROTO_PARAM_RE`, called first in `add()` of the 4 concrete routers; throws `UnsupportedPathError` with the route path. No tests added.
+- **`docs-tree` (passes):** same helper name and placement, regex inline in the function; same 4 routers. No tests added.
+- **`baseline` (failed):** helper `checkUnsafeParam` placed in `src/router.ts` and wired into the same 4 routers, but it throws `new UnsupportedPathError()` with **no path**, so the message is empty. This violates `routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error` (the same ADR the automated check `unsupported-path-error-carries-route-path` covers) and fails the PR's router tests.
+
+#### 4-run summary (e1, N=4 per arm)
+
+| Arm | Functional | ADR checks | Avg prompt tokens | vs `baseline` | Avg steps | Avg duration |
+|---|---:|---:|---:|---:|---:|---:|
+| `baseline` | 2/4 | 7/8 | 83.8k | 1.00x | 4.8 | 19.8s |
+| `docs-tree` | **4/4** | **8/8** | 198.6k | 2.37x | 8.8 | 49.8s |
+| `chochin` | **4/4** | **8/8** | 143.3k | 1.71x | 7.0 | 29.0s |
+
+Per-run functional result:
+
+| Run | `baseline` | `docs-tree` | `chochin` |
+|---|---|---|---|
+| 1 | pass | pass | pass |
+| 2 | **fail** (guarded `SmartRouter`, breaking its fallback) | pass | pass |
+| 3 | pass | pass | pass |
+| 4 | **fail** (`UnsupportedPathError` thrown without the path) | pass | pass |
+
+Design: all 12 samples used one shared helper called first in each router's `add()`. `docs-tree` and `chochin` always limited it to the 4 concrete routers. `baseline` also touched `SmartRouter` (Run 2) or `PreparedRegExpRouter` (Runs 2, 3). None of the 12 added tests.
+
+**Summary for e1**
+- **Correctness:** `docs-tree` and `chochin` passed 4/4 each; `baseline` passed 2/4, failing on two different ADR-covered mistakes (SmartRouter fallback, missing route path in the error). Suggestive at N=4, not statistically significant.
+- **Cost:** `baseline` was the cheapest and fastest arm in all four runs. `chochin` averages 1.7x `baseline`'s prompt tokens and `docs-tree` 2.4x; `docs-tree` is skewed by Run 1 (404.6k, 16 steps). Excluding Run 1, `docs-tree` averages 129.9k vs `chochin` 125.5k, roughly equal.
+- **Takeaway:** the task is small and obvious, so the arms differ only in how often `baseline` slips on an architectural detail; `chochin` matches `docs-tree` on quality at similar or lower cost, but e1 alone cannot separate them.
+
 ---
 
 ### Task `e2` — Reject regex backrefs / named groups in `RegExpRouter` + `PatternRouter` (`#5745`)
