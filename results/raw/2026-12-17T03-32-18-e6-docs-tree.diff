@@ -346,7 +346,7 @@ index 96b6ffec..b66f1d93 100644
  
  describe('Dynamic route handling', () => {
 diff --git a/src/helper/ssg/ssg.ts b/src/helper/ssg/ssg.ts
-index 2069968d..2dc60cf0 100644
+index 2069968d..ea190258 100644
 --- a/src/helper/ssg/ssg.ts
 +++ b/src/helper/ssg/ssg.ts
 @@ -34,6 +34,7 @@ export const DEFAULT_OUTPUT_DIR = './static'
@@ -357,7 +357,7 @@ index 2069968d..2dc60cf0 100644
  }
  
  /**
-@@ -314,11 +315,23 @@ export const saveContentToFile = async (
+@@ -314,11 +315,22 @@ export const saveContentToFile = async (
    const { routePath, content, mimeType } = awaitedData
    const filePath = generateFilePath(routePath, outDir, mimeType, extensionMap)
    const dirPath = dirname(filePath)
@@ -376,9 +376,8 @@ index 2069968d..2dc60cf0 100644
 +        fsModule.realpath(outDir === '' ? '.' : outDir),
 +        fsModule.realpath(targetDirPath),
 +      ])
-+      // Compare with a placeholder child file so `ensureWithinOutDir` allows `resolvedDirPath === resolvedOutDir`
-+      // while rejecting any directory whose real path escapes `resolvedOutDir`.
-+      ensureWithinOutDir(resolvedOutDir, joinPaths(resolvedDirPath, 'index'))
++      const fileName = filePath.slice(dirPath === '' ? 0 : dirPath.length + 1)
++      ensureWithinOutDir(resolvedOutDir, joinPaths(resolvedDirPath, fileName))
 +    }
 +    createdDirs.add(targetDirPath)
    }

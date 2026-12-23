@@ -11,4 +11,4 @@ Reproducible evaluations comparing three context strategies on identical tasks a
 ---
 
 - **[Suite v1 — `hono`](RESULTS-v1.md):** task `t4` (`gemini-4-carbon-medium`, monolithic vs chochin vs baseline).
-- **[Suite v2 — `hono-v2`](RESULTS-v2.md):** real merged PRs `e1`–`e6`, sorted by task (`e1`, `e2`, `e3` done), with the `docs-tree` competitor.
+- **[Suite v2 — `hono-v2`](RESULTS-v2.md):** real merged PRs `e1`–`e6`, sorted by task (`e1`, `e2`, `e3`, `e4`, `e6` done; `e5` pending), with the `docs-tree` competitor.

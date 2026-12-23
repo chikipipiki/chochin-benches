@@ -1,0 +1,38 @@
+diff --git a/src/router/pattern-router/router.ts b/src/router/pattern-router/router.ts
+index 24b66e24..02565b77 100644
+--- a/src/router/pattern-router/router.ts
++++ b/src/router/pattern-router/router.ts
+@@ -32,7 +32,7 @@ export class PatternRouter<T> implements Router<T> {
+     const parts = (path.match(/\/?(:\w+(?:{(?:(?:{[\d,]+})|[^}])+})?)|\/?[^\/\?]+/g) || []).map(
+       (part) => {
+         const match = part.match(/^\/:([^{]+)(?:{(.*)})?/)
+-        if (match?.[2]?.startsWith('^')) {
++        if (match?.[2]?.startsWith('^') || (match?.[2] && hasNamedGroupOrBackref(match[2]))) {
+           throw new UnsupportedPathError(routePath)
+         }
+         return match
+@@ -69,3 +69,6 @@ export class PatternRouter<T> implements Router<T> {
+     return [handlers]
+   }
+ }
++
++const hasNamedGroupOrBackref = (src: string): boolean =>
++  /\\(?:[1-9]|k<)|\(\?<[^=!]/.test(src.replace(/\\[^1-9k]/g, '').replace(/\\k(?!<)/g, ''))
+diff --git a/src/router/reg-exp-router/node.ts b/src/router/reg-exp-router/node.ts
+index c9be300d..22a6f87a 100644
+--- a/src/router/reg-exp-router/node.ts
++++ b/src/router/reg-exp-router/node.ts
+@@ -86,6 +86,13 @@ export class Node {
+           if (regexpStr.startsWith('^')) {
+             throw PATH_ERROR
+           }
++          if (
++            /\\(?:[1-9]|k<)|\(\?<[^=!]/.test(
++              regexpStr.replace(/\\[^1-9k]/g, '').replace(/\\k(?!<)/g, '')
++            )
++          ) {
++            throw PATH_ERROR
++          }
+           if (new RegExp(regexpStr).test('')) {
+             // an empty capture is indistinguishable from the handler marker `$()` at match time
+             throw PATH_ERROR

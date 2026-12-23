@@ -42,6 +42,37 @@ index d917ed1c..a6e561dc 100644
  }
  
  /**
+diff --git a/adapters/bun/test/index.test.ts b/adapters/bun/test/index.test.ts
+index b6cf65c6..764dac00 100644
+--- a/adapters/bun/test/index.test.ts
++++ b/adapters/bun/test/index.test.ts
+@@ -111,6 +111,26 @@ describe('toSSG', () => {
+     expect(result.files).toBeDefined()
+     expect(await fs.readFile(path.join(dir, 'index.txt'), 'utf8')).toBe('Hello, World!')
+   })
++
++  it('Should reject writing through a symlink pointing outside outDir', async () => {
++    const tmpBase = await fs.mkdtemp(path.join(path.dirname(dir), '.ssg-symlink-'))
++    const outDir = path.join(tmpBase, 'out')
++    const outsideDir = path.join(tmpBase, 'outside')
++    try {
++      await fs.mkdir(outDir, { recursive: true })
++      await fs.mkdir(outsideDir, { recursive: true })
++      await fs.symlink(outsideDir, path.join(outDir, 'escape'))
++
++      const app = new Hono()
++      app.get('/escape/pwned', (c) => c.text('owned'))
++
++      const result = await toSSG(app, { dir: outDir })
++      expect(result.success).toBe(false)
++      expect(result.error?.message).toContain('Path traversal detected')
++    } finally {
++      await fs.rm(tmpBase, { recursive: true, force: true })
++    }
++  })
+ })
+ 
+ describe('createBunWebSocket', () => {
 diff --git a/adapters/deno/src/deno.d.ts b/adapters/deno/src/deno.d.ts
 index 38eaf320..e3f0fcdf 100644
 --- a/adapters/deno/src/deno.d.ts
@@ -75,6 +106,34 @@ index 6d86a183..97b32379 100644
  }
  
  /**
+diff --git a/adapters/deno/test/ssg.test.ts b/adapters/deno/test/ssg.test.ts
+index abc339e7..f7edb440 100644
+--- a/adapters/deno/test/ssg.test.ts
++++ b/adapters/deno/test/ssg.test.ts
+@@ -21,3 +21,23 @@ Deno.test('toSSG', async () => {
+     await Deno.remove(dir, { recursive: true })
+   }
+ })
++
++Deno.test('toSSG rejects symlink escaping outDir', async () => {
++  const base = await Deno.makeTempDir()
++  const outDir = `${base}/out`
++  const outsideDir = `${base}/outside`
++  await Deno.mkdir(outDir, { recursive: true })
++  await Deno.mkdir(outsideDir, { recursive: true })
++  await Deno.symlink(outsideDir, `${outDir}/escape`, { type: 'dir' })
++
++  const app = new Hono()
++  app.get('/escape/pwned', (c) => c.text('owned'))
++
++  try {
++    const result = await toSSG(app, { dir: outDir })
++    assertEquals(result.success, false)
++    assertEquals(result.error?.message.includes('Path traversal detected'), true)
++  } finally {
++    await Deno.remove(base, { recursive: true })
++  }
++})
 diff --git a/src/helper/ssg/ssg.test.tsx b/src/helper/ssg/ssg.test.tsx
 index 96b6ffec..9985d124 100644
 --- a/src/helper/ssg/ssg.test.tsx
@@ -269,10 +328,10 @@ index 96b6ffec..9985d124 100644
  
  describe('Dynamic route handling', () => {
 diff --git a/src/helper/ssg/ssg.ts b/src/helper/ssg/ssg.ts
-index 2069968d..795186a3 100644
+index 2069968d..d8fba623 100644
 --- a/src/helper/ssg/ssg.ts
 +++ b/src/helper/ssg/ssg.ts
-@@ -7,6 +7,7 @@ import type { AddedSSGDataRequest, SSGParams } from './middleware'
+@@ -7,9 +7,11 @@ import type { AddedSSGDataRequest, SSGParams } from './middleware'
  import { SSG_CONTEXT, X_HONO_DISABLE_SSG_HEADER_KEY } from './middleware'
  import { defaultPlugin } from './plugins'
  import {
@@ -280,7 +339,11 @@ index 2069968d..795186a3 100644
    dirname,
    ensureWithinOutDir,
    filterStaticGenerateRoutes,
-@@ -34,6 +35,7 @@ export const DEFAULT_OUTPUT_DIR = './static'
++  getAncestorDirs,
+   isDynamicRoute,
+   joinPaths,
+ } from './utils'
+@@ -34,6 +36,7 @@ export const DEFAULT_OUTPUT_DIR = './static'
  export interface FileSystemModule {
    writeFile(path: string, data: string | Uint8Array): Promise<void>
    mkdir(path: string, options: { recursive: boolean }): Promise<void | string>
@@ -288,32 +351,55 @@ index 2069968d..795186a3 100644
  }
  
  /**
-@@ -320,6 +322,13 @@ export const saveContentToFile = async (
+@@ -316,7 +319,35 @@ export const saveContentToFile = async (
+   const dirPath = dirname(filePath)
+ 
+   // `dirPath` is empty when outDir itself is the current directory
+-  if (dirPath !== '' && !createdDirs.has(dirPath)) {
++  if (fsModule.realpath) {
++    const normalizedOutDir = joinPaths(outDir)
++    let realOutDir: string | undefined
++    const resolveOutDir = async () => {
++      realOutDir ??= await fsModule.realpath!(normalizedOutDir === '' ? '.' : normalizedOutDir)
++      return realOutDir
++    }
++    const ensureDirRealpath = async (targetDir: string) => {
++      const [resolvedOutDir, realTargetDir] = await Promise.all([
++        resolveOutDir(),
++        fsModule.realpath!(targetDir === '' ? '.' : targetDir),
++      ])
++      ensureWithinOutDir(resolvedOutDir, joinPaths(realTargetDir, basename(filePath)))
++    }
++
++    if (dirPath === '') {
++      await ensureDirRealpath('')
++    } else {
++      for (const stepDir of getAncestorDirs(outDir, dirPath)) {
++        if (!createdDirs.has(stepDir)) {
++          await fsModule.mkdir(stepDir, { recursive: true })
++          await ensureDirRealpath(stepDir)
++          createdDirs.add(stepDir)
++        } else {
++          await ensureDirRealpath(stepDir)
++        }
++      }
++    }
++  } else if (dirPath !== '' && !createdDirs.has(dirPath)) {
      await fsModule.mkdir(dirPath, { recursive: true })
      createdDirs.add(dirPath)
    }
-+  if (fsModule.realpath) {
-+    const [realOutDir, realDirPath] = await Promise.all([
-+      fsModule.realpath(outDir === '' ? '.' : outDir),
-+      fsModule.realpath(dirPath === '' ? '.' : dirPath),
-+    ])
-+    ensureWithinOutDir(realOutDir, joinPaths(realDirPath, basename(filePath)))
-+  }
-   if (typeof content === 'string') {
-     await fsModule.writeFile(filePath, content)
-   } else if (content instanceof ArrayBuffer) {
 diff --git a/src/helper/ssg/utils.test.ts b/src/helper/ssg/utils.test.ts
-index 098461dd..0db61602 100644
+index 098461dd..2b21ef5c 100644
 --- a/src/helper/ssg/utils.test.ts
 +++ b/src/helper/ssg/utils.test.ts
 @@ -1,5 +1,5 @@
  import { describe, expect, it } from 'vitest'
 -import { dirname, ensureWithinOutDir, joinPaths } from './utils'
-+import { basename, dirname, ensureWithinOutDir, joinPaths } from './utils'
++import { basename, dirname, ensureWithinOutDir, getAncestorDirs, joinPaths } from './utils'
  
  describe('joinPath', () => {
    it('Should joined path is valid.', () => {
-@@ -39,6 +39,14 @@ describe('dirname', () => {
+@@ -39,6 +39,32 @@ describe('dirname', () => {
    })
  })
  
@@ -325,11 +411,29 @@ index 098461dd..0db61602 100644
 +  })
 +})
 +
++describe('getAncestorDirs', () => {
++  it('Should return ancestor directories from outDir down to dirPath', () => {
++    expect(getAncestorDirs('./static', 'static')).toEqual(['static'])
++    expect(getAncestorDirs('./static', 'static/a/b')).toEqual(['static', 'static/a', 'static/a/b'])
++    expect(getAncestorDirs('/tmp/out', '/tmp/out/a/b')).toEqual([
++      '/tmp/out',
++      '/tmp/out/a',
++      '/tmp/out/a/b',
++    ])
++    expect(getAncestorDirs('.', 'a/b')).toEqual(['a', 'a/b'])
++    expect(getAncestorDirs('\\\\server\\share\\out', '//server/share/out/sub')).toEqual([
++      '//server/share/out',
++      '//server/share/out/sub',
++    ])
++    expect(getAncestorDirs('C:\\out', 'C:/out/a/b')).toEqual(['C:/out', 'C:/out/a', 'C:/out/a/b'])
++  })
++})
++
  describe('ensureWithinOutDir', () => {
    it('Should not throw for paths within outDir', () => {
      expect(() => ensureWithinOutDir('./static', 'static/index.html')).not.toThrow()
 diff --git a/src/helper/ssg/utils.ts b/src/helper/ssg/utils.ts
-index ffbe28b7..739357b7 100644
+index ffbe28b7..c9342922 100644
 --- a/src/helper/ssg/utils.ts
 +++ b/src/helper/ssg/utils.ts
 @@ -3,6 +3,16 @@ import { METHOD_NAME_ALL } from '../../router'
@@ -349,6 +453,53 @@ index ffbe28b7..739357b7 100644
  /**
   * Get dirname
   * @param path File Path
+@@ -13,6 +23,46 @@ export const dirname = (path: string): string => {
+   return separatedPath.slice(0, -1).join('/') // Windows supports slash path
+ }
+ 
++export const getAncestorDirs = (outDir: string, dirPath: string): string[] => {
++  const normalizedOutDir = joinPaths(outDir)
++  const normalizedDir = joinPaths(dirPath)
++  const isUnc = getUncRoot(normalizedDir) !== undefined
++  const driveMatch = normalizedDir.match(/^([A-Za-z]:\/)/)
++  const prefix = isUnc ? '//' : driveMatch ? driveMatch[1] : normalizedDir.startsWith('/') ? '/' : ''
++  const stripPrefix = (p: string) =>
++    isUnc
++      ? p.slice(2)
++      : driveMatch && /^[A-Za-z]:\//.test(p)
++        ? p.slice(3)
++        : p.startsWith('/')
++          ? p.slice(1)
++          : p
++
++  const outSegments = toSegments(stripPrefix(normalizedOutDir))
++  const dirSegments = toSegments(stripPrefix(normalizedDir))
++
++  // Find common prefix length between outSegments and dirSegments (handles e.g. outDir='..', dirPath='sub')
++  let commonLen = 0
++  while (
++    commonLen < outSegments.length &&
++    commonLen < dirSegments.length &&
++    outSegments[commonLen] === dirSegments[commonLen]
++  ) {
++    commonLen++
++  }
++
++  const dirs: string[] = []
++  if (commonLen < outSegments.length && normalizedOutDir !== '') {
++    dirs.push(normalizedOutDir)
++  }
++  const minLen = isUnc ? 2 : 1
++  const startLen = Math.max(commonLen, minLen)
++  for (let len = startLen; len <= dirSegments.length; len++) {
++    dirs.push(prefix + dirSegments.slice(0, len).join('/'))
++  }
++  return dirs
++}
++
+ const normalizePath = (path: string): string => {
+   return path.replace(/(\\)/g, '/').replace(/\/$/g, '')
+ }
 
 +++ b/adapters/ant/test/ssg.test.ts
 import { mkdtemp, mkdir, readFile, rm, stat, symlink } from 'node:fs/promises'
@@ -430,5 +581,38 @@ describe('toSSG', () => {
 
     expect(result.success).toBe(true)
     expect(await readFile(join(targetSubDir, 'page.txt'), 'utf8')).toBe('inside')
+  })
+
+  it('Should generate root-only route into a fresh non-existent nested outDir', async () => {
+    const outDir = join(root, 'fresh', 'nested', 'out')
+    const app = new Hono()
+    app.get('/about/team', (c) => c.html('<h1>Team</h1>'))
+
+    const result = await toSSG(app, { dir: outDir })
+
+    expect(result.success).toBe(true)
+    expect(await readFile(join(outDir, 'about', 'team.html'), 'utf8')).toBe('<h1>Team</h1>')
+  })
+
+  it('Should not create nested directories or write files outside outDir through a symlink', async () => {
+    const outDir = join(root, 'out')
+    const outsideDir = join(root, 'outside')
+    await mkdir(outDir, { recursive: true })
+    await mkdir(outsideDir, { recursive: true })
+    const outsideFile = join(outsideDir, 'secret.txt')
+
+    // Even if outDir/escape is a symlink before nested route /escape/deep/pwned:
+    await symlink(outsideDir, join(outDir, 'escape'))
+
+    const app = new Hono()
+    app.get('/escape/deep/pwned', (c) => c.text('owned'))
+
+    const result = await toSSG(app, { dir: outDir })
+
+    expect(result.success).toBe(false)
+    expect(result.error?.message).toContain('Path traversal detected')
+    await expect(stat(join(outsideDir, 'deep'))).rejects.toThrow()
+    await expect(stat(join(outsideDir, 'deep', 'pwned.txt'))).rejects.toThrow()
+    await expect(stat(outsideFile)).rejects.toThrow()
   })
 })

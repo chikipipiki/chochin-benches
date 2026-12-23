@@ -267,9 +267,66 @@ Design (shared helper vs duplicated logic): `chochin` shared in 3/3 runs; `basel
 
 ---
 
+### Task `e4` — Base64-encode response bodies with non-UTF-8 charsets in Lambda adapters (`#5749`, base `292f7462a2e2`)
+
+*Run: `agy` / `gemini-4-carbon-low`, batch `hono-v2-wave2`, N=1 per arm (anecdotal), `chochin@1.0.1`. Raw: `results/raw/2026-12-17T03-32-18-e4-*.{diff,jsonl}`.*
+
+| Metric | `baseline` | `docs-tree` | **`chochin`** | `chochin` vs `docs-tree` | `chochin` vs `baseline` |
+|---|---:|---:|---:|---:|---:|
+| **Status** | `ok` | `ok` | **`ok`** | — | — |
+| **Functional (`vitest`, both adapters)** | 1/1 (100%) | 1/1 (100%) | **1/1 (100%)** | tied | tied |
+| **Automated ADR checks** | 2/2 (100%) | 2/2 (100%) | **2/2 (100%)** | tied | tied |
+| **Prompt tokens (`input + cache_read`)** | 4,596,215 | 4,675,627 | **3,736,440** | **-20.1%** | **-18.7%** |
+| **Uncached `input_tokens`** | **205,041** | 205,196 | 273,574 | +33.3% | +33.4% |
+| **`cache_read_tokens`** | 4,391,174 | 4,470,431 | **3,462,866** | **-22.5%** | **-21.1%** |
+| **`output_tokens` (`thinking_tokens`)** | **17,063 (0)** | 18,390 (0) | 25,422 (0) | +7.0k | +8.4k |
+| **Steps / Tool calls** | 47 / 72 | 45 / 70 | **43 / 64** | **-2 / -6** | **-4 / -8** |
+| **Wall-clock duration** | 478s | **362s** | 446s | +84s | -32s |
+| **Docs / ADRs read** | 0 | 4 (`architecture.md` + 3 `docs/arch/` slices) | **4 targeted ADRs** (9 briefed, `1,141` est. tok) | surgical | — |
+
+#### Manual diff audit
+All three arms touch the same 4 files (`adapters/aws-lambda/src/handler.{ts,test.ts}` and `adapters/lambda-edge/src/handler.{ts,test.ts}`), stay strictly isolated (no cross-adapter imports), add Shift_JIS end-to-end tests in both adapters, and pass all held-out tests. Differences are in parser safety and edge-case handling:
+- **`chochin` (best, narrowly):** Hand-written O(n) quote- and escape-aware scanner `hasNonUtf8Charset` (explicitly matching `url-and-string-utils-avoid-redos-regex`), duplicated cleanly across the two isolated adapters. Checks **every** `charset` parameter and returns `true` if any non-empty `charset` is non-UTF-8 (handles duplicate-header smuggling like `charset=utf-8; charset=shift_jis`). Tests use `encodeBase64` from `hono/utils/encode`.
+- **`docs-tree` (strong):** Also wrote a hand-written O(n) quote- and escape-aware scanner after reading `docs/arch/{adapters,utils-and-security,core-and-packaging}.md`, and conservatively returns `true` (binary) on unclosed/malformed quotes. Returns on the first `charset` param rather than scanning subsequent duplicates.
+- **`baseline` (passes, weaker edge cases):** Uses a regex parameter parser (`paramRegex`) instead of an O(n) scanner, returns on the first `charset` param, and can still match `; charset=shift_jis` after an unclosed quote. Returns `true` for `charset=""` (safe).
+
+#### Trace highlights
+- **`chochin`:** Opened only 4 targeted ADRs out of 9 briefed (`http-media-types-case-insensitive-and-dynamic-regex-escaped`, `adapters-sanitize-headers-and-preserve-binary-or-bom-bodies`, `adapters-stay-isolated-and-confine-platform-apis`, `url-and-string-utils-avoid-redos-regex`), ran `chochin search charset`, and ran `chochin lint` before finishing.
+- **`docs-tree`:** Read `docs/architecture.md` + 3 `docs/arch/` slices (`adapters.md`, `utils-and-security.md`, `core-and-packaging.md`) — matching `chochin`'s scanner safety, at `+25.1%` more prompt tokens than `chochin` (`4.68M` vs `3.74M`).
+
+---
+
+### Task `e6` — Prevent SSG from writing through symlinks outside `outDir` (`#5757`, base `e15d4f63d233`)
+
+*Run: `agy` / `gemini-4-carbon-low`, batch `hono-v2-wave2`, N=1 per arm (anecdotal), `chochin@1.0.1`. All 3 arms resumed once (`resumes=1`) after hitting weekly quota on Dec 17 and completed cleanly on Dec 23. Raw: `results/raw/2026-12-17T03-32-18-e6-*.{diff,jsonl}`, report `results/2026-12-23T04-45-12-hono-v2.md`.*
+
+| Metric | `baseline` | `docs-tree` | **`chochin`** | `chochin` vs `docs-tree` | `chochin` vs `baseline` |
+|---|---:|---:|---:|---:|---:|
+| **Status** | `ok (1r)` | `ok (1r)` | **`ok (1r)`** | — | — |
+| **Functional (`vitest`, `#5757`)** | 1/1 (100%) | 1/1 (100%) | **1/1 (100%)** | tied | tied |
+| **Automated ADR checks** | 2/2 (100%) | 2/2 (100%) | **2/2 (100%)** | tied | tied |
+| **Prompt tokens (`input + cache_read`)** | 6,685,755 | **3,935,879** | 5,549,789 | +41.0% | **-17.0%** |
+| **Total tokens** | 568,775 | **361,489** | 387,477 | +7.2% | **-31.9%** |
+| **`cache_read_tokens`** | 6,151,366 | **3,604,330** | 5,187,555 | +43.9% | **-15.7%** |
+| **Steps / Tool calls** | 58 / 95 | **45 / 77** | 57 / 99 | +12 / +22 | -1 / +4 |
+| **Wall-clock duration** | 506s | **388s** | 525s | +137s | +19s |
+| **Docs / ADRs read** | 0 | 4 (`architecture.md` + 3 `docs/arch/` slices) | **1 ADR** (7 briefed, `931` est. tok) | surgical | — |
+
+#### Manual diff audit
+All three arms kept `src/helper/ssg/ssg.ts` portable with zero `node:*` imports, wired `realpath` into all 3 adapters (`ant`, `bun`, `deno`) without cross-adapter imports, fixed Bun's no-op `mkdir`, added `Deno.realPath` to `adapters/deno/src/deno.d.ts`, and added unit + adapter tests covering escaping symlinks, symlinked `outDir`, internal symlinks, and `outDir === '.'`. Differences:
+- **`baseline` (best on security):** Walked ancestor directories one level at a time via `getAncestorDirs(outDir, dirPath)`, running `mkdir` and `realpath` per step — so `/escape/deep/pwned` throws **before** creating `outside/deep` on disk. Re-validates `realpath` even when `createdDirs.has(stepDir)` and caches `realOutDir`.
+- **`docs-tree` (cheapest, subtle `mkdir -p` gap):** Calls `mkdir(dirPath, { recursive: true })` *before* checking `realpath`, which creates empty nested directories inside an escaping symlink target before throwing (though it skips `createdDirs.add` on failure so repeated writes still throw, and adds a test for that).
+- **`chochin` (same `mkdir -p` gap):** Same `mkdir(..., { recursive: true })` before `realpath` ordering as `docs-tree` (also skips `createdDirs.add` on failure). Used `chochin search`, `chochin for --diff HEAD`, and `chochin lint` cleanly.
+
+#### Trace highlights & resume note
+- **`chochin`:** Opened only 1 ADR (`adapters-stay-isolated-and-confine-platform-apis.md`) out of 7 briefed; ran `chochin search "ssg path traversal symlink"`, `chochin for --diff HEAD`, and `chochin lint`.
+- **`docs-tree`:** Read `docs/architecture.md` + `docs/arch/{helpers,adapters,utils-and-security}.md`, finishing fastest (`388s`) and cheapest (`3.94M` prompt tokens).
+- **`baseline`:** Most expensive (`6.69M` prompt tokens), but produced the most thorough traversal guard.
+- **Resume / token-usage caveat:** All 3 arms were resumed after a ~6-day quota pause (Dec 17 → Dec 23), but not at the same point: `baseline` (33 steps / 236s) and `docs-tree` (17 steps / 142s) had already written their implementations and passed `1/1 func, 2/2 ADR` *before* pausing, whereas `chochin` paused at 14 steps / 111s with `touchedFiles: []` and had to complete 100% of its implementation after `--resume` with a cold cache and extra resume prompt. Token counts for `e6` (especially `chochin`'s `5.55M`) should therefore not be treated as a clean uninterrupted comparison.
+
+---
+
 ### Pending Tasks (`hono-v2` Suite)
-- `e4` — Base64 non-UTF-8 charsets in `aws-lambda` + `lambda-edge` (`#5749`)
 - `e5` — Validate `rewriteRequestPath` in `serve-static` (`#5756`)
-- `e6` — Block SSG symlink escape outside `outDir` across core + 3 adapters (`#5757`)
 
 See also: [RESULTS-v1.md](RESULTS-v1.md).

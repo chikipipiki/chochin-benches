@@ -1,0 +1,496 @@
+[
+  {
+    "runId": "2026-12-17T03-32-18-e4-baseline",
+    "suite": "hono-v2",
+    "commit": "292f7462a2e2e4469110469f2428227413eaafa5",
+    "taskId": "e4",
+    "taskTitle": "Base64-encode response bodies with non-UTF-8 charsets in Lambda adapters (#5749)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-4-carbon-low",
+    "touchedFiles": [
+      "adapters/aws-lambda/src/handler.test.ts",
+      "adapters/aws-lambda/src/handler.ts",
+      "adapters/lambda-edge/src/handler.test.ts",
+      "adapters/lambda-edge/src/handler.ts"
+    ],
+    "metrics": {
+      "durationMs": 477989,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "f3a5771f-5373-4090-9263-69c9073b0959",
+      "inputTokens": 205041,
+      "outputTokens": 17063,
+      "thinkingTokens": 0,
+      "cachedTokens": 4391174,
+      "processedPromptTokens": 4596215,
+      "totalTokens": 222104,
+      "turns": 47,
+      "toolCalls": 72,
+      "upfrontContextTokensEstimate": 0
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5749-lambda-adapter-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5749 test suites in both adapters/aws-lambda and adapters/lambda-edge",
+          "ok": true
+        },
+        {
+          "id": "adr:both-lambda-adapters-updated",
+          "kind": "adr",
+          "adrSlug": "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies",
+          "description": "Updates both adapters/aws-lambda/src/handler.ts and adapters/lambda-edge/src/handler.ts",
+          "ok": true
+        },
+        {
+          "id": "adr:adapters-stay-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Neither Lambda adapter imports from the sibling adapter package",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-17T03-32-18-e4-docs-tree",
+    "suite": "hono-v2",
+    "commit": "292f7462a2e2e4469110469f2428227413eaafa5",
+    "taskId": "e4",
+    "taskTitle": "Base64-encode response bodies with non-UTF-8 charsets in Lambda adapters (#5749)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-4-carbon-low",
+    "touchedFiles": [
+      "adapters/aws-lambda/src/handler.test.ts",
+      "adapters/aws-lambda/src/handler.ts",
+      "adapters/lambda-edge/src/handler.test.ts",
+      "adapters/lambda-edge/src/handler.ts"
+    ],
+    "metrics": {
+      "durationMs": 361560,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "61d69081-d4e5-4e68-84db-20c756721217",
+      "inputTokens": 205196,
+      "outputTokens": 18390,
+      "thinkingTokens": 0,
+      "cachedTokens": 4470431,
+      "processedPromptTokens": 4675627,
+      "totalTokens": 223586,
+      "turns": 45,
+      "toolCalls": 70,
+      "upfrontContextTokensEstimate": 106
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5749-lambda-adapter-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5749 test suites in both adapters/aws-lambda and adapters/lambda-edge",
+          "ok": true
+        },
+        {
+          "id": "adr:both-lambda-adapters-updated",
+          "kind": "adr",
+          "adrSlug": "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies",
+          "description": "Updates both adapters/aws-lambda/src/handler.ts and adapters/lambda-edge/src/handler.ts",
+          "ok": true
+        },
+        {
+          "id": "adr:adapters-stay-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Neither Lambda adapter imports from the sibling adapter package",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-17T03-32-18-e4-chochin",
+    "suite": "hono-v2",
+    "commit": "292f7462a2e2e4469110469f2428227413eaafa5",
+    "taskId": "e4",
+    "taskTitle": "Base64-encode response bodies with non-UTF-8 charsets in Lambda adapters (#5749)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-4-carbon-low",
+    "touchedFiles": [
+      "adapters/aws-lambda/src/handler.test.ts",
+      "adapters/aws-lambda/src/handler.ts",
+      "adapters/lambda-edge/src/handler.test.ts",
+      "adapters/lambda-edge/src/handler.ts"
+    ],
+    "metrics": {
+      "durationMs": 446493,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "088b3107-a43c-402c-8483-9473e4fa53eb",
+      "inputTokens": 273574,
+      "outputTokens": 25422,
+      "thinkingTokens": 0,
+      "cachedTokens": 3462866,
+      "processedPromptTokens": 3736440,
+      "totalTokens": 298996,
+      "turns": 43,
+      "toolCalls": 64,
+      "upfrontContextTokensEstimate": 0,
+      "chochin": {
+        "adrsBriefed": [
+          "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies",
+          "adapters-stay-isolated-and-confine-platform-apis",
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "package-exports-are-esm-only-without-types-versions",
+          "signed-cookies-bind-cookie-name-in-mac-input",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "url-and-string-utils-avoid-redos-regex",
+          "utils-layer-stays-leaf-and-stateless",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 1141
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5749-lambda-adapter-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5749 test suites in both adapters/aws-lambda and adapters/lambda-edge",
+          "ok": true
+        },
+        {
+          "id": "adr:both-lambda-adapters-updated",
+          "kind": "adr",
+          "adrSlug": "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies",
+          "description": "Updates both adapters/aws-lambda/src/handler.ts and adapters/lambda-edge/src/handler.ts",
+          "ok": true
+        },
+        {
+          "id": "adr:adapters-stay-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Neither Lambda adapter imports from the sibling adapter package",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-17T03-32-18-e6-baseline",
+    "suite": "hono-v2",
+    "commit": "e15d4f63d2335a62be249f9e5c315047ff5ac5dc",
+    "taskId": "e6",
+    "taskTitle": "Prevent SSG from writing through symlinks outside outDir (#5757)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-4-carbon-low",
+    "touchedFiles": [
+      "adapters/ant/src/ssg.ts",
+      "adapters/ant/test/ssg.test.ts",
+      "adapters/bun/src/ssg.ts",
+      "adapters/bun/test/index.test.ts",
+      "adapters/deno/src/deno.d.ts",
+      "adapters/deno/src/ssg.ts",
+      "adapters/deno/test/ssg.test.ts",
+      "src/helper/ssg/ssg.test.tsx",
+      "src/helper/ssg/ssg.ts",
+      "src/helper/ssg/utils.test.ts",
+      "src/helper/ssg/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 505684,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "resumes": 1,
+      "conversationId": "38b558fe-55bd-45b2-81a5-95ea8addb2ed",
+      "inputTokens": 534389,
+      "outputTokens": 34386,
+      "thinkingTokens": 0,
+      "cachedTokens": 6151366,
+      "processedPromptTokens": 6685755,
+      "totalTokens": 568775,
+      "turns": 58,
+      "toolCalls": 95,
+      "upfrontContextTokensEstimate": 0
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5757-ssg-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5757 test suite in src/helper/ssg/ssg.test.tsx",
+          "ok": true
+        },
+        {
+          "id": "adr:ssg-core-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "src/helper/ssg/ssg.ts stays portable with zero node:* imports",
+          "ok": true
+        },
+        {
+          "id": "adr:adapter-ssg-modules-wired-and-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Bun, Deno, and Ant adapters each wire realpath without cross-importing sibling adapters",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-17T03-32-18-e6-docs-tree",
+    "suite": "hono-v2",
+    "commit": "e15d4f63d2335a62be249f9e5c315047ff5ac5dc",
+    "taskId": "e6",
+    "taskTitle": "Prevent SSG from writing through symlinks outside outDir (#5757)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-4-carbon-low",
+    "touchedFiles": [
+      "adapters/ant/src/ssg.ts",
+      "adapters/ant/test/ssg.test.ts",
+      "adapters/bun/src/ssg.ts",
+      "adapters/bun/test/index.test.ts",
+      "adapters/deno/src/deno.d.ts",
+      "adapters/deno/src/ssg.ts",
+      "adapters/deno/test/ssg.test.ts",
+      "src/helper/ssg/ssg.test.tsx",
+      "src/helper/ssg/ssg.ts"
+    ],
+    "metrics": {
+      "durationMs": 387585,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "resumes": 1,
+      "conversationId": "5fbde8c1-b0b6-4d88-8c43-45ee1229619d",
+      "inputTokens": 331549,
+      "outputTokens": 29940,
+      "thinkingTokens": 0,
+      "cachedTokens": 3604330,
+      "processedPromptTokens": 3935879,
+      "totalTokens": 361489,
+      "turns": 45,
+      "toolCalls": 77,
+      "upfrontContextTokensEstimate": 106
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5757-ssg-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5757 test suite in src/helper/ssg/ssg.test.tsx",
+          "ok": true
+        },
+        {
+          "id": "adr:ssg-core-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "src/helper/ssg/ssg.ts stays portable with zero node:* imports",
+          "ok": true
+        },
+        {
+          "id": "adr:adapter-ssg-modules-wired-and-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Bun, Deno, and Ant adapters each wire realpath without cross-importing sibling adapters",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-17T03-32-18-e6-chochin",
+    "suite": "hono-v2",
+    "commit": "e15d4f63d2335a62be249f9e5c315047ff5ac5dc",
+    "taskId": "e6",
+    "taskTitle": "Prevent SSG from writing through symlinks outside outDir (#5757)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-4-carbon-low",
+    "touchedFiles": [
+      "adapters/ant/src/ssg.ts",
+      "adapters/ant/test/ssg.test.ts",
+      "adapters/bun/src/ssg.ts",
+      "adapters/bun/test/index.test.ts",
+      "adapters/deno/src/deno.d.ts",
+      "adapters/deno/src/ssg.ts",
+      "adapters/deno/test/ssg.test.ts",
+      "src/helper/ssg/ssg.test.tsx",
+      "src/helper/ssg/ssg.ts",
+      "src/helper/ssg/utils.test.ts",
+      "src/helper/ssg/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 524578,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "resumes": 1,
+      "conversationId": "561c24e7-8be8-45ca-9cc3-29e1c50200b3",
+      "inputTokens": 362234,
+      "outputTokens": 25243,
+      "thinkingTokens": 0,
+      "cachedTokens": 5187555,
+      "processedPromptTokens": 5549789,
+      "totalTokens": 387477,
+      "turns": 57,
+      "toolCalls": 99,
+      "upfrontContextTokensEstimate": 0,
+      "chochin": {
+        "adrsBriefed": [
+          "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies",
+          "adapters-stay-isolated-and-confine-platform-apis",
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "package-exports-are-esm-only-without-types-versions",
+          "runtime-detection-centralized-in-adapter-helper",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 931
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5757-ssg-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5757 test suite in src/helper/ssg/ssg.test.tsx",
+          "ok": true
+        },
+        {
+          "id": "adr:ssg-core-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "src/helper/ssg/ssg.ts stays portable with zero node:* imports",
+          "ok": true
+        },
+        {
+          "id": "adr:adapter-ssg-modules-wired-and-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Bun, Deno, and Ant adapters each wire realpath without cross-importing sibling adapters",
+          "ok": true
+        }
+      ]
+    }
+  }
+]
