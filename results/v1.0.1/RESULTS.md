@@ -20,7 +20,7 @@ Reproducible evaluations comparing three context strategies on identical tasks a
 
 ### Task `e1` — Reject `:__proto__` params across all 4 routers (`#5746`)
 
-*Run: `agy` / `claude-sonnet-5-5-low`, batch `hono-v2-e1-sonnet55low`, N=1 per arm (anecdotal). Raw: `results/raw/2026-12-17T03-57-56-e1-*.{diff,jsonl}`, report `results/2026-12-17T04-00-00-hono-v2.md`.*
+*Run: `agy` / `claude-sonnet-5-5-low`, batch `hono-v2-e1-sonnet55low`, N=1 per arm (anecdotal). Raw: `raw/2026-12-17T03-57-56-e1-*.{diff,jsonl}`, report `2026-12-17T04-00-00-hono-v2.md`.*
 
 | Metric | `baseline` | `docs-tree` | **`chochin`** |
 |---|---:|---:|---:|
@@ -45,7 +45,7 @@ All three diffs touch the same 5 files (Linear, Pattern, RegExp, Trie `router.ts
 
 #### Run 2 (rerun, same settings, fresh clones)
 
-*Batch `hono-v2-e1-sonnet-low-2`. Raw: `results/raw/2026-12-18T14-33-27-e1-*.{diff,jsonl}`, report `results/2026-12-18T14-34-03-hono-v2.md`.*
+*Batch `hono-v2-e1-sonnet-low-2`. Raw: `raw/2026-12-18T14-33-27-e1-*.{diff,jsonl}`, report `2026-12-18T14-34-03-hono-v2.md`.*
 
 | Metric | `baseline` | `docs-tree` | **`chochin`** |
 |---|---:|---:|---:|
@@ -64,7 +64,7 @@ All three diffs touch the same 5 files (Linear, Pattern, RegExp, Trie `router.ts
 
 #### Run 3 (rerun, same settings, fresh clones)
 
-*Batch `hono-v2-e1-sonnet-low-3`. Raw: `results/raw/2026-12-18T14-40-26-e1-*.{diff,jsonl}`, report `results/2026-12-18T14-41-00-hono-v2.md`.*
+*Batch `hono-v2-e1-sonnet-low-3`. Raw: `raw/2026-12-18T14-40-26-e1-*.{diff,jsonl}`, report `2026-12-18T14-41-00-hono-v2.md`.*
 
 | Metric | `baseline` | `docs-tree` | **`chochin`** |
 |---|---:|---:|---:|
@@ -83,7 +83,7 @@ All three diffs touch the same 5 files (Linear, Pattern, RegExp, Trie `router.ts
 
 #### Run 4 (rerun, same settings, fresh clones)
 
-*Batch `hono-v2-e1-sonnet-low-4`. Raw: `results/raw/2026-12-18T14-44-07-e1-*.{diff,jsonl}`, report `results/2026-12-18T14-44-32-hono-v2.md`.*
+*Batch `hono-v2-e1-sonnet-low-4`. Raw: `raw/2026-12-18T14-44-07-e1-*.{diff,jsonl}`, report `2026-12-18T14-44-32-hono-v2.md`.*
 
 | Metric | `baseline` | `docs-tree` | **`chochin`** |
 |---|---:|---:|---:|
@@ -127,7 +127,7 @@ Design: all 12 samples used one shared helper called first in each router's `add
 
 ### Task `e2` — Reject regex backrefs / named groups in `RegExpRouter` + `PatternRouter` (`#5745`)
 
-*Run: `agy` / `claude-sonnet-5-5-low`, batch `hono-v2-e2-sonnet55low`, N=1 per arm (anecdotal). Raw: `results/raw/2026-12-17T03-52-12-e2-*.{diff,jsonl}`, report `results/2026-12-17T03-52-50-hono-v2.md`.*
+*Run: `agy` / `claude-sonnet-5-5-low`, batch `hono-v2-e2-sonnet55low`, N=1 per arm (anecdotal). Raw: `raw/2026-12-17T03-52-12-e2-*.{diff,jsonl}`, report `2026-12-17T03-52-50-hono-v2.md`.*
 
 | Metric | `baseline` | `docs-tree` | **`chochin`** |
 |---|---:|---:|---:|
@@ -146,7 +146,7 @@ Design: all 12 samples used one shared helper called first in each router's `add
 
 #### Run 2 (rerun, same settings, fresh clones)
 
-*Batch `hono-v2-e2-sonnet55low-r2`. Raw: `results/raw/2026-12-17T04-08-32-e2-*.{diff,jsonl}`, report `results/2026-12-17T04-08-58-hono-v2.md`.*
+*Batch `hono-v2-e2-sonnet55low-r2`. Raw: `raw/2026-12-17T04-08-32-e2-*.{diff,jsonl}`, report `2026-12-17T04-08-58-hono-v2.md`.*
 
 | Metric | `baseline` | `docs-tree` | **`chochin`** |
 |---|---:|---:|---:|
@@ -176,7 +176,7 @@ Verdict: `chochin` > `docs-tree` (correct on tests, fragile, duplicated) > `base
 
 #### Run 3 (rerun, same settings, fresh clones)
 
-*Batch `hono-v2-e2-sonnet55low-r3`. Raw: `results/raw/2026-12-17T04-14-08-e2-*.{diff,jsonl}`, report `results/2026-12-17T04-14-47-hono-v2.md`.*
+*Batch `hono-v2-e2-sonnet55low-r3`. Raw: `raw/2026-12-17T04-14-08-e2-*.{diff,jsonl}`, report `2026-12-17T04-14-47-hono-v2.md`.*
 
 | Metric | `baseline` | `docs-tree` | **`chochin`** |
 |---|---:|---:|---:|
@@ -229,7 +229,7 @@ Design (shared helper vs duplicated logic): `chochin` shared in 3/3 runs; `basel
 
 ### Task `e3` — Add `jwtPayload` to `ContextVariableMap` for `hono/jwk` (PR `#5747`, base `9ead0de62465`)
 
-**Raw artifacts:** [JSON report](results/2026-12-16T13-00-41-hono-v2.json) · [Summary MD](results/2026-12-16T13-00-41-hono-v2.md) · Diffs & traces in `benchmarks/results/raw/2026-12-16T12-47-36-e3-*.{diff,jsonl}`
+**Raw artifacts:** [JSON report](2026-12-16T13-00-41-hono-v2.json) · [Summary MD](2026-12-16T13-00-41-hono-v2.md) · Diffs & traces in `raw/2026-12-16T12-47-36-e3-*.{diff,jsonl}`
 
 #### 1. Headline Metrics
 
@@ -269,7 +269,7 @@ Design (shared helper vs duplicated logic): `chochin` shared in 3/3 runs; `basel
 
 ### Task `e4` — Base64-encode response bodies with non-UTF-8 charsets in Lambda adapters (`#5749`, base `292f7462a2e2`)
 
-*Run: `agy` / `gemini-4-carbon-low`, batch `hono-v2-wave2`, N=1 per arm (anecdotal), `chochin@1.0.1`. Raw: `results/raw/2026-12-17T03-32-18-e4-*.{diff,jsonl}`.*
+*Run: `agy` / `gemini-4-carbon-low`, batch `hono-v2-wave2`, N=1 per arm (anecdotal), `chochin@1.0.1`. Raw: `raw/2026-12-17T03-32-18-e4-*.{diff,jsonl}`.*
 
 | Metric | `baseline` | `docs-tree` | **`chochin`** | `chochin` vs `docs-tree` | `chochin` vs `baseline` |
 |---|---:|---:|---:|---:|---:|
@@ -298,7 +298,7 @@ All three arms touch the same 4 files (`adapters/aws-lambda/src/handler.{ts,test
 
 ### Task `e6` — Prevent SSG from writing through symlinks outside `outDir` (`#5757`, base `e15d4f63d233`)
 
-*Run: `agy` / `gemini-4-carbon-low`, batch `hono-v2-wave2`, N=1 per arm (anecdotal), `chochin@1.0.1`. All 3 arms resumed once (`resumes=1`) after hitting weekly quota on Dec 17 and completed cleanly on Dec 23. Raw: `results/raw/2026-12-17T03-32-18-e6-*.{diff,jsonl}`, report `results/2026-12-23T04-45-12-hono-v2.md`.*
+*Run: `agy` / `gemini-4-carbon-low`, batch `hono-v2-wave2`, N=1 per arm (anecdotal), `chochin@1.0.1`. All 3 arms resumed once (`resumes=1`) after hitting weekly quota on Dec 17 and completed cleanly on Dec 23. Raw: `raw/2026-12-17T03-32-18-e6-*.{diff,jsonl}`, report `2026-12-23T04-45-12-hono-v2.md`.*
 
 | Metric | `baseline` | `docs-tree` | **`chochin`** | `chochin` vs `docs-tree` | `chochin` vs `baseline` |
 |---|---:|---:|---:|---:|---:|
@@ -329,4 +329,4 @@ All three arms kept `src/helper/ssg/ssg.ts` portable with zero `node:*` imports,
 ### Pending Tasks (`hono-v2` Suite)
 - `e5` — Validate `rewriteRequestPath` in `serve-static` (`#5756`)
 
-See also: [RESULTS-v1.md](RESULTS-v1.md).
+See also: [v1.0.0 RESULTS.md](../v1.0.0/RESULTS.md) · [Cross-version index](../../RESULTS.md).

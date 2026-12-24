@@ -20,13 +20,13 @@ flowchart TD
     C -->|baseline| D["nothing added"]
     C -->|docs-tree| E["copy AGENTS.md + docs/architecture.md + docs/arch/*"]
     C -->|chochin| F["copy .chochin.yaml + docs/chochin/adr/*<br/>CHOCHIN_STATE_DIR per run"]
-    D --> G["AgyDriver: agy -p prompt<br/>stream-json to results/raw/*.jsonl"]
+    D --> G["AgyDriver: agy -p prompt<br/>stream-json to results/v<ver>/raw/*.jsonl"]
     E --> G
     F --> G
-    G --> H["collectWorkspaceDiff<br/>results/raw/*.diff"]
+    G --> H["collectWorkspaceDiff<br/>results/v<ver>/raw/*.diff"]
     H --> I["gradeWorkspace<br/>held-out tests + ADR checks"]
     I --> J["RunRecord"]
-    J --> K["results/*.json and *.md"]
+    J --> K["results/v<ver>/*.json and *.md"]
 ```
 
 ## 1. Jobs, batches and concurrency
@@ -78,7 +78,7 @@ agy -p "<task prompt>" --output-format stream-json --dangerously-skip-permission
 - `cwd` is the job workspace. For `chochin` jobs the environment also carries `CHOCHIN_STATE_DIR`.
 - `--model` is passed straight to `agy`, so it must be a name `agy` accepts (e.g. `gemini-4-carbon-low`, `claude-sonnet-5-5-low`).
 - `--timeout 0` (default) means no limit.
-- stdout is streamed live to `results/raw/<runId>.jsonl`, so you can `tail -f` a run in progress. stderr is appended to that file after the process exits.
+- stdout is streamed live to `results/v<version>/raw/<runId>.jsonl`, so you can `tail -f` a run in progress. stderr is appended to that file after the process exits.
 - The driver is behind the `AgentDriver` interface (`lib/types.ts`), so other harnesses can be added without touching the runner; `agy` is currently the only one registered.
 
 ### Metrics extracted from the event stream
@@ -97,7 +97,7 @@ Processed prompt tokens, not raw `total_tokens`, is the headline cost metric: it
 
 ## 5. Capturing the result
 
-After the agent exits, `collectWorkspaceDiff` runs `git status` / `git diff` in the workspace and writes `results/raw/<runId>.diff`. **Scaffold paths are excluded** so injected context never counts as the agent's work: `AGENTS.md`, `.chochin.yaml`, `docs/chochin/`, `docs/architecture.md`, `docs/arch/`, `.agents/`. New (untracked) files are appended as `+++ b/<path>` blocks.
+After the agent exits, `collectWorkspaceDiff` runs `git status` / `git diff` in the workspace and writes `results/v<version>/raw/<runId>.diff`. **Scaffold paths are excluded** so injected context never counts as the agent's work: `AGENTS.md`, `.chochin.yaml`, `docs/chochin/`, `docs/architecture.md`, `docs/arch/`, `.agents/`. New (untracked) files are appended as `+++ b/<path>` blocks.
 
 For `chochin` jobs the state dir is also read to produce **telemetry**: which ADR slugs were briefed (`adrsBriefed`) and an estimated briefing size. `docs-tree` has no equivalent push, so the report shows `pull (docs/)`; baseline shows 0.
 
@@ -119,17 +119,17 @@ Held-out tests, step by step (`runVitest`):
 
 Scores: `functional = passed/total`, `adr = passed/total`, plus a per-ADR breakdown. A job's "Failed Checks" column lists the ids of failed checks and the first lines of failure output are printed in the run log.
 
-**Automated scores are not the whole judgment.** They are strict about the behaviors they test and blind to design quality (duplicated logic, unnecessary edits, missing tests). The write-ups in `RESULTS-*.md` therefore pair them with a manual read of each `.diff`.
+**Automated scores are not the whole judgment.** They are strict about the behaviors they test and blind to design quality (duplicated logic, unnecessary edits, missing tests). The write-ups in `results/v<version>/RESULTS.md` therefore pair them with a manual read of each `.diff`.
 
 ## 7. Reports
 
-When all jobs are done the runner sorts records by task then arm and writes:
+When all jobs are done the runner resolves the active Chochin version via `lib/chochin-version.ts`, sorts records by task then arm, and writes into `results/v<version>/`:
 
-- `results/<timestamp>-<suite>.json`: full `RunRecord`s (metrics + every check result + touched files),
-- `results/<timestamp>-<suite>.md`: summary-by-arm and per-task tables,
-- plus the per-job raw trace and diff in `results/raw/`.
+- `results/v<version>/<timestamp>-<suite>.json`: full `RunRecord`s (with `chochinVersion`, metrics, every check result, touched files),
+- `results/v<version>/<timestamp>-<suite>.md`: summary-by-arm and per-task tables,
+- plus the per-job raw trace and diff in `results/v<version>/raw/`.
 
-Each batch produces its own report pair (so rerunning a task creates a new pair rather than appending). Hand-written findings go in `RESULTS-v1.md` / `RESULTS-v2.md`.
+Each batch produces its own report pair (so rerunning a task creates a new pair rather than appending). Hand-written findings go in `results/v<version>/RESULTS.md`, and root `RESULTS.md` indexes versions with a cross-version comparison table.
 
 ## 8. Quota pauses and resuming
 
@@ -175,7 +175,7 @@ scripts/
 # validate a suite/task end to end, no model calls
 npx tsx scripts/run.ts --suite hono-v2 --tasks e2 --repo /path/to/hono --dry-run
 
-# real run: 3 arms x 1 task, results in results/
+# real run: 3 arms x 1 task, results in results/v<version>/
 npx tsx scripts/run.ts --suite hono-v2 --tasks e2 --batch hono-v2-e2-run1 \
   --repo /path/to/hono --plugin-source global --model <agy-model> --concurrency 3 --timeout 0
 
@@ -203,7 +203,7 @@ npx tsx scripts/grade.ts --suite hono-v2 --task e2 --dir .work/<runId>
 
 - **Run-to-run noise is large.** A single run per arm is anecdotal; the e2 reruns showed the passing arm changing between runs. Compare across several runs.
 - **Concurrent arms share one backend**, so durations are noisy and a transient stall can inflate one arm.
-- **The clone contains future history.** Workspaces are full local clones, so commits after the base (including the PR's merge) exist in `.git`. Nothing in the harness stops an agent from looking; check traces (`results/raw/*.jsonl`) for `git log --all`-style commands when a result looks too good.
+- **The clone contains future history.** Workspaces are full local clones, so commits after the base (including the PR's merge) exist in `.git`. Nothing in the harness stops an agent from looking; check traces (`results/v<version>/raw/*.jsonl`) for `git log --all`-style commands when a result looks too good.
 - **Checks are specific.** They validate the tested behaviors, not every way a change could be wrong or poorly designed; hence the manual diff review.
 - **ADR checks are the benchmark author's reading of each ADR**, not an independent oracle. The dry-run oracle only proves they pass on the real fix.
 - **Prompt tokens depend on the harness and caching behavior** of the agent backend; treat cross-model comparisons with care and keep the model fixed within a comparison.

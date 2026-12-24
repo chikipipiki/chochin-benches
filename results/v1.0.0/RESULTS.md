@@ -20,7 +20,7 @@ Reproducible evaluations comparing three context strategies on identical tasks a
 
 ### `t4` — Signed JSON Cookie Payload Helpers & Validator (`hono/cookie` + `hono/validator`)
 
-**Raw artifacts:** [JSON report](results/2026-11-30T16-06-40-hono.json) · [Summary MD](results/2026-11-30T16-06-40-hono.md) · Diffs & traces in `benchmarks/results/raw/2026-11-30T15-44-12-t4-*.{diff,jsonl}`
+**Raw artifacts:** [JSON report](2026-11-30T16-06-40-hono.json) · [Summary MD](2026-11-30T16-06-40-hono.md) · Diffs & traces in `raw/2026-11-30T15-44-12-t4-*.{diff,jsonl}`
 
 #### 1. Headline Metrics
 
@@ -96,4 +96,4 @@ A line-by-line audit against all relevant Hono ADRs exposes a stark quality gap 
 ### Pending Tasks (`hono` Suite — Superseded by Suite 2)
 - `t1`–`t3` skipped in favor of `hono-v2` (real merged PRs with strict temporal split & `docs-tree` competitor).
 
-See also: [RESULTS-v2.md](RESULTS-v2.md).
+See also: [v1.0.1 RESULTS.md](../v1.0.1/RESULTS.md) · [Cross-version index](../../RESULTS.md).

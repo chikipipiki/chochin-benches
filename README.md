@@ -13,7 +13,7 @@ Reproducible evaluation suite for [Chochin](https://github.com/chikipipiki/choch
 - **Deterministic + manual grading:** Automated held-out unit-test patches (`vitest` / `tsc --strict`) + static architectural checks, verified against each PR's `mergedCommit` oracle, paired with manual diff inspection in [RESULTS.md](RESULTS.md).
 - **Cache-agnostic token accounting:** Every report tracks processed prompt tokens (`input + cache_read`) alongside raw `totalTokens` and turns so warm vs cold prompt caches don't skew comparisons.
 
-See [RESULTS.md](RESULTS.md) for logged runs, findings, and links to raw JSONL traces and diffs under `results/`. For how a run works end to end (workspaces, arms, grading, resuming), read [docs/mechanics.md](docs/mechanics.md); the full doc index is in [docs/README.md](docs/README.md).
+See [RESULTS.md](RESULTS.md) for the cross-version index and comparison table; each Chochin release keeps self-contained reports, write-ups, and raw JSONL traces/diffs under `results/v<version>/`. For how a run works end to end (workspaces, arms, grading, resuming), read [docs/mechanics.md](docs/mechanics.md); the full doc index is in [docs/README.md](docs/README.md).
 
 ## Quickstart
 
@@ -48,7 +48,7 @@ npx tsx scripts/run.ts --resume hono-v2-main
 - `scripts/` — CLI runner (`run.ts`), standalone grader (`grade.ts`), docs-tree / monolithic compilers, and git-history survey helper.
 - `suites/hono-v2/` — temporal-split `honojs/hono` suite (`overlay/` ADRs, compiled `docs-tree/`, held-out test `patches/`, and `tasks/`).
 - `suites/hono/` — earlier v1 synthetic-task pilot suite (kept for historical reference).
-- `results/` — structured JSON/Markdown run reports and raw `.diff` / `.jsonl` traces.
+- `results/v<version>/` — self-contained per-Chochin-version reports, `RESULTS.md`, and `raw/` `.diff` / `.jsonl` traces (`results/batches/` holds gitignored checkpoints).
 - `docs/` — mechanics and (planned) methodology documentation.
 
 ## License

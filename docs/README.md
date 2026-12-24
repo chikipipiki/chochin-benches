@@ -8,4 +8,4 @@
 | adding-a-suite.md | planned | Mining ADRs for a new repo, compiling the docs-tree/monolithic arms, `suite.json` |
 | adding-a-driver.md | planned | Implementing `AgentDriver` for another harness |
 
-Results are not documented here; see [RESULTS.md](../RESULTS.md) (index), [RESULTS-v1.md](../RESULTS-v1.md) and [RESULTS-v2.md](../RESULTS-v2.md).
+Results are not documented here; see [RESULTS.md](../RESULTS.md) (index + cross-version comparison) and per-version folders under `results/v<version>/` (e.g. [v1.0.0](../results/v1.0.0/RESULTS.md), [v1.0.1](../results/v1.0.1/RESULTS.md)).

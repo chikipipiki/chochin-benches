@@ -133,6 +133,7 @@ export interface AgentDriver {
 export interface RunRecord {
   runId: string
   suite: string
+  chochinVersion?: string
   commit: string
   taskId: string
   taskTitle: string

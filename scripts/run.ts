@@ -18,6 +18,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { getVersionResultsDir, resolveChochinVersion } from '../lib/chochin-version.ts'
 import { AgyDriver } from '../lib/drivers/agy.ts'
 import { gradeWorkspace } from '../lib/grader.ts'
 import { renderMarkdownReport, writeReportFiles } from '../lib/report.ts'
@@ -75,6 +76,7 @@ interface BatchCheckpoint {
   effort?: string
   pluginSource: 'workspace' | 'global'
   chochinRoot?: string
+  chochinVersion?: string
   taskIds: string[]
   arms: Arm[]
   jobs: JobCheckpoint[]
@@ -219,9 +221,8 @@ function verifyChochinHookRoundtrip(
 async function main(): Promise<void> {
   const args = process.argv.slice(2)
   const benchRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-  const resultsDir = path.join(benchRoot, 'results')
-  const rawDir = path.join(resultsDir, 'raw')
-  const batchesDir = path.join(resultsDir, 'batches')
+  const resultsRoot = path.join(benchRoot, 'results')
+  const batchesDir = path.join(resultsRoot, 'batches')
 
   const resumeArg = flag(args, 'resume')
   const autoResume = hasFlag(args, 'auto-resume')
@@ -234,7 +235,7 @@ async function main(): Promise<void> {
   let checkpointPath: string | undefined
 
   if (resumeArg) {
-    checkpointPath = resolveCheckpointPath(resultsDir, resumeArg)
+    checkpointPath = resolveCheckpointPath(resultsRoot, resumeArg)
     checkpoint = JSON.parse(readFileSync(checkpointPath, 'utf8')) as BatchCheckpoint
   }
 
@@ -297,6 +298,14 @@ async function main(): Promise<void> {
     checkpoint?.pluginSource ??
     'global'
 
+  const resolvedChochin = resolveChochinVersion({ benchRoot, pluginSource, chochinRoot })
+  if (resolvedChochin.warning) {
+    console.warn(`[warn] ${resolvedChochin.warning}`)
+  }
+  const chochinVersion = checkpoint?.chochinVersion ?? resolvedChochin.version
+  const resultsDir = getVersionResultsDir(resultsRoot, chochinVersion)
+  const rawDir = path.join(resultsDir, 'raw')
+
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
   const batchId = checkpoint?.batchId ?? flag(args, 'batch') ?? `${stamp}-${suiteName}`
   if (!checkpointPath) {
@@ -331,6 +340,7 @@ async function main(): Promise<void> {
       effort,
       pluginSource,
       chochinRoot,
+      chochinVersion,
       taskIds: tasks.map((t) => t.id),
       arms,
       jobs,
@@ -360,6 +370,7 @@ async function main(): Promise<void> {
     checkpoint.model = model
     checkpoint.effort = effort
     checkpoint.pluginSource = pluginSource
+    checkpoint.chochinVersion = chochinVersion
   }
 
   const activeState = checkpoint
@@ -367,7 +378,7 @@ async function main(): Promise<void> {
 
   if (dryRun) {
     console.log(
-      `[bench] suite=${suiteName}@${suite.commit.slice(0, 10)} jobs=${activeState.jobs.length} tasks=${tasks.map((t) => t.id).join(',')} arms=${arms.join(',')} driver=${driver.name} (DRY RUN)`
+      `[bench] suite=${suiteName}@${suite.commit.slice(0, 10)} chochin=v${chochinVersion} jobs=${activeState.jobs.length} tasks=${tasks.map((t) => t.id).join(',')} arms=${arms.join(',')} driver=${driver.name} (DRY RUN)`
     )
     for (const job of activeState.jobs) {
       const task = taskMap.get(job.taskId)!
@@ -473,7 +484,7 @@ async function main(): Promise<void> {
 
     const doneCount = activeState.jobs.length - runnable.length
     console.log(
-      `[bench] batch=${activeState.batchId} suite=${suiteName}@${suite.commit.slice(0, 10)} remaining=${runnable.length}/${activeState.jobs.length} (done=${doneCount}) driver=${driver.name} model=${model ?? 'default'} timeout=${timeoutSec > 0 ? `${timeoutSec}s` : 'none'} concurrency=${concurrency}${autoResume ? ' auto-resume=on' : ''}`
+      `[bench] batch=${activeState.batchId} suite=${suiteName}@${suite.commit.slice(0, 10)} chochin=v${chochinVersion} remaining=${runnable.length}/${activeState.jobs.length} (done=${doneCount}) driver=${driver.name} model=${model ?? 'default'} timeout=${timeoutSec > 0 ? `${timeoutSec}s` : 'none'} concurrency=${concurrency}${autoResume ? ' auto-resume=on' : ''}`
     )
 
     let quotaTripped = false
@@ -553,6 +564,7 @@ async function main(): Promise<void> {
         const record: RunRecord = {
           runId: job.runId,
           suite: suiteName,
+          chochinVersion,
           commit: task.baseCommit ?? suite.commit,
           taskId: task.id,
           taskTitle: task.title,

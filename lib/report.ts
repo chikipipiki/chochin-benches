@@ -10,11 +10,13 @@ function avg(nums: Array<number | undefined>): string {
 
 export function renderMarkdownReport(records: RunRecord[]): string {
   const arms: Arm[] = ['baseline', 'docs-tree', 'monolithic', 'chochin']
+  const chochinVersion = records.find((r) => r.chochinVersion)?.chochinVersion
   const lines: string[] = [
     '# Chochin Benchmark Report',
     '',
     `- **Generated:** ${new Date().toISOString()}`,
     `- **Suite:** ${records[0]?.suite ?? 'n/a'} (\`${records[0]?.commit?.slice(0, 12) ?? 'n/a'}\`)`,
+    ...(chochinVersion ? [`- **Chochin:** \`v${chochinVersion.replace(/^v+/, '')}\``] : []),
     `- **Driver / Model / Effort:** ${records[0]?.driver ?? 'n/a'} / ${records[0]?.model ?? 'default'} / ${records[0]?.effort ?? 'default'}`,
     `- **Runs:** ${records.length}`,
     '',
