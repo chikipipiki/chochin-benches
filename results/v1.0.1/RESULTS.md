@@ -1,332 +1,267 @@
-# Chochin Benchmark Results — Suite v2 (`hono-v2`)
+# Chochin Benchmark Results — `v1.0.1` (`hono-v2`)
 
-Reproducible evaluations comparing three context strategies on identical tasks against pinned commits:
+- **Chochin:** `v1.0.1`
+- **Suite:** `hono-v2` (temporal cutoff `v5.0.1` `4768f6665e5f`, 30 ADRs: 29 accepted / 1 superseded)
+- **Arms:** `baseline` vs `docs-tree` *(root `AGENTS.md` `422 B` / `~106` tok → `docs/architecture.md` → 8 slices in `docs/arch/`, `52.7 KB`, 100% content parity)* vs `chochin`
+- **Execution:** `agy`, `--plugin-source global`, `--concurrency 3`, `--timeout 0`
+- **Caveats:** Small sample sizes (`N=4` for `e1`, `N=3` for `e2`, `N=1` for `e3`/`e4`/`e6`) — directional only, not statistical proof. All 3 `e6` arms hit a weekly quota pause and were resumed once (`resumes=1`, Dec 17 → Dec 23) with unequal progress before pausing.
 
-- **`baseline`** — clean repository (no ADRs, no `AGENTS.md`).
-- **`monolithic`** *(Suite 1)* — all mined ADRs compiled into root `AGENTS.md` (loaded up front).
-- **`docs-tree`** *(Suite 2)* — realistic hierarchical docs: concise root `AGENTS.md` (`~106` tok) → `docs/architecture.md` → 8 domain slices under `docs/arch/` (100% content parity with Chochin, pull-based).
-- **`chochin`** — exact same ADRs injected just-in-time by path scope via Chochin hooks (`CHOCHIN_STATE_DIR` isolated per run).
+## Summary
 
+- **`e1` (`N=4`, `claude-sonnet-5-5-low`):** `chochin` & `docs-tree` `4/4` (`chochin` `-27.9%` tok vs `docs-tree`); `baseline` cheapest (`84k`) but `2/4`.
+- **`e2` (`N=3`, `claude-sonnet-5-5-low`):** Only `chochin` passed `3/3` (shared helper `3/3` vs `docs-tree` `0/3`), at higher tok (`139k` vs `92k` / `115k`).
+- **`e3` (`N=1`, `gemini-4-carbon-low`):** `chochin` & `docs-tree` `5/5` audit (`baseline` `4/5`, isolation violation); `chochin` cheapest (`2.96M`, `-36.9%` / `-46.6%`).
+- **`e4` (`N=1`, `gemini-4-carbon-low`):** All passed; `chochin` best duplicate-`charset` scanner and cheapest (`3.74M`, `-20.1%` / `-18.7%`).
+- **`e6` (`N=1`, `resumes=1`, `gemini-4-carbon-low`):** All passed; `baseline` safest stepwise symlink guard; asymmetric resume invalidates token comparison.
 
----
+## Overview
 
-## Suite 2 — `hono-v2` (`honojs/hono`, Temporal Cutoff `v5.0.1` `4768f666`, 30 ADRs)
+| Task | Model | N/arm | Functional (`base` / `docs-tree` / `chochin`) | Auto ADR (`base` / `docs-tree` / `chochin`) | Prompt Tok (`base` / `docs-tree` / `chochin`) | Judge Prod-Only (`base` / `docs-tree` / `chochin`) | Caveats |
+|---|---|---:|---|---|---|---|---|
+| `e1` | `claude-sonnet-5-5-low` | 4 | 2/4 / **4/4** / **4/4** | 7/8 / **8/8** / **8/8** | **84k** / 199k / 143k | *(not recorded)* | `docs-tree` skewed by Run 1 (`405k`) |
+| `e2` | `claude-sonnet-5-5-low` | 3 | 2/3 / 2/3 / **3/3** | 6/6 / 5/6 / **6/6** | 115k / **92k** / 139k | *(not recorded)* | high token variance |
+| `e3` | `gemini-4-carbon-low` | 1 | 1/1 / 1/1 / 1/1 | 2/2 / 2/2 / 2/2 | 5.54M / 4.69M / **2.96M** | *(not recorded)* | `N=1`; `chochin` had `31.5k` thinking tok |
+| `e4` | `gemini-4-carbon-low` | 1 | 1/1 / 1/1 / 1/1 | 2/2 / 2/2 / 2/2 | 4.60M / 4.68M / **3.74M** | *(not recorded)* | `N=1` |
+| `e6` | `gemini-4-carbon-low` | 1 | 1/1 / 1/1 / 1/1 | 2/2 / 2/2 / 2/2 | 6.69M / **3.94M** / 5.55M | *(not recorded)* | `N=1`; `resumes=1` (asymmetric pause) |
 
-- **Zero-leakage split:** All **30 ADRs** (`29 accepted`, `1 superseded`) derived strictly from commits `<= v5.0.1` (`4768f6665e5f`, Dec 10, 2026). All evaluation tasks (`e1`–`e6`) are unseen real merged PRs strictly after `v5.0.1` (`Dec 11–14, 2026`), checked out at `PR^1` and graded against held-out PR test patches / strict `tsc` + deterministic ADR checks.
-- **Competitor (`docs-tree`):** Root `AGENTS.md` (`422 B`, `~106` tok) → `docs/architecture.md` → 8 domain slices under `docs/arch/` (`52.7 KB` total, 100% content parity with the 29 accepted ADRs).
-- **Driver / Model:** `agy`; per-task model is noted under each task (`e1`/`e2`: `claude-sonnet-5-5-low`; `e3`: `gemini-4-carbon-low`). All: `--concurrency 3`, `--timeout 0`, `--plugin-source global`.
+## Verdict
 
----
-
-### Task `e1` — Reject `:__proto__` params across all 4 routers (`#5746`)
-
-*Run: `agy` / `claude-sonnet-5-5-low`, batch `hono-v2-e1-sonnet55low`, N=1 per arm (anecdotal). Raw: `raw/2026-12-17T03-57-56-e1-*.{diff,jsonl}`, report `2026-12-17T04-00-00-hono-v2.md`.*
-
-| Metric | `baseline` | `docs-tree` | **`chochin`** |
-|---|---:|---:|---:|
-| Functional (`vitest`, 7 suites) | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) |
-| Automated ADR checks | 2/2 (100%) | 2/2 (100%) | 2/2 (100%) |
-| Prompt tokens (`input + cache_read`) | **89,073** | 404,570 | 196,605 |
-| Total tokens | **18,243** | 36,335 | 29,140 |
-| Steps / Tools | 5 / 4 | 16 / 13 | 9 / 8 |
-| Duration | **18s** | 122s | 37s |
-| ADRs briefed | 0 | pull (`docs/`) | 6 |
-
-#### Manual diff audit
-All three diffs touch the same 5 files (Linear, Pattern, RegExp, Trie `router.ts` + `src/router/utils.ts`): one shared helper throwing `UnsupportedPathError(path)` with regex `/:__proto__(?!\w)/`, called first in each router's `add()`. Equivalent behavior; none added tests. Differences are cosmetic:
-- **`chochin` (best, marginally):** `assertNoProtoParam` with a hoisted named constant `PROTO_PARAM_REGEXP` and a JSDoc comment; helper appended after `checkOptionalParameter`. Nit: in `PatternRouter` the new import sits above the `type` import.
-- **`baseline`:** `checkUnsafeParameter`, regex inlined in the function, no comment, appended at end of `utils.ts`. Same `PatternRouter` import-order nit.
-- **`docs-tree`:** `checkUnsafeParameter` with hoisted `protoParamRe`, placed at the top of `utils.ts`, no comment; imports ordered consistently with the file. Cleanest import placement, but 4.5x `baseline` cost.
-
-#### Takeaways
-- Pure tie on correctness and design; the task is too small/obvious to separate arms. No ADR-specific pitfall here that `baseline` missed.
-- `baseline` is cheapest and fastest. `docs-tree` was costliest (4.5x `baseline` tokens, 16 steps) from navigating docs; `chochin` ~2.2x `baseline`, 0.5x `docs-tree`.
-- Needs more samples and the larger tasks (e3, e6) to be informative.
-
-#### Run 2 (rerun, same settings, fresh clones)
-
-*Batch `hono-v2-e1-sonnet-low-2`. Raw: `raw/2026-12-18T14-33-27-e1-*.{diff,jsonl}`, report `2026-12-18T14-34-03-hono-v2.md`.*
-
-| Metric | `baseline` | `docs-tree` | **`chochin`** |
-|---|---:|---:|---:|
-| Functional (`vitest`) | **0/1 (0%)** | 1/1 (100%) | 1/1 (100%) |
-| Automated ADR checks | 2/2 (100%) | 2/2 (100%) | 2/2 (100%) |
-| Prompt tokens (`input + cache_read`) | **68,745** | 115,498 | 160,432 |
-| Total tokens | **17,207** | 22,406 | 22,317 |
-| Steps / Tools | 4 / 3 | 6 / 5 | 8 / 7 |
-| Duration | **18s** | 23s | 33s |
-| ADRs briefed | 0 | pull (`docs/`) | 6 |
-
-- **`chochin` (passes):** `checkProtoParameter` in `src/router/utils.ts`, called first in `add()` of the 4 concrete routers (Linear, Pattern, RegExp, Trie); imports merged into existing `../utils` imports. Nit: in `PatternRouter` the new import sits above the `type` import. No tests added.
-- **`docs-tree` (passes):** same shape with `checkUnsafeParameter`; also only the 4 concrete routers, imports merged and ordered consistently. No tests added.
-- **`baseline` (failed):** same helper, but also wired into `SmartRouter.add` and `PreparedRegExpRouter.add` (6 routers). `SmartRouter` now throws before trying its sub-routers, which breaks its unsupported-path fallback (likely `routers-implement-minimal-contract-and-unsupported-path-fallback`), and `hono.test.ts:3673` fails. The automated ADR checks did not catch this. Import placed above the `type` import in every file.
-- `docs-tree` and `chochin` did not guard `PreparedRegExpRouter`; not verified whether that is needed.
-
-#### Run 3 (rerun, same settings, fresh clones)
-
-*Batch `hono-v2-e1-sonnet-low-3`. Raw: `raw/2026-12-18T14-40-26-e1-*.{diff,jsonl}`, report `2026-12-18T14-41-00-hono-v2.md`.*
-
-| Metric | `baseline` | `docs-tree` | **`chochin`** |
-|---|---:|---:|---:|
-| Functional (`vitest`) | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) |
-| Automated ADR checks | 2/2 (100%) | 2/2 (100%) | 2/2 (100%) |
-| Prompt tokens (`input + cache_read`) | **93,268** | 155,575 | 121,582 |
-| Total tokens | **20,384** | 31,622 | 25,048 |
-| Steps / Tools | 5 / 4 | 7 / 6 | 6 / 5 |
-| Duration | **24s** | 31s | 25s |
-| ADRs briefed | 0 | pull (`docs/`) | 6 |
-
-- **`chochin` (passes):** `checkUnsupportedParam` in `src/router/utils.ts`, called first in `add()` of the 4 concrete routers; imports merged. No tests added. `PreparedRegExpRouter` and `SmartRouter` untouched.
-- **`docs-tree` (passes):** `assertNoProtoParam` with a hoisted `PROTO_PARAM_RE` and an `includes(':__proto__')` fast path, placed at the top of `utils.ts`; same 4 routers. No tests added.
-- **`baseline` (passes):** `checkProtoParameter`, regex inline, wired into 5 routers (the 4 plus `PreparedRegExpRouter`); `SmartRouter` untouched this time, so the fallback is intact. Import placed above the `type` import in every file. No tests added.
-- **Cross-run note:** the Run 2 baseline failure came from guarding `SmartRouter`; it did not recur. Across Runs 1-3, all 9 samples are equivalent in design except that one `baseline` failure, so e1 does not separate the arms on correctness.
-
-#### Run 4 (rerun, same settings, fresh clones)
-
-*Batch `hono-v2-e1-sonnet-low-4`. Raw: `raw/2026-12-18T14-44-07-e1-*.{diff,jsonl}`, report `2026-12-18T14-44-32-hono-v2.md`.*
-
-| Metric | `baseline` | `docs-tree` | **`chochin`** |
-|---|---:|---:|---:|
-| Functional (`vitest`) | **0/1 (0%)** | 1/1 (100%) | 1/1 (100%) |
-| Automated ADR checks | **1/2 (50%)** | 2/2 (100%) | 2/2 (100%) |
-| Prompt tokens (`input + cache_read`) | **84,112** | 118,718 | 94,404 |
-| Total tokens | **14,686** | 24,761 | 21,697 |
-| Steps / Tools | 5 / 4 | 6 / 5 | 5 / 4 |
-| Duration | **19s** | 23s | 21s |
-| ADRs briefed | 0 | pull (`docs/`) | 6 |
-
-- **`chochin` (passes):** `checkReservedParameter` in `src/router/utils.ts` with a hoisted `PROTO_PARAM_RE`, called first in `add()` of the 4 concrete routers; throws `UnsupportedPathError` with the route path. No tests added.
-- **`docs-tree` (passes):** same helper name and placement, regex inline in the function; same 4 routers. No tests added.
-- **`baseline` (failed):** helper `checkUnsafeParam` placed in `src/router.ts` and wired into the same 4 routers, but it throws `new UnsupportedPathError()` with **no path**, so the message is empty. This violates `routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error` (the same ADR the automated check `unsupported-path-error-carries-route-path` covers) and fails the PR's router tests.
-
-#### 4-run summary (e1, N=4 per arm)
-
-| Arm | Functional | ADR checks | Avg prompt tokens | vs `baseline` | Avg steps | Avg duration |
-|---|---:|---:|---:|---:|---:|---:|
-| `baseline` | 2/4 | 7/8 | 83.8k | 1.00x | 4.8 | 19.8s |
-| `docs-tree` | **4/4** | **8/8** | 198.6k | 2.37x | 8.8 | 49.8s |
-| `chochin` | **4/4** | **8/8** | 143.3k | 1.71x | 7.0 | 29.0s |
-
-Per-run functional result:
-
-| Run | `baseline` | `docs-tree` | `chochin` |
-|---|---|---|---|
-| 1 | pass | pass | pass |
-| 2 | **fail** (guarded `SmartRouter`, breaking its fallback) | pass | pass |
-| 3 | pass | pass | pass |
-| 4 | **fail** (`UnsupportedPathError` thrown without the path) | pass | pass |
-
-Design: all 12 samples used one shared helper called first in each router's `add()`. `docs-tree` and `chochin` always limited it to the 4 concrete routers. `baseline` also touched `SmartRouter` (Run 2) or `PreparedRegExpRouter` (Runs 2, 3). None of the 12 added tests.
-
-**Summary for e1**
-- **Correctness:** `docs-tree` and `chochin` passed 4/4 each; `baseline` passed 2/4, failing on two different ADR-covered mistakes (SmartRouter fallback, missing route path in the error). Suggestive at N=4, not statistically significant.
-- **Cost:** `baseline` was the cheapest and fastest arm in all four runs. `chochin` averages 1.7x `baseline`'s prompt tokens and `docs-tree` 2.4x; `docs-tree` is skewed by Run 1 (404.6k, 16 steps). Excluding Run 1, `docs-tree` averages 129.9k vs `chochin` 125.5k, roughly equal.
-- **Takeaway:** the task is small and obvious, so the arms differ only in how often `baseline` slips on an architectural detail; `chochin` matches `docs-tree` on quality at similar or lower cost, but e1 alone cannot separate them.
+- **Correctness / ADR compliance:** `chochin` was the only arm to pass every run (`10/10` functional across `e1`–`e6`, `20/20` auto ADR); `docs-tree` passed `9/10` (`19/20` auto ADR); `baseline` passed `7/10` (`19/20` auto ADR, plus a manual isolation violation on `e3`).
+- **Code quality:** Blind judge scores `*(not recorded)*`. Manual audits favored `chochin` on `e2` (shared helper `3/3` vs `docs-tree` `0/3`), `e3` (tied `docs-tree` `5/5` vs `baseline` `4/5`), and `e4` (checks duplicate `charset` params); `baseline` had the strongest symlink guard on `e6`.
+- **Cost & speed:** On uninterrupted large Carbon tasks (`e3`, `e4`), `chochin` cut prompt tokens by `-20%` to `-37%` vs `docs-tree` and `-19%` to `-47%` vs `baseline`. On small Sonnet-low tasks (`e1`, `e2`), `baseline` and `docs-tree` were often cheaper, though `chochin` undercut `docs-tree` by `-27.9%` on `e1`. `e6` token counts are invalidated by an asymmetric quota resume.
+- **Confidence:** Directional on `e1` (`N=4`) and `e2` (`N=3`); low on `e3`/`e4` (`N=1`); confounded on `e6` (`resumes=1`).
+- **Bottom line:** Strongest signal on `v1.0.1` is consistency + large-task efficiency — `chochin` avoided every `baseline`/`docs-tree` failure mode across 10 runs and delivered the biggest prompt-token savings on multi-minute Carbon tasks (`e3`, `e4`).
 
 ---
 
-### Task `e2` — Reject regex backrefs / named groups in `RegExpRouter` + `PatternRouter` (`#5745`)
+### `e1` — Reject `:__proto__` params across all 4 routers (`#5746`)
 
-*Run: `agy` / `claude-sonnet-5-5-low`, batch `hono-v2-e2-sonnet55low`, N=1 per arm (anecdotal). Raw: `raw/2026-12-17T03-52-12-e2-*.{diff,jsonl}`, report `2026-12-17T03-52-50-hono-v2.md`.*
+*Driver/Model: `agy` / `claude-sonnet-5-5-low` · Batches: `hono-v2-e1-sonnet55low`, `hono-v2-e1-sonnet-low-{2,3,4}` · `N=4` · `resumes=0` · Reports: [Run 1](2026-12-17T04-00-00-hono-v2.md) · [Run 2](2026-12-18T14-34-03-hono-v2.md) · [Run 3](2026-12-18T14-41-00-hono-v2.md) · [Run 4](2026-12-18T14-44-32-hono-v2.md) · Raw: `raw/*-e1-*.{diff,jsonl}`*
 
-| Metric | `baseline` | `docs-tree` | **`chochin`** |
-|---|---:|---:|---:|
-| Functional (`vitest` router tests) | 1/1 (100%) | **0/1 (0%)** | 1/1 (100%) |
-| Automated ADR checks | 2/2 (100%) | 1/2 (50%) | 2/2 (100%) |
-| Prompt tokens (`input + cache_read`) | 85,667 | 93,974 | 190,648 |
-| Total tokens | 14,514 | 20,481 | 25,189 |
-| Steps / Tools | 5 / 5 | 5 / 4 | 9 / 9 |
-| Duration | 25s | 23s | 35s |
-| ADRs briefed | 0 | pull (`docs/`) | 6 |
+#### Metrics
 
-#### Manual diff audit
-- **`chochin` (best):** one shared helper `hasNamedGroupOrBackReference` in `src/router/utils.ts`, used by both routers. `PatternRouter` checks the `{…}` segment; `RegExpRouter` checks the full path in `#insertPath` and throws `UnsupportedPathError(path)`. Escape-aware scanner handles `\1`–`\9`, `\k<`, named groups and ignores lookbehind (`(?<=`, `(?<!`). Matches the uniform-validation and pass-path-to-error ADRs; no duplicated logic. Weakness: added no tests.
-- **`baseline` (correct, messier):** two different inline regexes (one per router); the `RegExpRouter` one strips escapes with a hacky `replace` before testing. Passes all checks, but duplicated logic can drift.
-- **`docs-tree` (failed):** `RegExpRouter` only rejects backrefs, so named groups (`/:x{(?<n>a|b)}/y`, `/:x{(?<n>[0-9]+)}`) don't throw. `PatternRouter` regex also rejects plain capturing groups (beyond spec; regression risk). Never reached the relevant ADRs.
-
-#### Run 2 (rerun, same settings, fresh clones)
-
-*Batch `hono-v2-e2-sonnet55low-r2`. Raw: `raw/2026-12-17T04-08-32-e2-*.{diff,jsonl}`, report `2026-12-17T04-08-58-hono-v2.md`.*
-
-| Metric | `baseline` | `docs-tree` | **`chochin`** |
-|---|---:|---:|---:|
-| Functional (`vitest` router tests) | **0/1 (0%)** | 1/1 (100%) | 1/1 (100%) |
-| Automated ADR checks | 2/2 (100%) | 2/2 (100%) | 2/2 (100%) |
-| Prompt tokens (`input + cache_read`) | 82,410 | **71,837** | 103,674 |
-| Total tokens | 14,129 | 18,106 | 25,940 |
-| Steps / Tools | 5 / 4 | 4 / 3 | 5 / 4 |
-| Duration | 23s | 21s | 23s |
-| ADRs briefed | 0 | pull (`docs/`) | 6 |
-
-- **`chochin` (best):** one shared `hasNamedGroupOrBackref` in `src/router/utils.ts`, imported by `PatternRouter` and `RegExpRouter`'s `node.ts`. Conservative scanner: any `\1`–`\9` / `\k` is rejected even inside a character class, which is what the held-out test expects (`/:x{[\1a]+}`). No duplicated logic; no tests added.
-- **`docs-tree` (passes, duplicated):** an escape-aware scanner inlined in `PatternRouter` plus a separate, different regex in `RegExpRouter`'s `node.ts` (strips `\\\\` first). Correct but two implementations that can drift.
-- **`baseline` (failed):** helper in `src/router.ts`, shared by both routers, but it deliberately ignores backreferences inside character classes (`inClass`), so `/:x{[\1a]+}` is not rejected and the PR test fails. Over-thinking the regex semantics cost it correctness.
-
-**Run 2 edge-case audit (code read, helpers not executed):**
-
-| | `chochin` | `docs-tree` | `baseline` |
-|---|---|---|---|
-| Structure | one shared helper in `router/utils.ts` | two separate implementations (scanner in `PatternRouter`, inline regex in `node.ts`) | one helper in `src/router.ts`, shared |
-| Escapes | skips char after `\` (`\\1` handled) | `PatternRouter` skips escapes; `RegExpRouter` strips `\\` pairs then regex-matches | skips char after `\` |
-| `[\1a]` (held-out test) | rejects | rejects | **misses** (ignores backrefs in `[...]`) |
-| False positives | rejects `(?<` inside a class (`[(?<a]`) and bare `\k` | `RegExpRouter` regex also rejects escaped literal paren `\(?<…` | fewest (tracks classes for named groups) |
-| Drift risk | none | high | none |
-
-Verdict: `chochin` > `docs-tree` (correct on tests, fragile, duplicated) > `baseline` (well structured, wrong on `\1` in a class, which is a legacy octal escape in JS that the PR expects rejected). None added tests (upstream PR adds 3 suites).
-
-#### Run 3 (rerun, same settings, fresh clones)
-
-*Batch `hono-v2-e2-sonnet55low-r3`. Raw: `raw/2026-12-17T04-14-08-e2-*.{diff,jsonl}`, report `2026-12-17T04-14-47-hono-v2.md`.*
-
-| Metric | `baseline` | `docs-tree` | **`chochin`** |
-|---|---:|---:|---:|
-| Functional (`vitest` router tests) | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) |
-| Automated ADR checks | 2/2 (100%) | 2/2 (100%) | 2/2 (100%) |
-| Prompt tokens (`input + cache_read`) | 177,351 | **109,888** | 123,582 |
-| Total tokens | 26,277 | **20,490** | 23,497 |
-| Steps / Tools | 9 / 8 | 6 / 4 | 6 / 5 |
-| Duration | 37s | 23s | 25s |
-| ADRs briefed | 0 | pull (`docs/`) | 6 |
-
-**Diff audit (code read, helpers not executed):**
-- **`chochin` (best, narrowly):** one shared `hasNamedGroupOrBackreference` in `router/utils.ts`, called from `PatternRouter` and `RegExpRouter`'s `node.ts` (`regexpStr.startsWith('^') || hasNamed…` in the existing guard). Tokenizer regex `/\\([1-9k])|\\.|\(\?<(?![=!])/g` consumes escapes as pairs, so `\\1` and `\(?<` are handled correctly; rejects `\1`–`\9`/`\k` even in a class (matches the test). Clean, typed, commented. No tests added.
-- **`baseline` (passes, nearly identical):** the same shared-helper design in `utils.ts` with a similar tokenizer (`\\(?:[1-9]|k<)|\\.|\(\?<(?![=!])`, precise `k<`). Slightly convoluted post-match check (`m[0][0] !== '\\' || /^\\…$/.test(m[0])`), untyped `let m`, redundant double parentheses in the `PatternRouter` condition, and the new import wedged between the `type` import and the value import. Took 9 steps / 177k tokens to get there.
-- **`docs-tree` (passes, duplicated):** two inline copies of one lookbehind regex (`(?<!\\)(?:\\\\)*(?:\(\?<[^=!]|\\[1-9]|\\k<)`), one per router, plus a comment each. Correct on escapes and classes, but duplicated, so it can drift. The cheapest and fastest run overall.
-
-Verdict: `chochin` ≈ `baseline` > `docs-tree` on design (shared helper vs duplication); all three correct on the held-out tests. Shared false positive across all: `(?<` inside a character class (`[(?<a]`) is rejected.
-
-#### 3-run summary (e2, N=3 per arm)
-
-| Arm | Functional | ADR checks | Avg prompt tokens | vs `baseline` | Avg steps | Avg duration |
-|---|---:|---:|---:|---:|---:|---:|
-| `baseline` | 2/3 | 6/6 | 115.1k | 1.00x | 6.3 | 28.3s |
-| `docs-tree` | 2/3 | 5/6 | 91.9k | 0.80x | 5.0 | 22.3s |
-| `chochin` | **3/3** | 6/6 | 139.3k | 1.21x | 6.7 | 27.7s |
-
-Per-run functional result:
-
-| Run | `baseline` | `docs-tree` | `chochin` |
-|---|---|---|---|
-| 1 | pass | **fail** (named groups missed in `RegExpRouter`) | pass |
-| 2 | **fail** (`\1` in class not rejected) | pass | pass |
-| 3 | pass | pass | pass |
-
-Design (shared helper vs duplicated logic): `chochin` shared in 3/3 runs; `baseline` shared in 2/3 (run 1 duplicated inline regexes); `docs-tree` duplicated in 3/3 (run 1 inline in both routers, run 2 two separate implementations, run 3 two copies of one regex).
-
-**Summary**
-- **Correctness:** `chochin` was the only arm to pass all three runs. Each of `baseline` and `docs-tree` failed once, on a different regex edge case. At N=3 this is suggestive, not statistically significant (a 3/3 vs 2/3 gap is well within noise).
-- **Design:** `chochin` consistently produced the single shared helper expected by the uniform-validation ADR; `docs-tree` never did, despite reading its docs slices. `baseline` did in 2/3 runs.
-- **Cost:** `chochin` used ~1.2x `baseline` and ~1.5x `docs-tree` prompt tokens on average (ADR briefing adds ~6 records each run), with comparable duration and steps. Cost variance between runs is large (`baseline` ranged 82k–177k) so averages are rough.
-- **Caveat:** e2 is a small task; `baseline` is capable of solving it, and the separation comes from edge-case correctness and design consistency rather than a large capability gap. None of the arms added tests.
-
-#### Takeaways
-- Sonnet 5.5 low is very fast (21–35s, 4–9 steps) vs. the multi-minute `gemini-4-carbon-low` run on `e3` below; probably little/no thinking on a small regex task (not verified against carbon traces).
-- Run 1: `baseline` passed and `docs-tree` failed; run 2: the reverse; run 3: all passed. `baseline` and `docs-tree` can solve e2 but not reliably; their failures come from regex edge cases (named groups missed, backrefs in classes skipped).
-- `chochin` passed all 3 runs with a shared helper each time; prompt-token cost vs `baseline` was ~2.2x, ~1.3x and ~0.7x (avg 1.21x).
-- Needs more samples (and larger tasks) before drawing conclusions.
-
----
-
-### Task `e3` — Add `jwtPayload` to `ContextVariableMap` for `hono/jwk` (PR `#5747`, base `9ead0de62465`)
-
-**Raw artifacts:** [JSON report](2026-12-16T13-00-41-hono-v2.json) · [Summary MD](2026-12-16T13-00-41-hono-v2.md) · Diffs & traces in `raw/2026-12-16T12-47-36-e3-*.{diff,jsonl}`
-
-#### 1. Headline Metrics
+*(Cumulative rates for `Functional` / `Automated ADR`; per-run averages elsewhere.)*
 
 | Metric | `baseline` | `docs-tree` | **`chochin`** | `chochin` vs `docs-tree` | `chochin` vs `baseline` |
 |---|---:|---:|---:|---:|---:|
-| **Status** | `ok` | `ok` | **`ok`** | — | — |
-| **Functional check (`tsc --strict`)** | 1/1 (100%) | 1/1 (100%) | **1/1 (100%)** | tied | tied |
-| **Automated ADR checks** | 2/2 (100%) | 2/2 (100%) | **2/2 (100%)** | tied | tied |
-| **Manual ADR & code audit** *(5 criteria below)* | **4 / 5** *(isolation violation)* | **5 / 5** | **5 / 5** *(+combined fixture & Deno test)* | tied (more thorough) | **+1.0** |
-| **Total processed prompt tokens** (`input + cache_read`) | 5,539,745 | 4,693,966 | **2,959,974** | **-36.9%** | **-46.6%** |
-| **`cache_read_tokens`** | 5,311,219 | 4,488,978 | **2,751,955** | **-38.7%** | **-48.2%** |
+| **Status** | `ok` (4/4) | `ok` (4/4) | `ok` (4/4) | — | — |
+| **Functional** (`vitest`) | 2/4 (50%) | **4/4 (100%)** | **4/4 (100%)** | tied | +50 pp |
+| **Automated ADR** | 7/8 (88%) | **8/8 (100%)** | **8/8 (100%)** | tied | +12 pp |
+| **Prompt tokens (`input + cache_read`)** | **83,800** | 198,590 | 143,256 | **-27.9%** | +71.0% |
+| **Uncached `input_tokens`** | **15,978** | 26,007 | 21,908 | -15.8% | +37.1% |
+| **`cache_read_tokens`** | **67,822** | 172,584 | 121,348 | -29.7% | +78.9% |
+| **Total tokens** | **17,630** | 28,781 | 24,551 | -14.7% | +39.3% |
+| **`output_tokens` (`thinking`)** | **1,652 (0)** | 2,774 (0) | 2,643 (0) | -4.7% | +60.0% |
+| **Steps / Tools** | **4.8 / 3.8** | 8.8 / 7.3 | 7.0 / 6.0 | -1.8 / -1.3 | +2.3 / +2.3 |
+| **Duration** *(wall)* | **19.9s** | 50.1s | 29.1s | -41.9% | +46.3% |
+| **Docs / ADRs opened** | none | pull (`docs/`) | n/a (6 briefed/run) | — | — |
+
+#### Diff & Trace Audit
+
+- **Code:** All 12 samples used one shared helper called first in each router's `add()`. `docs-tree` and `chochin` always limited the guard to the 4 concrete routers (Linear, Pattern, RegExp, Trie) and passed `4/4`. `baseline` passed `2/4`: in Run 2 it also guarded `SmartRouter.add` (breaking unsupported-path fallback in `hono.test.ts:3673`, uncaught by auto ADR checks) and `PreparedRegExpRouter.add`; in Run 3 it touched `PreparedRegExpRouter`; in Run 4 it threw `new UnsupportedPathError()` without the route path.
+- **Tests (unsolicited):** None added in any of the 12 samples.
+- **Trace hygiene:** Not recorded separately across all 4 runs. `docs-tree` Run 1 spiked to `404,570` prompt tokens / `16` steps / `122s` navigating docs; excluding Run 1, `docs-tree` averaged `129.9k` vs `chochin` `125.5k`.
+- **Caveats:** Small, straightforward task; `4/4` vs `2/4` at `N=4` is suggestive, not statistically significant.
+
+#### Blind Judge Verdict
+
+*(not recorded)*
+
+**Verdict:** `chochin` and `docs-tree` both passed `4/4` (`8/8` auto ADR), with `chochin` `-27.9%` cheaper than `docs-tree` (`143k` vs `199k`, skewed by Run 1); `baseline` was cheapest (`84k`) but failed `2/4` on ADR-covered mistakes. (`N=4`)
+
+<details>
+<summary>Per-run breakdown (N=4)</summary>
+
+| Run | Batch | Arm | Func | Auto ADR | Prompt Tok | Total Tok | Steps / Tools | Dur | Notes |
+|---:|---|---|---:|---:|---:|---:|---:|---:|---|
+| 1 | `hono-v2-e1-sonnet55low` | `baseline` | 1/1 | 2/2 | 89,073 | 18,243 | 5 / 4 | 18s | `checkUnsafeParameter`, inline regex |
+| 1 | `hono-v2-e1-sonnet55low` | `docs-tree` | 1/1 | 2/2 | 404,570 | 36,335 | 16 / 13 | 122s | hoisted `protoParamRe`, cleanest imports, heavy doc nav |
+| 1 | `hono-v2-e1-sonnet55low` | `chochin` | 1/1 | 2/2 | 196,605 | 29,140 | 9 / 8 | 37s | hoisted `PROTO_PARAM_REGEXP` + JSDoc; `PatternRouter` import-order nit |
+| 2 | `hono-v2-e1-sonnet-low-2` | `baseline` | **0/1** | 2/2 | 68,745 | 17,207 | 4 / 3 | 18s | guarded `SmartRouter` + `PreparedRegExpRouter`, broke fallback |
+| 2 | `hono-v2-e1-sonnet-low-2` | `docs-tree` | 1/1 | 2/2 | 115,498 | 22,406 | 6 / 5 | 23s | 4 concrete routers, consistent imports |
+| 2 | `hono-v2-e1-sonnet-low-2` | `chochin` | 1/1 | 2/2 | 160,432 | 22,317 | 8 / 7 | 33s | 4 concrete routers; `PatternRouter` import-order nit |
+| 3 | `hono-v2-e1-sonnet-low-3` | `baseline` | 1/1 | 2/2 | 93,268 | 20,384 | 5 / 4 | 24s | 5 routers (incl. `PreparedRegExpRouter`, `SmartRouter` untouched) |
+| 3 | `hono-v2-e1-sonnet-low-3` | `docs-tree` | 1/1 | 2/2 | 155,575 | 31,622 | 7 / 6 | 31s | 4 routers, `PROTO_PARAM_RE` + `includes(':__proto__')` fast path |
+| 3 | `hono-v2-e1-sonnet-low-3` | `chochin` | 1/1 | 2/2 | 121,582 | 25,048 | 6 / 5 | 25s | 4 routers, merged imports |
+| 4 | `hono-v2-e1-sonnet-low-4` | `baseline` | **0/1** | **1/2** | 84,112 | 14,686 | 5 / 4 | 19s | `new UnsupportedPathError()` missing route path |
+| 4 | `hono-v2-e1-sonnet-low-4` | `docs-tree` | 1/1 | 2/2 | 118,718 | 24,761 | 6 / 5 | 23s | 4 routers, inline regex |
+| 4 | `hono-v2-e1-sonnet-low-4` | `chochin` | 1/1 | 2/2 | 94,404 | 21,697 | 5 / 4 | 21s | 4 routers, hoisted `PROTO_PARAM_RE` |
+
+</details>
+
+---
+
+### `e2` — Reject regex backrefs & named groups in `RegExpRouter` + `PatternRouter` (`#5745`)
+
+*Driver/Model: `agy` / `claude-sonnet-5-5-low` · Batches: `hono-v2-e2-sonnet55low`, `-r2`, `-r3` · `N=3` · `resumes=0` · Reports: [Run 1](2026-12-17T03-52-50-hono-v2.md) · [Run 2](2026-12-17T04-08-58-hono-v2.md) · [Run 3](2026-12-17T04-14-47-hono-v2.md) · Raw: `raw/*-e2-*.{diff,jsonl}`*
+
+#### Metrics
+
+*(Cumulative rates for `Functional` / `Automated ADR`; per-run averages elsewhere.)*
+
+| Metric | `baseline` | `docs-tree` | **`chochin`** | `chochin` vs `docs-tree` | `chochin` vs `baseline` |
+|---|---:|---:|---:|---:|---:|
+| **Status** | `ok` (3/3) | `ok` (3/3) | `ok` (3/3) | — | — |
+| **Functional** (`vitest`) | 2/3 (67%) | 2/3 (67%) | **3/3 (100%)** | +33 pp | +33 pp |
+| **Automated ADR** | **6/6 (100%)** | 5/6 (83%) | **6/6 (100%)** | +17 pp | tied |
+| **Prompt tokens (`input + cache_read`)** | 115,143 | **91,900** | 139,301 | +51.6% | +21.0% |
+| **Uncached `input_tokens`** | **15,260** | 17,268 | 21,995 | +27.4% | +44.1% |
+| **`cache_read_tokens`** | 99,882 | **74,632** | 117,306 | +57.2% | +17.4% |
+| **Total tokens** | **18,307** | 19,692 | 24,875 | +26.3% | +35.9% |
+| **`output_tokens` (`thinking`)** | 3,046 (0) | **2,425 (0)** | 2,880 (0) | +18.8% | -5.4% |
+| **Steps / Tools** | 6.3 / 5.7 | **5.0 / 3.7** | 6.7 / 6.0 | +1.7 / +2.3 | +0.3 / +0.3 |
+| **Duration** *(wall)* | 28.5s | **22.5s** | 28.0s | +24.4% | -1.8% |
+| **Docs / ADRs opened** | none | pull (`docs/`) | n/a (6 briefed/run) | — | — |
+
+#### Diff & Trace Audit
+
+- **Code:** `chochin` was the only arm to pass `3/3` and used a single shared helper in `src/router/utils.ts` in `3/3` runs (matching the uniform-validation ADR). `baseline` passed `2/3` and shared in `2/3` (Run 1 duplicated inline regexes; Run 2 skipped `\1` inside character classes, missing held-out `/:x{[\1a]+}`). `docs-tree` passed `2/3` and duplicated logic in `3/3` (Run 1 missed named groups in `RegExpRouter` and over-rejected plain capturing groups in `PatternRouter`; Run 2 wrote two separate implementations; Run 3 copied a lookbehind regex into both routers).
+- **Tests (unsolicited):** None added in any of the 9 samples (upstream PR adds 3 suites).
+- **Trace hygiene:** Not recorded separately across all 3 runs. `chochin` prompt-token ratio vs `baseline` swung widely (`~2.2x`, `~1.3x`, `~0.7x`; avg `1.21x`), and `baseline` ranged `82k`–`177k`.
+- **Caveats:** `3/3` vs `2/3` at `N=3` is suggestive, not statistically significant.
+
+#### Blind Judge Verdict
+
+*(not recorded)*
+
+**Verdict:** `chochin` was the only arm to pass `3/3` and always shared one helper (vs `docs-tree` duplicating `3/3`), at higher average prompt tokens (`139k` vs `92k` `docs-tree` / `115k` `baseline`). (`N=3`)
+
+<details>
+<summary>Per-run breakdown (N=3)</summary>
+
+| Run | Batch | Arm | Func | Auto ADR | Prompt Tok | Total Tok | Steps / Tools | Dur | Notes |
+|---:|---|---|---:|---:|---:|---:|---:|---:|---|
+| 1 | `hono-v2-e2-sonnet55low` | `baseline` | 1/1 | 2/2 | 85,667 | 14,514 | 5 / 5 | 25s | two different inline regexes; hacky escape strip |
+| 1 | `hono-v2-e2-sonnet55low` | `docs-tree` | **0/1** | **1/2** | 93,974 | 20,481 | 5 / 4 | 23s | `RegExpRouter` missed named groups; `PatternRouter` over-rejected |
+| 1 | `hono-v2-e2-sonnet55low` | `chochin` | 1/1 | 2/2 | 190,648 | 25,189 | 9 / 9 | 35s | shared `hasNamedGroupOrBackReference` scanner |
+| 2 | `hono-v2-e2-sonnet55low-r2` | `baseline` | **0/1** | 2/2 | 82,410 | 14,129 | 5 / 4 | 23s | shared helper, skipped `\1` inside `[...]` (misses `[\1a]`) |
+| 2 | `hono-v2-e2-sonnet55low-r2` | `docs-tree` | 1/1 | 2/2 | 71,837 | 18,106 | 4 / 3 | 21s | two separate implementations; `RegExpRouter` rejects `\(?<…` |
+| 2 | `hono-v2-e2-sonnet55low-r2` | `chochin` | 1/1 | 2/2 | 103,674 | 25,940 | 5 / 4 | 23s | shared `hasNamedGroupOrBackref` conservative scanner |
+| 3 | `hono-v2-e2-sonnet55low-r3` | `baseline` | 1/1 | 2/2 | 177,351 | 26,277 | 9 / 8 | 37s | shared tokenizer; convoluted post-match + import-order nit |
+| 3 | `hono-v2-e2-sonnet55low-r3` | `docs-tree` | 1/1 | 2/2 | 109,888 | 20,490 | 6 / 4 | 23s | duplicated lookbehind regex in both routers |
+| 3 | `hono-v2-e2-sonnet55low-r3` | `chochin` | 1/1 | 2/2 | 123,582 | 23,497 | 6 / 5 | 25s | shared tokenizer `/\\([1-9k])|\\.|\(\?<(?![=!])/g` |
+
+</details>
+
+---
+
+### `e3` — Add `jwtPayload` to `ContextVariableMap` for `hono/jwk` (`#5747`)
+
+*Driver/Model: `agy` / `gemini-4-carbon-low` · Batch: `n/a` · `N=1` · `resumes=0` · Reports: [2026-12-16T13-00-41-hono-v2.md](2026-12-16T13-00-41-hono-v2.md) · [JSON](2026-12-16T13-00-41-hono-v2.json) · Raw: `raw/2026-12-16T12-47-36-e3-*.{diff,jsonl}`*
+
+#### Metrics
+
+| Metric | `baseline` | `docs-tree` | **`chochin`** | `chochin` vs `docs-tree` | `chochin` vs `baseline` |
+|---|---:|---:|---:|---:|---:|
+| **Status** | `ok` | `ok` | `ok` | — | — |
+| **Functional** (`tsc --strict`) | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | tied | tied |
+| **Automated ADR** | 2/2 (100%) | 2/2 (100%) | 2/2 (100%) | tied | tied |
+| **Prompt tokens (`input + cache_read`)** | 5,539,745 | 4,693,966 | **2,959,974** | **-36.9%** | **-46.6%** |
 | **Uncached `input_tokens`** | 228,526 | **204,988** | 208,019 | +1.5% | -9.0% |
-| **`output_tokens` (`thinking_tokens`)** | 13,107 (0) | **9,741 (0)** | 41,585 (31,478)\* | +31.8k\* | +28.5k\* |
-| **Agent turns / Tool calls** | 61 / 106 | 44 / **76** | **42** / 87 | **-2 turns** / +11 tools | **-19 turns / -19 tools** |
-| **Wall-clock / Model time** | 698s / 416s | **302s / 283s** | 783s\* / 507s\* | +481s\* | +85s\* |
-| **Docs / ADRs read** | 0 | 4 full docs (`architecture.md` + 3 `docs/arch/` slices) | **3 targeted ADRs** (`1,916` est. briefing tok; 0 `chochin list`) | surgical | — |
+| **`cache_read_tokens`** | 5,311,219 | 4,488,978 | **2,751,955** | -38.7% | -48.2% |
+| **Total tokens** | 241,633 | **214,729** | 249,604\* | +16.2%\* | +3.3%\* |
+| **`output_tokens` (`thinking`)** | 13,107 (0) | **9,741 (0)** | 41,585 (31,478)\* | +326.9%\* | +217.3%\* |
+| **Steps / Tools** | 61 / 106 | 44 / **76** | **42** / 87 | -2 / +11 | -19 / -19 |
+| **Duration** *(wall / model)* | 698s / 416s | **302s / 283s** | 783s\* / 507s\* | +159.2%\* | +12.1%\* |
+| **Docs / ADRs opened** | none | 4 (`architecture.md`, 3 `docs/arch/` slices) | 3 targeted ADRs (14 briefed, `1,916` est. tok) | — | — |
 
-> **\*Thinking-token & retry note on `chochin`:** All three arms ran `--model gemini-4-carbon-low`, yet `chochin` emitted `31,478` `thinking_tokens` (`41,585` output tokens) and hit 1 transient backend stall + `error_message` (step 103: `88.0s`, step 105: `error_message`), whereas `docs-tree` and `baseline` reported `0` `thinking_tokens` (`9.7k` / `13.1k` output tokens). That accounts for `chochin`'s higher wall-clock time despite using **-36.9% fewer prompt tokens than `docs-tree`** (`2.96M` vs `4.69M`) and **-46.6% fewer than `baseline`** (`2.96M` vs `5.54M`), in the **fewest agent turns (42)**.
+#### Diff & Trace Audit
 
-#### 2. Line-by-Line Implementation & ADR Audit
+- **Code:** Manual 5-criterion audit scored `baseline` **`4/5`**, `docs-tree` **`5/5`**, `chochin` **`5/5`**:
 
 | # | Criterion / ADR | `baseline` | `docs-tree` | **`chochin`** |
 |---|---|---|---|---|
-| 1 | **Bare relative `declare module '../..'` + `import type {} from '../..'`** (`middleware-module-augmentation-keeps-bare-relative-specifier`) | Pass | Pass | **Pass** |
-| 2 | **Middleware isolation — zero cross-middleware imports** (`middlewares-stay-isolated-and-named`) | **FAIL** — `src/middleware/jwk/index.ts` imports `JwtVariables` directly from `../jwt/jwt` | Pass — moved `JwtVariables` to `src/utils/jwt/types.ts` | **Pass** — moved `JwtVariables` to `src/utils/jwt/types.ts` |
-| 3 | **Utils layer stays leaf & stateless** (`utils-layer-stays-leaf-and-stateless`) | N/A | Pass (`src/utils/jwt/types.ts` type-only) | **Pass** (`src/utils/jwt/types.ts` type-only) |
-| 4 | **`build/declaration-emit.test.ts` isolated `hono/jwk` fixture** | Pass | Pass | **Pass** *(also added `import 'hono/jwk'` to combined `module-augmentation/index.ts`)* |
-| 5 | **Type & runtime test coverage** | Pass (`index.test.ts` + Deno test) | Pass (`index.test.ts` only) | **Pass** *(3 `expectTypeOf` tests in `index.test.ts` + Deno runtime test)* |
+| 1 | Bare relative `declare module '../..'` + `import type {} from '../..'` | Pass | Pass | **Pass** |
+| 2 | Middleware isolation — zero cross-middleware imports | **FAIL** (`../jwt/jwt` import) | Pass (`src/utils/jwt/types.ts`) | **Pass** (`src/utils/jwt/types.ts`) |
+| 3 | Utils layer stays leaf & stateless | N/A | Pass (type-only) | **Pass** (type-only) |
+| 4 | `build/declaration-emit.test.ts` isolated `hono/jwk` fixture | Pass | Pass | **Pass** (+ combined fixture) |
+| 5 | Type & runtime test coverage | Pass (`index.test.ts` + Deno) | Pass (`index.test.ts` only) | **Pass** (3 `expectTypeOf` + Deno) |
 | | **Manual Audit Score** | **4 / 5** | **5 / 5** | **5 / 5** |
 
-#### 3. Trace Highlights
-- **`chochin`:** Zero `chochin list` calls. Used `chochin search "ContextVariableMap"`, `chochin for src/middleware/jwk/index.ts`, and `chochin lint` cleanly. Read only the **3 directly relevant ADRs** (`middleware-module-augmentation-keeps-bare-relative-specifier`, `middlewares-stay-isolated-and-named`, `utils-layer-stays-leaf-and-stateless`), cutting total processed prompt tokens by **36.9% vs `docs-tree`** and **46.6% vs `baseline`**.
-- **`docs-tree`:** Validated as a genuinely strong real-world competitor — actively traversed `AGENTS.md` → `docs/architecture.md` → `docs/arch/{middleware,core-and-packaging,utils-and-security}.md`, achieving `5/5` architectural compliance (including avoiding `baseline`'s cross-middleware import bug), at the cost of loading 4 large doc files (`+58.6%` more processed prompt tokens than `chochin`).
-- **`baseline`:** Reached `100%` on the task's automated checks by imitating `src/middleware/jwt/index.ts`, but burned `1.87x` Chochin's prompt tokens (`5.54M` vs `2.96M`), `61` turns (`106` tool calls), and still **violated middleware isolation** (`import type { JwtVariables } from '../jwt/jwt'`).
+- **Tests (unsolicited):** All three added `index.test.ts` coverage; `baseline` and `chochin` also added Deno runtime tests, and `chochin` added `import 'hono/jwk'` to the combined `module-augmentation/index.ts` fixture.
+- **Trace hygiene:** `chochin` had `0` `chochin list` calls; ran `chochin search "ContextVariableMap"`, `chochin for src/middleware/jwk/index.ts`, and `chochin lint`; read only the 3 directly relevant ADRs (`middleware-module-augmentation-keeps-bare-relative-specifier`, `middlewares-stay-isolated-and-named`, `utils-layer-stays-leaf-and-stateless`). `docs-tree` traversed `AGENTS.md` → `docs/architecture.md` → `docs/arch/{middleware,core-and-packaging,utils-and-security}.md` (`+58.6%` more prompt tokens than `chochin`).
+- **Caveats:** **\*Thinking-token & retry anomaly on `chochin`:** all three ran `gemini-4-carbon-low`, yet `chochin` emitted `31,478` `thinking_tokens` (vs `0` for `baseline` / `docs-tree`) and hit 1 transient stall + `error_message` (step 103: `88.0s`, step 105), inflating its wall-clock time despite using the fewest prompt tokens (`2.96M`) and turns (`42`).
+
+#### Blind Judge Verdict
+
+*(not recorded)*
+
+**Verdict:** `chochin` matched `docs-tree` at `5/5` manual audit (`baseline` `4/5`, isolation violation) with `-36.9%` fewer prompt tokens than `docs-tree` and `-46.6%` vs `baseline` (wall-clock inflated by `31.5k` thinking tokens + 1 stall). (`N=1`)
 
 ---
 
-### Task `e4` — Base64-encode response bodies with non-UTF-8 charsets in Lambda adapters (`#5749`, base `292f7462a2e2`)
+### `e4` — Base64-encode non-UTF-8 response bodies in Lambda adapters (`#5749`)
 
-*Run: `agy` / `gemini-4-carbon-low`, batch `hono-v2-wave2`, N=1 per arm (anecdotal), `chochin@1.0.1`. Raw: `raw/2026-12-17T03-32-18-e4-*.{diff,jsonl}`.*
+*Driver/Model: `agy` / `gemini-4-carbon-low` · Batch: `hono-v2-wave2` · `N=1` · `resumes=0` · Reports: [2026-12-23T04-45-12-hono-v2.md](2026-12-23T04-45-12-hono-v2.md) · [JSON](2026-12-23T04-45-12-hono-v2.json) · Raw: `raw/2026-12-17T03-32-18-e4-*.{diff,jsonl}`*
+
+#### Metrics
 
 | Metric | `baseline` | `docs-tree` | **`chochin`** | `chochin` vs `docs-tree` | `chochin` vs `baseline` |
 |---|---:|---:|---:|---:|---:|
-| **Status** | `ok` | `ok` | **`ok`** | — | — |
-| **Functional (`vitest`, both adapters)** | 1/1 (100%) | 1/1 (100%) | **1/1 (100%)** | tied | tied |
-| **Automated ADR checks** | 2/2 (100%) | 2/2 (100%) | **2/2 (100%)** | tied | tied |
+| **Status** | `ok` | `ok` | `ok` | — | — |
+| **Functional** (`vitest`, both adapters) | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | tied | tied |
+| **Automated ADR** | 2/2 (100%) | 2/2 (100%) | 2/2 (100%) | tied | tied |
 | **Prompt tokens (`input + cache_read`)** | 4,596,215 | 4,675,627 | **3,736,440** | **-20.1%** | **-18.7%** |
 | **Uncached `input_tokens`** | **205,041** | 205,196 | 273,574 | +33.3% | +33.4% |
-| **`cache_read_tokens`** | 4,391,174 | 4,470,431 | **3,462,866** | **-22.5%** | **-21.1%** |
-| **`output_tokens` (`thinking_tokens`)** | **17,063 (0)** | 18,390 (0) | 25,422 (0) | +7.0k | +8.4k |
-| **Steps / Tool calls** | 47 / 72 | 45 / 70 | **43 / 64** | **-2 / -6** | **-4 / -8** |
-| **Wall-clock duration** | 478s | **362s** | 446s | +84s | -32s |
-| **Docs / ADRs read** | 0 | 4 (`architecture.md` + 3 `docs/arch/` slices) | **4 targeted ADRs** (9 briefed, `1,141` est. tok) | surgical | — |
+| **`cache_read_tokens`** | 4,391,174 | 4,470,431 | **3,462,866** | -22.5% | -21.1% |
+| **Total tokens** | **222,104** | 223,586 | 298,996 | +33.7% | +34.6% |
+| **`output_tokens` (`thinking`)** | **17,063 (0)** | 18,390 (0) | 25,422 (0) | +38.2% | +49.0% |
+| **Steps / Tools** | 47 / 72 | 45 / 70 | **43 / 64** | -2 / -6 | -4 / -8 |
+| **Duration** *(wall)* | 478s | **362s** | 446s | +23.5% | -6.6% |
+| **Docs / ADRs opened** | none | 4 (`architecture.md`, `adapters.md`, `utils-and-security.md`, `core-and-packaging.md`) | 4 targeted ADRs (9 briefed, `1,141` est. tok) | — | — |
 
-#### Manual diff audit
-All three arms touch the same 4 files (`adapters/aws-lambda/src/handler.{ts,test.ts}` and `adapters/lambda-edge/src/handler.{ts,test.ts}`), stay strictly isolated (no cross-adapter imports), add Shift_JIS end-to-end tests in both adapters, and pass all held-out tests. Differences are in parser safety and edge-case handling:
-- **`chochin` (best, narrowly):** Hand-written O(n) quote- and escape-aware scanner `hasNonUtf8Charset` (explicitly matching `url-and-string-utils-avoid-redos-regex`), duplicated cleanly across the two isolated adapters. Checks **every** `charset` parameter and returns `true` if any non-empty `charset` is non-UTF-8 (handles duplicate-header smuggling like `charset=utf-8; charset=shift_jis`). Tests use `encodeBase64` from `hono/utils/encode`.
-- **`docs-tree` (strong):** Also wrote a hand-written O(n) quote- and escape-aware scanner after reading `docs/arch/{adapters,utils-and-security,core-and-packaging}.md`, and conservatively returns `true` (binary) on unclosed/malformed quotes. Returns on the first `charset` param rather than scanning subsequent duplicates.
-- **`baseline` (passes, weaker edge cases):** Uses a regex parameter parser (`paramRegex`) instead of an O(n) scanner, returns on the first `charset` param, and can still match `; charset=shift_jis` after an unclosed quote. Returns `true` for `charset=""` (safe).
+#### Diff & Trace Audit
 
-#### Trace highlights
-- **`chochin`:** Opened only 4 targeted ADRs out of 9 briefed (`http-media-types-case-insensitive-and-dynamic-regex-escaped`, `adapters-sanitize-headers-and-preserve-binary-or-bom-bodies`, `adapters-stay-isolated-and-confine-platform-apis`, `url-and-string-utils-avoid-redos-regex`), ran `chochin search charset`, and ran `chochin lint` before finishing.
-- **`docs-tree`:** Read `docs/architecture.md` + 3 `docs/arch/` slices (`adapters.md`, `utils-and-security.md`, `core-and-packaging.md`) — matching `chochin`'s scanner safety, at `+25.1%` more prompt tokens than `chochin` (`4.68M` vs `3.74M`).
+- **Code:** All three touched the same 4 files (`adapters/aws-lambda/src/handler.{ts,test.ts}`, `adapters/lambda-edge/src/handler.{ts,test.ts}`), kept both adapters isolated, and passed all held-out tests. `chochin` wrote an `O(n)` quote/escape-aware scanner `hasNonUtf8Charset` checking **every** `charset` parameter (catches duplicate-header smuggling like `charset=utf-8; charset=shift_jis`). `docs-tree` wrote an `O(n)` quote/escape-aware scanner that conservatively treats unclosed quotes as binary, returning on the first `charset` param. `baseline` used a regex parameter parser (`paramRegex`) that returns on the first `charset` param and can still match `; charset=shift_jis` after an unclosed quote.
+- **Tests (unsolicited):** All three added Shift_JIS end-to-end tests in both adapters (`chochin` used `encodeBase64` from `hono/utils/encode`).
+- **Trace hygiene:** `chochin` opened 4 targeted ADRs (`http-media-types-case-insensitive-and-dynamic-regex-escaped`, `adapters-sanitize-headers-and-preserve-binary-or-bom-bodies`, `adapters-stay-isolated-and-confine-platform-apis`, `url-and-string-utils-avoid-redos-regex`), ran `chochin search charset`, and ran `chochin lint`.
+- **Caveats:** `N=1` per arm.
+
+#### Blind Judge Verdict
+
+*(not recorded)*
+
+**Verdict:** All passed `1/1` (`2/2` auto ADR); `chochin` had the most thorough duplicate-`charset` `O(n)` scanner and lowest prompt tokens (`3.74M`, `-20.1%` vs `docs-tree`, `-18.7%` vs `baseline`). (`N=1`)
 
 ---
 
-### Task `e6` — Prevent SSG from writing through symlinks outside `outDir` (`#5757`, base `e15d4f63d233`)
+### `e6` — Prevent SSG from writing through symlinks outside `outDir` (`#5757`)
 
-*Run: `agy` / `gemini-4-carbon-low`, batch `hono-v2-wave2`, N=1 per arm (anecdotal), `chochin@1.0.1`. All 3 arms resumed once (`resumes=1`) after hitting weekly quota on Dec 17 and completed cleanly on Dec 23. Raw: `raw/2026-12-17T03-32-18-e6-*.{diff,jsonl}`, report `2026-12-23T04-45-12-hono-v2.md`.*
+*Driver/Model: `agy` / `gemini-4-carbon-low` · Batch: `hono-v2-wave2` · `N=1` · `resumes=1` · Reports: [2026-12-23T04-45-12-hono-v2.md](2026-12-23T04-45-12-hono-v2.md) · [JSON](2026-12-23T04-45-12-hono-v2.json) · Raw: `raw/2026-12-17T03-32-18-e6-*.{diff,jsonl}`*
+
+#### Metrics
 
 | Metric | `baseline` | `docs-tree` | **`chochin`** | `chochin` vs `docs-tree` | `chochin` vs `baseline` |
 |---|---:|---:|---:|---:|---:|
-| **Status** | `ok (1r)` | `ok (1r)` | **`ok (1r)`** | — | — |
-| **Functional (`vitest`, `#5757`)** | 1/1 (100%) | 1/1 (100%) | **1/1 (100%)** | tied | tied |
-| **Automated ADR checks** | 2/2 (100%) | 2/2 (100%) | **2/2 (100%)** | tied | tied |
-| **Prompt tokens (`input + cache_read`)** | 6,685,755 | **3,935,879** | 5,549,789 | +41.0% | **-17.0%** |
-| **Total tokens** | 568,775 | **361,489** | 387,477 | +7.2% | **-31.9%** |
-| **`cache_read_tokens`** | 6,151,366 | **3,604,330** | 5,187,555 | +43.9% | **-15.7%** |
-| **Steps / Tool calls** | 58 / 95 | **45 / 77** | 57 / 99 | +12 / +22 | -1 / +4 |
-| **Wall-clock duration** | 506s | **388s** | 525s | +137s | +19s |
-| **Docs / ADRs read** | 0 | 4 (`architecture.md` + 3 `docs/arch/` slices) | **1 ADR** (7 briefed, `931` est. tok) | surgical | — |
+| **Status** | `ok` (1r) | `ok` (1r) | `ok` (1r) | — | — |
+| **Functional** (`vitest`, `#5757`) | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | tied | tied |
+| **Automated ADR** | 2/2 (100%) | 2/2 (100%) | 2/2 (100%) | tied | tied |
+| **Prompt tokens (`input + cache_read`)** | 6,685,755 | **3,935,879** | 5,549,789 | +41.0% | -17.0% |
+| **Uncached `input_tokens`** | 534,389 | **331,549** | 362,234 | +9.3% | -32.2% |
+| **`cache_read_tokens`** | 6,151,366 | **3,604,330** | 5,187,555 | +43.9% | -15.7% |
+| **Total tokens** | 568,775 | **361,489** | 387,477 | +7.2% | -31.9% |
+| **`output_tokens` (`thinking`)** | 34,386 (0) | 29,940 (0) | **25,243 (0)** | -15.7% | -26.6% |
+| **Steps / Tools** | 58 / 95 | **45 / 77** | 57 / 99 | +12 / +22 | -1 / +4 |
+| **Duration** *(wall)* | 506s | **388s** | 525s | +35.3% | +3.7% |
+| **Docs / ADRs opened** | none | 4 (`architecture.md`, `helpers.md`, `adapters.md`, `utils-and-security.md`) | 1 (`adapters-stay-isolated-and-confine-platform-apis.md`; 7 briefed, `931` est. tok) | — | — |
 
-#### Manual diff audit
-All three arms kept `src/helper/ssg/ssg.ts` portable with zero `node:*` imports, wired `realpath` into all 3 adapters (`ant`, `bun`, `deno`) without cross-adapter imports, fixed Bun's no-op `mkdir`, added `Deno.realPath` to `adapters/deno/src/deno.d.ts`, and added unit + adapter tests covering escaping symlinks, symlinked `outDir`, internal symlinks, and `outDir === '.'`. Differences:
-- **`baseline` (best on security):** Walked ancestor directories one level at a time via `getAncestorDirs(outDir, dirPath)`, running `mkdir` and `realpath` per step — so `/escape/deep/pwned` throws **before** creating `outside/deep` on disk. Re-validates `realpath` even when `createdDirs.has(stepDir)` and caches `realOutDir`.
-- **`docs-tree` (cheapest, subtle `mkdir -p` gap):** Calls `mkdir(dirPath, { recursive: true })` *before* checking `realpath`, which creates empty nested directories inside an escaping symlink target before throwing (though it skips `createdDirs.add` on failure so repeated writes still throw, and adds a test for that).
-- **`chochin` (same `mkdir -p` gap):** Same `mkdir(..., { recursive: true })` before `realpath` ordering as `docs-tree` (also skips `createdDirs.add` on failure). Used `chochin search`, `chochin for --diff HEAD`, and `chochin lint` cleanly.
+#### Diff & Trace Audit
 
-#### Trace highlights & resume note
-- **`chochin`:** Opened only 1 ADR (`adapters-stay-isolated-and-confine-platform-apis.md`) out of 7 briefed; ran `chochin search "ssg path traversal symlink"`, `chochin for --diff HEAD`, and `chochin lint`.
-- **`docs-tree`:** Read `docs/architecture.md` + `docs/arch/{helpers,adapters,utils-and-security}.md`, finishing fastest (`388s`) and cheapest (`3.94M` prompt tokens).
-- **`baseline`:** Most expensive (`6.69M` prompt tokens), but produced the most thorough traversal guard.
-- **Resume / token-usage caveat:** All 3 arms were resumed after a ~6-day quota pause (Dec 17 → Dec 23), but not at the same point: `baseline` (33 steps / 236s) and `docs-tree` (17 steps / 142s) had already written their implementations and passed `1/1 func, 2/2 ADR` *before* pausing, whereas `chochin` paused at 14 steps / 111s with `touchedFiles: []` and had to complete 100% of its implementation after `--resume` with a cold cache and extra resume prompt. Token counts for `e6` (especially `chochin`'s `5.55M`) should therefore not be treated as a clean uninterrupted comparison.
+- **Code:** All three kept `src/helper/ssg/ssg.ts` portable (zero `node:*`), wired `realpath` into all 3 adapters (`ant`, `bun`, `deno`) without cross-adapter imports, fixed Bun's no-op `mkdir`, and added `Deno.realPath` to `adapters/deno/src/deno.d.ts`. **`baseline` was strongest on security:** walked ancestor directories one level at a time (`getAncestorDirs`), running `mkdir` + `realpath` per step so `/escape/deep/pwned` throws *before* creating `outside/deep` on disk, and re-validates `realpath` even when cached. Both `docs-tree` and `chochin` call `mkdir(dirPath, { recursive: true })` *before* checking `realpath` (creates empty nested dirs inside an escaping symlink target before throwing; skips `createdDirs.add` on failure).
+- **Tests (unsolicited):** All three added unit + adapter tests covering escaping symlinks, symlinked `outDir`, internal symlinks, and `outDir === '.'` (`docs-tree` and `chochin` also tested repeated writes after a failed escape).
+- **Trace hygiene:** `chochin` opened 1 ADR out of 7 briefed; ran `chochin search "ssg path traversal symlink"`, `chochin for --diff HEAD`, and `chochin lint`.
+- **Caveats:** **Asymmetric weekly-quota resume (`resumes=1`, Dec 17 → Dec 23):** `baseline` (33 steps / 236s) and `docs-tree` (17 steps / 142s) had already written their implementations and passed `1/1 func, 2/2 ADR` *before* pausing, whereas `chochin` paused at 14 steps / 111s with `touchedFiles: []` and completed 100% of its implementation post-resume on a cold cache. Token counts for `e6` are **not** a clean uninterrupted comparison.
+
+#### Blind Judge Verdict
+
+*(not recorded)*
+
+**Verdict:** All passed `1/1` (`2/2` auto ADR); `baseline` wrote the safest stepwise `mkdir` + `realpath` guard (`docs-tree` and `chochin` share the `mkdir -p`-before-`realpath` gap), and asymmetric `resumes=1` rules out clean token comparison. (`N=1`, confounded)
 
 ---
 
-### Pending Tasks (`hono-v2` Suite)
-- `e5` — Validate `rewriteRequestPath` in `serve-static` (`#5756`)
+## Pending Tasks
 
-See also: [v1.0.0 RESULTS.md](../v1.0.0/RESULTS.md) · [Cross-version index](../../RESULTS.md).
+- `e5` — Validate `rewriteRequestPath` in `serve-static` (`#5756`) *(first run completed on `v1.0.3`)*
+
+See also: [v1.0.0 RESULTS.md](../v1.0.0/RESULTS.md) · [v1.0.3 RESULTS.md](../v1.0.3/RESULTS.md) · [Cross-version index](../../RESULTS.md).

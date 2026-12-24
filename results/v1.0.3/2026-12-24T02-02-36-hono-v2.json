@@ -1,0 +1,213 @@
+[
+  {
+    "runId": "2026-12-24T02-01-30-e5-baseline",
+    "suite": "hono-v2",
+    "chochinVersion": "1.0.3",
+    "commit": "f6e5ce1473781ffa1fa245c78c4767a78988515c",
+    "taskId": "e5",
+    "taskTitle": "Validate paths returned by rewriteRequestPath in serve-static (#5756)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/middleware/serve-static/index.test.ts",
+      "src/middleware/serve-static/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 64952,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "c0931364-5ff6-423a-924b-0949ff71a387",
+      "inputTokens": 55695,
+      "outputTokens": 5135,
+      "thinkingTokens": 2441,
+      "cachedTokens": 315093,
+      "processedPromptTokens": 370788,
+      "totalTokens": 60830,
+      "turns": 16,
+      "toolCalls": 20,
+      "upfrontContextTokensEstimate": 0
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "middlewares-stay-isolated-and-named": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5756-serve-static-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5756 test suite in src/middleware/serve-static/index.test.ts",
+          "ok": true
+        },
+        {
+          "id": "adr:middleware-isolation-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "middlewares-stay-isolated-and-named",
+          "description": "serve-static stays isolated from sibling middlewares and avoids node:* imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-24T02-01-30-e5-docs-tree",
+    "suite": "hono-v2",
+    "chochinVersion": "1.0.3",
+    "commit": "f6e5ce1473781ffa1fa245c78c4767a78988515c",
+    "taskId": "e5",
+    "taskTitle": "Validate paths returned by rewriteRequestPath in serve-static (#5756)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/middleware/serve-static/index.test.ts",
+      "src/middleware/serve-static/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 38680,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "41313e79-0854-474c-ab18-4ec24b71ffe7",
+      "inputTokens": 46399,
+      "outputTokens": 4767,
+      "thinkingTokens": 2077,
+      "cachedTokens": 224816,
+      "processedPromptTokens": 271215,
+      "totalTokens": 51166,
+      "turns": 10,
+      "toolCalls": 17,
+      "upfrontContextTokensEstimate": 106
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "middlewares-stay-isolated-and-named": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5756-serve-static-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5756 test suite in src/middleware/serve-static/index.test.ts",
+          "ok": true
+        },
+        {
+          "id": "adr:middleware-isolation-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "middlewares-stay-isolated-and-named",
+          "description": "serve-static stays isolated from sibling middlewares and avoids node:* imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-24T02-01-30-e5-chochin",
+    "suite": "hono-v2",
+    "chochinVersion": "1.0.3",
+    "commit": "f6e5ce1473781ffa1fa245c78c4767a78988515c",
+    "taskId": "e5",
+    "taskTitle": "Validate paths returned by rewriteRequestPath in serve-static (#5756)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/middleware/serve-static/index.test.ts",
+      "src/middleware/serve-static/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 41570,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "deab4480-52a5-4199-b706-501a0c673a94",
+      "inputTokens": 54627,
+      "outputTokens": 5082,
+      "thinkingTokens": 2706,
+      "cachedTokens": 297093,
+      "processedPromptTokens": 351720,
+      "totalTokens": 59709,
+      "turns": 13,
+      "toolCalls": 16,
+      "upfrontContextTokensEstimate": 0,
+      "chochin": {
+        "adrsBriefed": [
+          "auth-middlewares-use-timing-safe-equal",
+          "fatal-request-errors-throw-http-exception",
+          "guidance:accepted",
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "middlewares-stay-isolated-and-named",
+          "named:auth-middlewares-use-timing-safe-equal",
+          "named:fatal-request-errors-throw-http-exception",
+          "named:http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "named:middleware-module-augmentation-keeps-bare-relative-specifier",
+          "named:middlewares-stay-isolated-and-named",
+          "named:request-body-cache-derives-from-cached-bytes-and-reads-header-first",
+          "named:response-transform-middlewares-guard-head-and-status",
+          "named:vary-header-always-appended-never-overwritten",
+          "named:zero-runtime-dependencies-web-standards",
+          "package-exports-are-esm-only-without-types-versions",
+          "request-body-cache-derives-from-cached-bytes-and-reads-header-first",
+          "response-transform-middlewares-guard-head-and-status",
+          "vary-header-always-appended-never-overwritten",
+          "write:src/middleware/serve-static/index.test.ts",
+          "write:src/middleware/serve-static/index.ts",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 2069
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "middlewares-stay-isolated-and-named": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5756-serve-static-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5756 test suite in src/middleware/serve-static/index.test.ts",
+          "ok": true
+        },
+        {
+          "id": "adr:middleware-isolation-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "middlewares-stay-isolated-and-named",
+          "description": "serve-static stays isolated from sibling middlewares and avoids node:* imports",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

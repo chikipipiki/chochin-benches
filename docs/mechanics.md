@@ -99,7 +99,7 @@ Processed prompt tokens, not raw `total_tokens`, is the headline cost metric: it
 
 After the agent exits, `collectWorkspaceDiff` runs `git status` / `git diff` in the workspace and writes `results/v<version>/raw/<runId>.diff`. **Scaffold paths are excluded** so injected context never counts as the agent's work: `AGENTS.md`, `.chochin.yaml`, `docs/chochin/`, `docs/architecture.md`, `docs/arch/`, `.agents/`. New (untracked) files are appended as `+++ b/<path>` blocks.
 
-For `chochin` jobs the state dir is also read to produce **telemetry**: which ADR slugs were briefed (`adrsBriefed`) and an estimated briefing size. `docs-tree` has no equivalent push, so the report shows `pull (docs/)`; baseline shows 0.
+For `chochin` jobs the state dir is also read to produce **telemetry**: which ADR slugs were briefed (`adrsBriefed`, matched strictly against `<overlay>/docs/chochin/adr/<key>.md` so internal keys like `named:*`, `guidance:*`, `write:*`, `listed:*`, `stale:*` are ignored, while `rule:*` stays in `rulesBriefed`) and an estimated briefing size. `docs-tree` has no equivalent push, so the report shows `pull (docs/)`; baseline shows 0.
 
 ## 6. Grading
 
@@ -119,7 +119,7 @@ Held-out tests, step by step (`runVitest`):
 
 Scores: `functional = passed/total`, `adr = passed/total`, plus a per-ADR breakdown. A job's "Failed Checks" column lists the ids of failed checks and the first lines of failure output are printed in the run log.
 
-**Automated scores are not the whole judgment.** They are strict about the behaviors they test and blind to design quality (duplicated logic, unnecessary edits, missing tests). The write-ups in `results/v<version>/RESULTS.md` therefore pair them with a manual read of each `.diff`.
+**Automated scores are not the whole judgment.** They are strict about the behaviors they test and blind to design quality (duplicated logic, unnecessary edits, subtle edge cases). The write-ups in `results/v<version>/RESULTS.md` therefore pair them with a manual read of each `.diff` and the [blind judging protocol](judging.md).
 
 ## 7. Reports
 
@@ -129,7 +129,7 @@ When all jobs are done the runner resolves the active Chochin version via `lib/c
 - `results/v<version>/<timestamp>-<suite>.md`: summary-by-arm and per-task tables,
 - plus the per-job raw trace and diff in `results/v<version>/raw/`.
 
-Each batch produces its own report pair (so rerunning a task creates a new pair rather than appending). Hand-written findings go in `results/v<version>/RESULTS.md`, and root `RESULTS.md` indexes versions with a cross-version comparison table.
+Each batch produces its own report pair (so rerunning a task creates a new pair rather than appending). Hand-written findings go in `results/v<version>/RESULTS.md` (following [results-template.md](results-template.md)), and root `RESULTS.md` indexes versions with a cross-version comparison table.
 
 ## 8. Quota pauses and resuming
 

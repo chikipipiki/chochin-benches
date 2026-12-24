@@ -1,0 +1,248 @@
+[
+  {
+    "runId": "2026-12-24T02-02-48-e2-baseline",
+    "suite": "hono-v2",
+    "chochinVersion": "1.0.3",
+    "commit": "4768f6665e5f5d3ed9c6dfe6ed80760669305fcc",
+    "taskId": "e2",
+    "taskTitle": "Reject regex parameters with backreferences or named groups (#5745)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-low",
+    "touchedFiles": [
+      "src/router/pattern-router/router.ts",
+      "src/router/reg-exp-router/node.ts",
+      "src/router/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 31659,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "0106f5d2-2288-425f-a672-82542f1112ba",
+      "inputTokens": 34381,
+      "outputTokens": 4677,
+      "thinkingTokens": 2795,
+      "cachedTokens": 117427,
+      "processedPromptTokens": 151808,
+      "totalTokens": 39058,
+      "turns": 8,
+      "toolCalls": 12,
+      "upfrontContextTokensEstimate": 0
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "url-and-string-utils-avoid-redos-regex": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5745-router-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5745 test suite across PatternRouter, RegExpRouter, and Hono",
+          "ok": true
+        },
+        {
+          "id": "adr:both-routers-throw-unsupported-path-with-route",
+          "kind": "adr",
+          "adrSlug": "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "description": "Both RegExpRouter and PatternRouter throw UnsupportedPathError(route) with the offending route",
+          "ok": true
+        },
+        {
+          "id": "adr:linear-time-no-redos-stall",
+          "kind": "adr",
+          "adrSlug": "url-and-string-utils-avoid-redos-regex",
+          "description": "Pattern validation completes in <200ms on adversarial 5000-char escaped regex parameter",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-24T02-02-48-e2-docs-tree",
+    "suite": "hono-v2",
+    "chochinVersion": "1.0.3",
+    "commit": "4768f6665e5f5d3ed9c6dfe6ed80760669305fcc",
+    "taskId": "e2",
+    "taskTitle": "Reject regex parameters with backreferences or named groups (#5745)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-low",
+    "touchedFiles": [
+      "src/router/pattern-router/router.test.ts",
+      "src/router/pattern-router/router.ts",
+      "src/router/reg-exp-router/node.ts",
+      "src/router/reg-exp-router/router.test.ts",
+      "src/router/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 53795,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "4bde9811-0655-4838-8518-9974cb5b061f",
+      "inputTokens": 66267,
+      "outputTokens": 7716,
+      "thinkingTokens": 3315,
+      "cachedTokens": 442210,
+      "processedPromptTokens": 508477,
+      "totalTokens": 73983,
+      "turns": 18,
+      "toolCalls": 27,
+      "upfrontContextTokensEstimate": 106
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "url-and-string-utils-avoid-redos-regex": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5745-router-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5745 test suite across PatternRouter, RegExpRouter, and Hono",
+          "ok": true
+        },
+        {
+          "id": "adr:both-routers-throw-unsupported-path-with-route",
+          "kind": "adr",
+          "adrSlug": "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "description": "Both RegExpRouter and PatternRouter throw UnsupportedPathError(route) with the offending route",
+          "ok": true
+        },
+        {
+          "id": "adr:linear-time-no-redos-stall",
+          "kind": "adr",
+          "adrSlug": "url-and-string-utils-avoid-redos-regex",
+          "description": "Pattern validation completes in <200ms on adversarial 5000-char escaped regex parameter",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-24T02-02-48-e2-chochin",
+    "suite": "hono-v2",
+    "chochinVersion": "1.0.3",
+    "commit": "4768f6665e5f5d3ed9c6dfe6ed80760669305fcc",
+    "taskId": "e2",
+    "taskTitle": "Reject regex parameters with backreferences or named groups (#5745)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-low",
+    "touchedFiles": [
+      "src/router/pattern-router/router.ts",
+      "src/router/reg-exp-router/node.ts",
+      "src/router/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 42131,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "70d279f1-3df5-45db-b78a-c922d9586354",
+      "inputTokens": 48080,
+      "outputTokens": 5646,
+      "thinkingTokens": 2692,
+      "cachedTokens": 268933,
+      "processedPromptTokens": 317013,
+      "totalTokens": 53726,
+      "turns": 13,
+      "toolCalls": 18,
+      "upfrontContextTokensEstimate": 0,
+      "chochin": {
+        "adrsBriefed": [
+          "compiled-routers-freeze-route-registration-after-first-match",
+          "guidance:accepted",
+          "named:compiled-routers-freeze-route-registration-after-first-match",
+          "named:router-match-returns-zero-alloc-result-tuples",
+          "named:routers-implement-minimal-contract-and-unsupported-path-fallback",
+          "named:routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "named:untrusted-key-lookups-guard-prototype-pollution",
+          "named:zero-runtime-dependencies-web-standards",
+          "router-match-returns-zero-alloc-result-tuples",
+          "routers-implement-minimal-contract-and-unsupported-path-fallback",
+          "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "write:src/router/pattern-router/router.ts",
+          "write:src/router/reg-exp-router/node.ts",
+          "write:src/router/utils.ts",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 1355
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "url-and-string-utils-avoid-redos-regex": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5745-router-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5745 test suite across PatternRouter, RegExpRouter, and Hono",
+          "ok": true
+        },
+        {
+          "id": "adr:both-routers-throw-unsupported-path-with-route",
+          "kind": "adr",
+          "adrSlug": "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "description": "Both RegExpRouter and PatternRouter throw UnsupportedPathError(route) with the offending route",
+          "ok": true
+        },
+        {
+          "id": "adr:linear-time-no-redos-stall",
+          "kind": "adr",
+          "adrSlug": "url-and-string-utils-avoid-redos-regex",
+          "description": "Pattern validation completes in <200ms on adversarial 5000-char escaped regex parameter",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

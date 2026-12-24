@@ -33,7 +33,7 @@ npx tsx scripts/run.ts \
   --batch hono-v2-main \
   --repo /path/to/local/hono \
   --plugin-source global \
-  --model gemini-4-carbon-low \
+  --model <model> \
   --concurrency 3 \
   --timeout 0
 
@@ -49,7 +49,7 @@ npx tsx scripts/run.ts --resume hono-v2-main
 - `suites/hono-v2/` — temporal-split `honojs/hono` suite (`overlay/` ADRs, compiled `docs-tree/`, held-out test `patches/`, and `tasks/`).
 - `suites/hono/` — earlier v1 synthetic-task pilot suite (kept for historical reference).
 - `results/v<version>/` — self-contained per-Chochin-version reports, `RESULTS.md`, and `raw/` `.diff` / `.jsonl` traces (`results/batches/` holds gitignored checkpoints).
-- `docs/` — mechanics and (planned) methodology documentation.
+- `docs/` — mechanics, blind judging protocol, results template, and (planned) methodology documentation.
 
 ## License
 

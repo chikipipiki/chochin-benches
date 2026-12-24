@@ -190,6 +190,7 @@ export function collectChochinTelemetry(
 
   const adrs = new Set<string>()
   const rules = new Set<string>()
+  const adrDir = path.join(suiteDir, overlayDirName, 'docs', 'chochin', 'adr')
 
   for (const entry of readdirSync(stateDir)) {
     if (!entry.endsWith('.json')) continue
@@ -201,8 +202,7 @@ export function collectChochinTelemetry(
         const sep = rawKey.indexOf('\0')
         const key = sep >= 0 ? rawKey.slice(sep + 1) : rawKey
         if (key.startsWith('rule:')) rules.add(key.slice(5))
-        else if (key.startsWith('stale:')) continue
-        else if (key) adrs.add(key)
+        else if (key && existsSync(path.join(adrDir, `${key}.md`))) adrs.add(key)
       }
     } catch {
       // Ignore malformed/partial state files
@@ -211,18 +211,13 @@ export function collectChochinTelemetry(
 
   // Estimate briefing footprint: Chochin injects concise 1-line summaries per matched ADR
   // (~220 chars each) plus full ADR content only when explicitly read; compute both summary + full upper bound.
-  const adrDir = path.join(suiteDir, overlayDirName, 'docs', 'chochin', 'adr')
   let summaryBytes = 0
   for (const slug of adrs) {
     const adrPath = path.join(adrDir, `${slug}.md`)
-    if (existsSync(adrPath)) {
-      const text = readFileSync(adrPath, 'utf8')
-      const titleMatch = text.match(/^# (.+)$/m)
-      const decMatch = text.match(/## Decision\n+([^\n]+)/)
-      summaryBytes += (titleMatch?.[1]?.length ?? 40) + (decMatch?.[1]?.length ?? 180) + 40
-    } else {
-      summaryBytes += 220
-    }
+    const text = readFileSync(adrPath, 'utf8')
+    const titleMatch = text.match(/^# (.+)$/m)
+    const decMatch = text.match(/## Decision\n+([^\n]+)/)
+    summaryBytes += (titleMatch?.[1]?.length ?? 40) + (decMatch?.[1]?.length ?? 180) + 40
   }
 
   return {

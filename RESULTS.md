@@ -13,7 +13,7 @@ Arms compared across evaluations:
 
 - **[v1.0.0 — Suite `hono`](results/v1.0.0/RESULTS.md):** task `t4` (`gemini-4-carbon-medium`, `baseline` vs `monolithic` vs `chochin`).
 - **[v1.0.1 — Suite `hono-v2`](results/v1.0.1/RESULTS.md):** real merged PRs `e1`, `e2`, `e3`, `e4`, `e6` (`e5` pending), `baseline` vs `docs-tree` vs `chochin`.
-- **v1.0.3 — pending:** `node_modules/chochin` and global `agy` plugin are aligned at `v1.0.3`; new runs write automatically to `results/v1.0.3/`.
+- **[v1.0.3 — Suite `hono-v2`](results/v1.0.3/RESULTS.md):** `e5` (`gemini-helium-medium`) and `e2` (`gemini-helium-low`), `baseline` vs `docs-tree` vs `chochin`.
 
 ## Cross-Version Comparison
 
@@ -27,4 +27,5 @@ Arms compared across evaluations:
 | [`v1.0.1`](results/v1.0.1/RESULTS.md) | `hono-v2` | `e3` | `gemini-4-carbon-low` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 5.54M / 4.69M / **2.96M** | Competitor = `docs-tree`. `-36.9%` vs `docs-tree`, `-46.6%` vs `baseline`. |
 | [`v1.0.1`](results/v1.0.1/RESULTS.md) | `hono-v2` | `e4` | `gemini-4-carbon-low` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 4.60M / 4.68M / **3.74M** | Competitor = `docs-tree`. `-20.1%` vs `docs-tree`, `-18.7%` vs `baseline`. |
 | [`v1.0.1`](results/v1.0.1/RESULTS.md) | `hono-v2` | `e6` | `gemini-4-carbon-low` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 6.69M / **3.94M** / 5.55M | Competitor = `docs-tree`. All 3 arms had `resumes=1` (weekly quota pause Dec 17 → Dec 23). |
-| `v1.0.3` | `hono-v2` | *pending* | *tbd* | — | — | — | — | Ready to run. |
+| [`v1.0.3`](results/v1.0.3/RESULTS.md) | `hono-v2` | `e5` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 371k / **271k** / 352k | Competitor = `docs-tree`. First `e5` run; Neon judge prod-only tie (`28/30` all 3). |
+| [`v1.0.3`](results/v1.0.3/RESULTS.md) | `hono-v2` | `e2` | `gemini-helium-low` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | **152k** / 508k / 317k | Competitor = `docs-tree`. `chochin` `-37.7%` prompt tok vs `docs-tree`; Neon judge prod-only `30 / 36 / 36` (`docs-tree` wrote unrequested tests). |

@@ -1,0 +1,69 @@
+diff --git a/src/router/pattern-router/router.ts b/src/router/pattern-router/router.ts
+index 24b66e24..f743d65d 100644
+--- a/src/router/pattern-router/router.ts
++++ b/src/router/pattern-router/router.ts
+@@ -1,5 +1,6 @@
+ import type { Params, Result, Router } from '../../router'
+ import { METHOD_NAME_ALL, UnsupportedPathError } from '../../router'
++import { hasNamedGroupOrBackreference } from '../utils'
+ 
+ type Route<T> = [RegExp, string, T] // [pattern, method, handler]
+ 
+@@ -32,7 +33,10 @@ export class PatternRouter<T> implements Router<T> {
+     const parts = (path.match(/\/?(:\w+(?:{(?:(?:{[\d,]+})|[^}])+})?)|\/?[^\/\?]+/g) || []).map(
+       (part) => {
+         const match = part.match(/^\/:([^{]+)(?:{(.*)})?/)
+-        if (match?.[2]?.startsWith('^')) {
++        if (
++          match?.[2] &&
++          (match[2].startsWith('^') || hasNamedGroupOrBackreference(match[2]))
++        ) {
+           throw new UnsupportedPathError(routePath)
+         }
+         return match
+diff --git a/src/router/reg-exp-router/node.ts b/src/router/reg-exp-router/node.ts
+index c9be300d..313340c8 100644
+--- a/src/router/reg-exp-router/node.ts
++++ b/src/router/reg-exp-router/node.ts
+@@ -1,4 +1,4 @@
+-import { createNullObject } from '../utils'
++import { createNullObject, hasNamedGroupOrBackreference } from '../utils'
+ 
+ export const LABEL_REG_EXP_STR = '[^/]+'
+ // Match line terminators without changing the flags of user-defined parameter patterns.
+@@ -83,7 +83,7 @@ export class Node {
+         const name = pattern[1]
+         let regexpStr = pattern[2] || LABEL_REG_EXP_STR
+         if (name && pattern[2]) {
+-          if (regexpStr.startsWith('^')) {
++          if (regexpStr.startsWith('^') || hasNamedGroupOrBackreference(regexpStr)) {
+             throw PATH_ERROR
+           }
+           if (new RegExp(regexpStr).test('')) {
+diff --git a/src/router/utils.ts b/src/router/utils.ts
+index f3b441f7..f892c48e 100644
+--- a/src/router/utils.ts
++++ b/src/router/utils.ts
+@@ -2,6 +2,22 @@ import { UnsupportedPathError } from '../router'
+ 
+ export const createNullObject = () => Object.create(null)
+ 
++/**
++ * Check if a route regex parameter pattern contains a named capturing group
++ * or a backreference (numeric `\1`-`\9` or named `\k<...>`), while allowing
++ * escaped sequences (e.g. `\\1`, `\(?<a`) and lookbehind assertions (`(?<=`, `(?<!`).
++ */
++export const hasNamedGroupOrBackreference = (pattern: string): boolean => {
++  const re = /(\(\?<(?![=!])|\\[1-9]|\\k<)|\\./g
++  let match: RegExpExecArray | null
++  while ((match = re.exec(pattern)) !== null) {
++    if (match[1]) {
++      return true
++    }
++  }
++  return false
++}
++
+ export const checkOptionalParameter = (path: string): string[] | null => {
+   /*
+     If path is `/api/animals/:type?` it will return:

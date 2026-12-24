@@ -1,0 +1,91 @@
+diff --git a/src/middleware/serve-static/index.test.ts b/src/middleware/serve-static/index.test.ts
+index 86a5e713..0aacb8e6 100644
+--- a/src/middleware/serve-static/index.test.ts
++++ b/src/middleware/serve-static/index.test.ts
+@@ -231,6 +231,61 @@ describe('Serve Static Middleware', () => {
+     expect(await res.text()).toBe('404 Not Found')
+   })
+ 
++  it.each([
++    '..',
++    '../secret.txt',
++    '/../secret.txt',
++    '/static/../secret.txt',
++    '/static/..',
++    '/static/a/../../secret.txt',
++    '/static\\secret.txt',
++    '..\\secret.txt',
++    '\\etc\\passwd',
++  ])('Should reject unsafe path returned by rewriteRequestPath - %s', async (rewrittenPath) => {
++    const onNotFound = vi.fn()
++    const isDir = vi.fn(() => false)
++    const app = new Hono().use(
++      '/static/*',
++      baseServeStatic({
++        getContent,
++        isDir,
++        onNotFound,
++        rewriteRequestPath: () => rewrittenPath,
++      })
++    )
++
++    const res = await app.request('/static/hello.html')
++
++    expect(res.status).toBe(404)
++    expect(getContent).not.toBeCalled()
++    expect(isDir).not.toBeCalled()
++    expect(onNotFound).toHaveBeenCalledWith('/static/hello.html', expect.anything())
++  })
++
++  it.each([
++    '/static/..foo',
++    '/static/foo..',
++    '/static/a..b',
++    '/static/a..b/..c/d...e.txt',
++    './.static/hello.html',
++  ])('Should allow safe path returned by rewriteRequestPath - %s', async (rewrittenPath) => {
++    const onNotFound = vi.fn()
++    const app = new Hono().use(
++      '/static/*',
++      baseServeStatic({
++        getContent,
++        onNotFound,
++        rewriteRequestPath: () => rewrittenPath,
++      })
++    )
++
++    const res = await app.request('/static/hello.html')
++
++    expect(res.status).toBe(200)
++    expect(getContent).toBeCalledTimes(1)
++    expect(onNotFound).not.toBeCalled()
++  })
++
+   it('Should return a pre-compressed zstd response - /static/hello.html', async () => {
+     const app = new Hono().use(
+       '*',
+diff --git a/src/middleware/serve-static/index.ts b/src/middleware/serve-static/index.ts
+index 36329d40..e717ba09 100644
+--- a/src/middleware/serve-static/index.ts
++++ b/src/middleware/serve-static/index.ts
+@@ -82,10 +82,16 @@ export const serveStatic = <E extends Env = Env>(
+       }
+     }
+ 
+-    let path = join(
+-      root,
+-      !optionPath && options.rewriteRequestPath ? options.rewriteRequestPath(filename) : filename
+-    )
++    let rewrittenFilename = filename
++    if (!optionPath && options.rewriteRequestPath) {
++      rewrittenFilename = options.rewriteRequestPath(filename)
++      if (/(?:^|\/)\.\.(?:$|\/)|\\/.test(rewrittenFilename)) {
++        await options.onNotFound?.(c.req.path, c)
++        return next()
++      }
++    }
++
++    let path = join(root, rewrittenFilename)
+ 
+     if (options.isDir && (await options.isDir(path))) {
+       path = join(path, DEFAULT_DOCUMENT)
