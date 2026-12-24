@@ -1,0 +1,150 @@
+diff --git a/adapters/aws-lambda/src/handler.test.ts b/adapters/aws-lambda/src/handler.test.ts
+index 90f93a24..da11a648 100644
+--- a/adapters/aws-lambda/src/handler.test.ts
++++ b/adapters/aws-lambda/src/handler.test.ts
+@@ -97,6 +97,20 @@ describe('isContentTypeBinary', () => {
+     ['image/svg+xml; charset=UTF-8', false],
+     ['text/plain', false],
+     ['text/plain; charset=UTF-8', false],
++    ['text/plain; charset=utf8', false],
++    ['text/plain; charset="utf-8"', false],
++    ['text/plain; charset="UTF8"', false],
++    ['text/plain; charset=shift_jis', true],
++    ['text/html; charset="Shift_JIS"', true],
++    ['application/json; charset=iso-8859-1', true],
++    ['text/plain; CHARSET=EUC-JP', true],
++    ['text/plain; foo=bar; charset=shift_jis', true],
++    ['text/plain; charset = shift_jis', true],
++    ['text/plain;charset=shift_jis', true],
++    ['text/plain; x-charset=shift_jis', false],
++    ['text/plain; charset-extra=shift_jis', false],
++    ['text/plain; charset=utf-8; foo=bar', false],
++    ['image/svg+xml; charset=shift_jis', true],
+     ['text/css', false],
+     ['text/javascript', false],
+     ['application/json', false],
+@@ -204,6 +218,19 @@ describe('EventProcessor.createResult with contentTypesAsBinary', () => {
+     expect(result.isBase64Encoded).toBe(false)
+     expect(result.body).toBe('\uFEFFname\r\nexample\r\n')
+   })
++
++  it('Should base64 encode a text response with a non-UTF-8 charset without corrupting bytes', async () => {
++    const processor = getProcessor(event)
++    const shiftJisBytes = new Uint8Array([0x82, 0xa0])
++    const response = new Response(shiftJisBytes, {
++      headers: { 'content-type': 'text/plain; charset=shift_jis' },
++    })
++
++    const result = await processor.createResult(event, response, { isContentTypeBinary: undefined })
++
++    expect(result.isBase64Encoded).toBe(true)
++    expect(result.body).toBe('gqA=')
++  })
+ })
+ 
+ describe('EventProcessor.createRequest', () => {
+diff --git a/adapters/aws-lambda/src/handler.ts b/adapters/aws-lambda/src/handler.ts
+index 2e8cfdf8..28596aca 100644
+--- a/adapters/aws-lambda/src/handler.ts
++++ b/adapters/aws-lambda/src/handler.ts
+@@ -674,9 +674,21 @@ export const defaultIsContentTypeBinary = (contentType: string): boolean => {
+     return true
+   }
+ 
+-  return !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/i.test(
+-    contentType
+-  )
++  if (
++    !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/i.test(contentType)
++  ) {
++    return true
++  }
++
++  const charsetMatch = contentType.match(/;\s*charset\s*=\s*(?:"([^"]*)"|([^;\s]+))/i)
++  if (charsetMatch) {
++    const charset = (charsetMatch[1] ?? charsetMatch[2]).toLowerCase()
++    if (charset !== 'utf-8' && charset !== 'utf8') {
++      return true
++    }
++  }
++
++  return false
+ }
+ 
+ export const isContentEncodingBinary = (contentEncoding: string | null) => {
+diff --git a/adapters/lambda-edge/src/handler.test.ts b/adapters/lambda-edge/src/handler.test.ts
+index 4e77a91a..0a290ff4 100644
+--- a/adapters/lambda-edge/src/handler.test.ts
++++ b/adapters/lambda-edge/src/handler.test.ts
+@@ -14,6 +14,20 @@ describe('isContentTypeBinary', () => {
+     ['image/svg+xml; charset=UTF-8', false],
+     ['text/plain', false],
+     ['text/plain; charset=UTF-8', false],
++    ['text/plain; charset=utf8', false],
++    ['text/plain; charset="utf-8"', false],
++    ['text/plain; charset="UTF8"', false],
++    ['text/plain; charset=shift_jis', true],
++    ['text/html; charset="Shift_JIS"', true],
++    ['application/json; charset=iso-8859-1', true],
++    ['text/plain; CHARSET=EUC-JP', true],
++    ['text/plain; foo=bar; charset=shift_jis', true],
++    ['text/plain; charset = shift_jis', true],
++    ['text/plain;charset=shift_jis', true],
++    ['text/plain; x-charset=shift_jis', false],
++    ['text/plain; charset-extra=shift_jis', false],
++    ['text/plain; charset=utf-8; foo=bar', false],
++    ['image/svg+xml; charset=shift_jis', true],
+     ['text/css', false],
+     ['text/javascript', false],
+     ['application/json', false],
+@@ -115,6 +129,23 @@ describe('handle', () => {
+     expect(res.body).toBe('\uFEFFname\r\nexample\r\n')
+   })
+ 
++  it('Should base64 encode a text response with a non-UTF-8 charset without corrupting bytes', async () => {
++    const app = new Hono()
++    const shiftJisBytes = new Uint8Array([0x82, 0xa0])
++    app.get(
++      '/test-path',
++      () =>
++        new Response(shiftJisBytes, {
++          headers: { 'content-type': 'text/plain; charset=shift_jis' },
++        })
++    )
++    const handler = handle(app)
++
++    const res = await handler(cloudFrontEdgeEvent)
++
++    expect(res).toMatchObject({ bodyEncoding: 'base64', body: 'gqA=' })
++  })
++
+   it('Should omit body in a 204 result', async () => {
+     const app = new Hono()
+     app.get('/test-path', (c) => c.body(null, 204, { 'content-type': 'text/plain' }))
+diff --git a/adapters/lambda-edge/src/handler.ts b/adapters/lambda-edge/src/handler.ts
+index e4b667d6..6287d012 100644
+--- a/adapters/lambda-edge/src/handler.ts
++++ b/adapters/lambda-edge/src/handler.ts
+@@ -240,7 +240,19 @@ export const isContentTypeBinary = (contentType: string): boolean => {
+     return true
+   }
+ 
+-  return !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/i.test(
+-    contentType
+-  )
++  if (
++    !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/i.test(contentType)
++  ) {
++    return true
++  }
++
++  const charsetMatch = contentType.match(/;\s*charset\s*=\s*(?:"([^"]*)"|([^;\s]+))/i)
++  if (charsetMatch) {
++    const charset = (charsetMatch[1] ?? charsetMatch[2]).toLowerCase()
++    if (charset !== 'utf-8' && charset !== 'utf8') {
++      return true
++    }
++  }
++
++  return false
+ }

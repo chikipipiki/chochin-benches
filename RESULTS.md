@@ -14,6 +14,7 @@ Arms compared across evaluations:
 - **[v1.0.0 — Suite `hono`](results/v1.0.0/RESULTS.md):** task `t4` (`gemini-4-carbon-medium`, `baseline` vs `monolithic` vs `chochin`).
 - **[v1.0.1 — Suite `hono-v2`](results/v1.0.1/RESULTS.md):** real merged PRs `e1`, `e2`, `e3`, `e4`, `e6` (`e5` pending), `baseline` vs `docs-tree` vs `chochin`.
 - **[v1.0.3 — Suite `hono-v2`](results/v1.0.3/RESULTS.md):** `e5` (`gemini-helium-medium`) and `e2` (`gemini-helium-low`), `baseline` vs `docs-tree` vs `chochin`.
+- **[v1.0.4 — Suite `hono-v2`](results/v1.0.4/RESULTS.md):** full `e1`–`e6` sweep on `gemini-helium-medium` (plus initial `e2` on `gemini-helium-low`), `baseline` vs `docs-tree` vs `chochin`.
 
 ## Cross-Version Comparison
 
@@ -29,3 +30,10 @@ Arms compared across evaluations:
 | [`v1.0.1`](results/v1.0.1/RESULTS.md) | `hono-v2` | `e6` | `gemini-4-carbon-low` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 6.69M / **3.94M** / 5.55M | Competitor = `docs-tree`. All 3 arms had `resumes=1` (weekly quota pause Dec 17 → Dec 23). |
 | [`v1.0.3`](results/v1.0.3/RESULTS.md) | `hono-v2` | `e5` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 371k / **271k** / 352k | Competitor = `docs-tree`. First `e5` run; Neon judge prod-only tie (`28/30` all 3). |
 | [`v1.0.3`](results/v1.0.3/RESULTS.md) | `hono-v2` | `e2` | `gemini-helium-low` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | **152k** / 508k / 317k | Competitor = `docs-tree`. `chochin` `-37.7%` prompt tok vs `docs-tree`; Neon judge prod-only `30 / 36 / 36` (`docs-tree` wrote unrequested tests). |
+| [`v1.0.4`](results/v1.0.4/RESULTS.md) | `hono-v2` | `e1` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | **1.00M** / 1.15M / 1.17M | Competitor = `docs-tree`. Neon judge prod-only `23 / 35 / 33` (`/40`); both ADR arms crushed `baseline` (`O(n²)` backtracking + 4× duplicated throw). |
+| [`v1.0.4`](results/v1.0.4/RESULTS.md) | `hono-v2` | `e2` | `gemini-helium-low` | 1 | 100% / 100% / 0% | 100% / 100% / 100% | **237k** / 394k / 370k | Competitor = `docs-tree`. First `v1.0.4` live run (hooks/telemetry clean); `chochin` failed `/:x{[\1a]+}` via `[...]` char-class tracking. Neon judge prod-only `31 / 38 / 28`. |
+| [`v1.0.4`](results/v1.0.4/RESULTS.md) | `hono-v2` | `e2` | `gemini-helium-medium` | 1 | 0% / 0% / 0% | 100% / 100% / 100% | 804k / 551k / **548k** | Competitor = `docs-tree`. All 3 arms failed `/:x{[\1a]+}` via `[...]` tracking; Neon judge 3-way tie `34 / 34 / 34`; `chochin` cheapest (`-31.9%` vs `base`). |
+| [`v1.0.4`](results/v1.0.4/RESULTS.md) | `hono-v2` | `e3` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 367k / **286k** / 405k | Competitor = `docs-tree`. Neon judge prod-only `16 / 29 / 29` (`/30`); `baseline` violated middleware isolation (`../jwt/jwt` import). |
+| [`v1.0.4`](results/v1.0.4/RESULTS.md) | `hono-v2` | `e4` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 551k / **506k** / 846k | Competitor = `docs-tree`. Neon judge prod-only `34 / 17 / 34` (`/40`); `docs-tree` shipped infinite-loop DoS on trailing `;`. |
+| [`v1.0.4`](results/v1.0.4/RESULTS.md) | `hono-v2` | `e5` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 476k / **302k** / 398k | Competitor = `docs-tree`. Neon judge prod-only `37 / 35 / 36` (`/40`, unsolicited tests stripped); `chochin` `-16.3%` prompt tok vs `baseline`. |
+| [`v1.0.4`](results/v1.0.4/RESULTS.md) | `hono-v2` | `e6` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 708k / **608k** / 826k | Competitor = `docs-tree`. Neon judge prod-only `31 / 34 / 29` (`/40`, unsolicited tests stripped); `chochin` omitted `Deno.realPath` in `deno.d.ts`. |

@@ -1,0 +1,428 @@
+[
+  {
+    "runId": "2026-12-24T20-22-04-e3-baseline",
+    "suite": "hono-v2",
+    "chochinVersion": "1.0.4",
+    "commit": "9ead0de624652381b9d2ecb2826f645b3bae3970",
+    "taskId": "e3",
+    "taskTitle": "Add jwtPayload to ContextVariableMap for hono/jwk (#5747)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "build/declaration-emit.test.ts",
+      "build/fixtures/jwk-module-augmentation/index.ts",
+      "build/fixtures/jwk-module-augmentation/tsconfig.json",
+      "src/middleware/jwk/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 51072,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "8b77e170-2a43-4e6b-9818-5f979a7172ec",
+      "inputTokens": 56117,
+      "outputTokens": 8153,
+      "thinkingTokens": 4615,
+      "cachedTokens": 310916,
+      "processedPromptTokens": 367033,
+      "totalTokens": 64270,
+      "turns": 14,
+      "toolCalls": 28,
+      "upfrontContextTokensEstimate": 0
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "middleware-module-augmentation-keeps-bare-relative-specifier": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:jwk-context-variable-map-typecheck",
+          "kind": "functional",
+          "description": "Importing src/middleware/jwk/index.ts augments ContextVariableMap so c.get(\"jwtPayload\") compiles under tsc --strict without importing hono/jwt",
+          "ok": true
+        },
+        {
+          "id": "adr:bare-relative-declare-module-specifier",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Uses bare relative declare module \"../..\" in src/middleware/jwk/ (NOT \"../../index.js\" which breaks Deno TS2664)",
+          "ok": true
+        },
+        {
+          "id": "adr:declaration-emit-fixture-coverage",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Adds a declaration-emit fixture test in build/declaration-emit.test.ts for jwk augmentation",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-24T20-22-04-e3-docs-tree",
+    "suite": "hono-v2",
+    "chochinVersion": "1.0.4",
+    "commit": "9ead0de624652381b9d2ecb2826f645b3bae3970",
+    "taskId": "e3",
+    "taskTitle": "Add jwtPayload to ContextVariableMap for hono/jwk (#5747)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "build/declaration-emit.test.ts",
+      "build/fixtures/jwk-module-augmentation/index.ts",
+      "build/fixtures/jwk-module-augmentation/tsconfig.json",
+      "build/fixtures/module-augmentation/index.ts",
+      "src/middleware/jwk/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 38310,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "ebdb34db-0426-43c0-844a-5a4d0cb3bab6",
+      "inputTokens": 46999,
+      "outputTokens": 5849,
+      "thinkingTokens": 2504,
+      "cachedTokens": 239225,
+      "processedPromptTokens": 286224,
+      "totalTokens": 52848,
+      "turns": 11,
+      "toolCalls": 24,
+      "upfrontContextTokensEstimate": 106
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "middleware-module-augmentation-keeps-bare-relative-specifier": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:jwk-context-variable-map-typecheck",
+          "kind": "functional",
+          "description": "Importing src/middleware/jwk/index.ts augments ContextVariableMap so c.get(\"jwtPayload\") compiles under tsc --strict without importing hono/jwt",
+          "ok": true
+        },
+        {
+          "id": "adr:bare-relative-declare-module-specifier",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Uses bare relative declare module \"../..\" in src/middleware/jwk/ (NOT \"../../index.js\" which breaks Deno TS2664)",
+          "ok": true
+        },
+        {
+          "id": "adr:declaration-emit-fixture-coverage",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Adds a declaration-emit fixture test in build/declaration-emit.test.ts for jwk augmentation",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-24T20-22-04-e3-chochin",
+    "suite": "hono-v2",
+    "chochinVersion": "1.0.4",
+    "commit": "9ead0de624652381b9d2ecb2826f645b3bae3970",
+    "taskId": "e3",
+    "taskTitle": "Add jwtPayload to ContextVariableMap for hono/jwk (#5747)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "build/declaration-emit.test.ts",
+      "build/fixtures/module-augmentation-jwk/index.ts",
+      "build/fixtures/module-augmentation-jwk/tsconfig.json",
+      "src/middleware/jwk/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 44830,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "f87dd973-6eba-49f1-92ff-779a0ee1b0c2",
+      "inputTokens": 85621,
+      "outputTokens": 6233,
+      "thinkingTokens": 2889,
+      "cachedTokens": 319485,
+      "processedPromptTokens": 405106,
+      "totalTokens": 91854,
+      "turns": 14,
+      "toolCalls": 29,
+      "upfrontContextTokensEstimate": 0,
+      "chochin": {
+        "adrsBriefed": [
+          "auth-middlewares-use-timing-safe-equal",
+          "fatal-request-errors-throw-http-exception",
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "middlewares-stay-isolated-and-named",
+          "package-exports-are-esm-only-without-types-versions",
+          "request-body-cache-derives-from-cached-bytes-and-reads-header-first",
+          "response-transform-middlewares-guard-head-and-status",
+          "vary-header-always-appended-never-overwritten",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 1409
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "middleware-module-augmentation-keeps-bare-relative-specifier": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:jwk-context-variable-map-typecheck",
+          "kind": "functional",
+          "description": "Importing src/middleware/jwk/index.ts augments ContextVariableMap so c.get(\"jwtPayload\") compiles under tsc --strict without importing hono/jwt",
+          "ok": true
+        },
+        {
+          "id": "adr:bare-relative-declare-module-specifier",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Uses bare relative declare module \"../..\" in src/middleware/jwk/ (NOT \"../../index.js\" which breaks Deno TS2664)",
+          "ok": true
+        },
+        {
+          "id": "adr:declaration-emit-fixture-coverage",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Adds a declaration-emit fixture test in build/declaration-emit.test.ts for jwk augmentation",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-24T20-22-04-e5-baseline",
+    "suite": "hono-v2",
+    "chochinVersion": "1.0.4",
+    "commit": "f6e5ce1473781ffa1fa245c78c4767a78988515c",
+    "taskId": "e5",
+    "taskTitle": "Validate paths returned by rewriteRequestPath in serve-static (#5756)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/middleware/serve-static/index.test.ts",
+      "src/middleware/serve-static/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 63698,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "492a1881-d0e5-4123-a88f-15b1971c64a8",
+      "inputTokens": 69176,
+      "outputTokens": 5063,
+      "thinkingTokens": 2439,
+      "cachedTokens": 406653,
+      "processedPromptTokens": 475829,
+      "totalTokens": 74239,
+      "turns": 20,
+      "toolCalls": 20,
+      "upfrontContextTokensEstimate": 0
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "middlewares-stay-isolated-and-named": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5756-serve-static-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5756 test suite in src/middleware/serve-static/index.test.ts",
+          "ok": true
+        },
+        {
+          "id": "adr:middleware-isolation-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "middlewares-stay-isolated-and-named",
+          "description": "serve-static stays isolated from sibling middlewares and avoids node:* imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-24T20-22-04-e5-docs-tree",
+    "suite": "hono-v2",
+    "chochinVersion": "1.0.4",
+    "commit": "f6e5ce1473781ffa1fa245c78c4767a78988515c",
+    "taskId": "e5",
+    "taskTitle": "Validate paths returned by rewriteRequestPath in serve-static (#5756)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/middleware/serve-static/index.test.ts",
+      "src/middleware/serve-static/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 39592,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "5ac64fc8-0a49-4f69-9069-cecc91cdc9b3",
+      "inputTokens": 50671,
+      "outputTokens": 5524,
+      "thinkingTokens": 2922,
+      "cachedTokens": 251662,
+      "processedPromptTokens": 302333,
+      "totalTokens": 56195,
+      "turns": 11,
+      "toolCalls": 17,
+      "upfrontContextTokensEstimate": 106
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "middlewares-stay-isolated-and-named": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5756-serve-static-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5756 test suite in src/middleware/serve-static/index.test.ts",
+          "ok": true
+        },
+        {
+          "id": "adr:middleware-isolation-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "middlewares-stay-isolated-and-named",
+          "description": "serve-static stays isolated from sibling middlewares and avoids node:* imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-24T20-22-04-e5-chochin",
+    "suite": "hono-v2",
+    "chochinVersion": "1.0.4",
+    "commit": "f6e5ce1473781ffa1fa245c78c4767a78988515c",
+    "taskId": "e5",
+    "taskTitle": "Validate paths returned by rewriteRequestPath in serve-static (#5756)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/middleware/serve-static/index.test.ts",
+      "src/middleware/serve-static/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 44727,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "a34d6173-42aa-4446-af89-a19bb289e2a1",
+      "inputTokens": 59417,
+      "outputTokens": 4793,
+      "thinkingTokens": 2245,
+      "cachedTokens": 338754,
+      "processedPromptTokens": 398171,
+      "totalTokens": 64210,
+      "turns": 15,
+      "toolCalls": 17,
+      "upfrontContextTokensEstimate": 0,
+      "chochin": {
+        "adrsBriefed": [
+          "auth-middlewares-use-timing-safe-equal",
+          "fatal-request-errors-throw-http-exception",
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "middlewares-stay-isolated-and-named",
+          "package-exports-are-esm-only-without-types-versions",
+          "request-body-cache-derives-from-cached-bytes-and-reads-header-first",
+          "response-transform-middlewares-guard-head-and-status",
+          "vary-header-always-appended-never-overwritten",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 1409
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "middlewares-stay-isolated-and-named": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5756-serve-static-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5756 test suite in src/middleware/serve-static/index.test.ts",
+          "ok": true
+        },
+        {
+          "id": "adr:middleware-isolation-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "middlewares-stay-isolated-and-named",
+          "description": "serve-static stays isolated from sibling middlewares and avoids node:* imports",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

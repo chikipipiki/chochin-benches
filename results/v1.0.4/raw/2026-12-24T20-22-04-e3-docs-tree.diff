@@ -1,0 +1,67 @@
+diff --git a/build/declaration-emit.test.ts b/build/declaration-emit.test.ts
+index a399ad23..24b114aa 100644
+--- a/build/declaration-emit.test.ts
++++ b/build/declaration-emit.test.ts
+@@ -48,4 +48,14 @@ describe('published declarations', () => {
+     expect(result.stdout + result.stderr).toBe('')
+     expect(result.status).toBe(0)
+   })
++
++  it(
++    'apply the module augmentation of hono/jwk without hono/jwt under NodeNext',
++    { timeout: 30_000 },
++    () => {
++      const result = compileFixture('jwk-module-augmentation')
++      expect(result.stdout + result.stderr).toBe('')
++      expect(result.status).toBe(0)
++    }
++  )
+ })
+diff --git a/build/fixtures/module-augmentation/index.ts b/build/fixtures/module-augmentation/index.ts
+index 865e5d18..31a5029f 100644
+--- a/build/fixtures/module-augmentation/index.ts
++++ b/build/fixtures/module-augmentation/index.ts
+@@ -1,4 +1,5 @@
+ import { Hono } from 'hono'
++import 'hono/jwk'
+ import 'hono/jwt'
+ import 'hono/language'
+ import 'hono/request-id'
+diff --git a/src/middleware/jwk/index.ts b/src/middleware/jwk/index.ts
+index f4066e00..7b13966e 100644
+--- a/src/middleware/jwk/index.ts
++++ b/src/middleware/jwk/index.ts
+@@ -1 +1,8 @@
+ export { jwk } from './jwk'
++import type {} from '../..'
++
++declare module '../..' {
++  interface ContextVariableMap {
++    jwtPayload: unknown
++  }
++}
+
++++ b/build/fixtures/jwk-module-augmentation/index.ts
+import { Hono } from 'hono'
+import 'hono/jwk'
+
+export const app = new Hono().get('/', (c) => {
+  const jwtPayload: unknown = c.get('jwtPayload')
+  return c.json({ jwtPayload: !!jwtPayload })
+})
+
++++ b/build/fixtures/jwk-module-augmentation/tsconfig.json
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "skipLibCheck": false,
+    "preserveSymlinks": true,
+    "types": []
+  },
+  "include": ["index.ts"]
+}

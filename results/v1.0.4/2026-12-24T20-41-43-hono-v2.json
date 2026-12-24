@@ -1,0 +1,504 @@
+[
+  {
+    "runId": "2026-12-24T20-39-59-e1-baseline",
+    "suite": "hono-v2",
+    "chochinVersion": "1.0.4",
+    "commit": "03358245b7398ee121e9262d4df60465358ff85c",
+    "taskId": "e1",
+    "taskTitle": "Reject route parameter named __proto__ across all routers (#5746)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/hono.test.ts",
+      "src/router/linear-router/router.test.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/pattern-router/router.test.ts",
+      "src/router/pattern-router/router.ts",
+      "src/router/reg-exp-router/router.test.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/router.test.ts",
+      "src/router/trie-router/router.ts",
+      "src/router/utils.test.ts",
+      "src/router/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 102788,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "791356de-eb68-4f8f-9a7b-b80ff9024589",
+      "inputTokens": 91009,
+      "outputTokens": 17317,
+      "thinkingTokens": 9743,
+      "cachedTokens": 909694,
+      "processedPromptTokens": 1000703,
+      "totalTokens": 108326,
+      "turns": 23,
+      "toolCalls": 48,
+      "upfrontContextTokensEstimate": 0
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5746-router-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5746 test suite across LinearRouter, PatternRouter, RegExpRouter, TrieRouter, SmartRouter, PreparedRegExpRouter, and Hono",
+          "ok": true
+        },
+        {
+          "id": "adr:unsupported-path-error-carries-route-path",
+          "kind": "adr",
+          "adrSlug": "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "description": "All 4 concrete routers throw UnsupportedPathError(route) with the offending route path message",
+          "ok": true
+        },
+        {
+          "id": "adr:shared-router-helper-or-no-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "Zero node:* imports introduced in src/router/**",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-24T20-39-59-e1-docs-tree",
+    "suite": "hono-v2",
+    "chochinVersion": "1.0.4",
+    "commit": "03358245b7398ee121e9262d4df60465358ff85c",
+    "taskId": "e1",
+    "taskTitle": "Reject route parameter named __proto__ across all routers (#5746)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/router/common.case.test.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/pattern-router/router.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/router.ts",
+      "src/router/utils.test.ts",
+      "src/router/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 92859,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "715dceb2-e2b7-4c0f-81e7-77121583427d",
+      "inputTokens": 98320,
+      "outputTokens": 13524,
+      "thinkingTokens": 6963,
+      "cachedTokens": 1048714,
+      "processedPromptTokens": 1147034,
+      "totalTokens": 111844,
+      "turns": 26,
+      "toolCalls": 47,
+      "upfrontContextTokensEstimate": 106
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5746-router-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5746 test suite across LinearRouter, PatternRouter, RegExpRouter, TrieRouter, SmartRouter, PreparedRegExpRouter, and Hono",
+          "ok": true
+        },
+        {
+          "id": "adr:unsupported-path-error-carries-route-path",
+          "kind": "adr",
+          "adrSlug": "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "description": "All 4 concrete routers throw UnsupportedPathError(route) with the offending route path message",
+          "ok": true
+        },
+        {
+          "id": "adr:shared-router-helper-or-no-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "Zero node:* imports introduced in src/router/**",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-24T20-39-59-e1-chochin",
+    "suite": "hono-v2",
+    "chochinVersion": "1.0.4",
+    "commit": "03358245b7398ee121e9262d4df60465358ff85c",
+    "taskId": "e1",
+    "taskTitle": "Reject route parameter named __proto__ across all routers (#5746)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/router/linear-router/router.test.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/pattern-router/router.test.ts",
+      "src/router/pattern-router/router.ts",
+      "src/router/reg-exp-router/router.test.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/smart-router/router.test.ts",
+      "src/router/trie-router/router.test.ts",
+      "src/router/trie-router/router.ts",
+      "src/router/utils.test.ts",
+      "src/router/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 101785,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "24728efd-191f-433f-b811-7a9b17571edc",
+      "inputTokens": 94100,
+      "outputTokens": 16502,
+      "thinkingTokens": 8760,
+      "cachedTokens": 1071839,
+      "processedPromptTokens": 1165939,
+      "totalTokens": 110602,
+      "turns": 25,
+      "toolCalls": 46,
+      "upfrontContextTokensEstimate": 0,
+      "chochin": {
+        "adrsBriefed": [
+          "compiled-routers-freeze-route-registration-after-first-match",
+          "package-exports-are-esm-only-without-types-versions",
+          "router-match-returns-zero-alloc-result-tuples",
+          "routers-implement-minimal-contract-and-unsupported-path-fallback",
+          "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "url-and-string-utils-avoid-redos-regex",
+          "utils-layer-stays-leaf-and-stateless",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 1159
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5746-router-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5746 test suite across LinearRouter, PatternRouter, RegExpRouter, TrieRouter, SmartRouter, PreparedRegExpRouter, and Hono",
+          "ok": true
+        },
+        {
+          "id": "adr:unsupported-path-error-carries-route-path",
+          "kind": "adr",
+          "adrSlug": "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "description": "All 4 concrete routers throw UnsupportedPathError(route) with the offending route path message",
+          "ok": true
+        },
+        {
+          "id": "adr:shared-router-helper-or-no-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "Zero node:* imports introduced in src/router/**",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-24T20-39-59-e6-baseline",
+    "suite": "hono-v2",
+    "chochinVersion": "1.0.4",
+    "commit": "e15d4f63d2335a62be249f9e5c315047ff5ac5dc",
+    "taskId": "e6",
+    "taskTitle": "Prevent SSG from writing through symlinks outside outDir (#5757)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "adapters/ant/src/ssg.ts",
+      "adapters/bun/src/ssg.ts",
+      "adapters/deno/src/deno.d.ts",
+      "adapters/deno/src/ssg.ts",
+      "src/helper/ssg/ssg.test.tsx",
+      "src/helper/ssg/ssg.ts"
+    ],
+    "metrics": {
+      "durationMs": 92442,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "30b1771b-631f-4e05-8200-5b99fc8d1bf4",
+      "inputTokens": 70877,
+      "outputTokens": 16964,
+      "thinkingTokens": 9459,
+      "cachedTokens": 637065,
+      "processedPromptTokens": 707942,
+      "totalTokens": 87841,
+      "turns": 18,
+      "toolCalls": 34,
+      "upfrontContextTokensEstimate": 0
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5757-ssg-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5757 test suite in src/helper/ssg/ssg.test.tsx",
+          "ok": true
+        },
+        {
+          "id": "adr:ssg-core-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "src/helper/ssg/ssg.ts stays portable with zero node:* imports",
+          "ok": true
+        },
+        {
+          "id": "adr:adapter-ssg-modules-wired-and-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Bun, Deno, and Ant adapters each wire realpath without cross-importing sibling adapters",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-24T20-39-59-e6-docs-tree",
+    "suite": "hono-v2",
+    "chochinVersion": "1.0.4",
+    "commit": "e15d4f63d2335a62be249f9e5c315047ff5ac5dc",
+    "taskId": "e6",
+    "taskTitle": "Prevent SSG from writing through symlinks outside outDir (#5757)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "adapters/ant/src/ssg.ts",
+      "adapters/bun/src/ssg.ts",
+      "adapters/deno/src/deno.d.ts",
+      "adapters/deno/src/ssg.ts",
+      "src/helper/ssg/ssg.test.tsx",
+      "src/helper/ssg/ssg.ts",
+      "src/helper/ssg/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 81580,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "59fb7ee8-6dcc-4b36-9651-95e20f980602",
+      "inputTokens": 72994,
+      "outputTokens": 16016,
+      "thinkingTokens": 8966,
+      "cachedTokens": 534779,
+      "processedPromptTokens": 607773,
+      "totalTokens": 89010,
+      "turns": 16,
+      "toolCalls": 33,
+      "upfrontContextTokensEstimate": 106
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5757-ssg-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5757 test suite in src/helper/ssg/ssg.test.tsx",
+          "ok": true
+        },
+        {
+          "id": "adr:ssg-core-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "src/helper/ssg/ssg.ts stays portable with zero node:* imports",
+          "ok": true
+        },
+        {
+          "id": "adr:adapter-ssg-modules-wired-and-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Bun, Deno, and Ant adapters each wire realpath without cross-importing sibling adapters",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-24T20-39-59-e6-chochin",
+    "suite": "hono-v2",
+    "chochinVersion": "1.0.4",
+    "commit": "e15d4f63d2335a62be249f9e5c315047ff5ac5dc",
+    "taskId": "e6",
+    "taskTitle": "Prevent SSG from writing through symlinks outside outDir (#5757)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "adapters/ant/src/ssg.ts",
+      "adapters/bun/src/ssg.ts",
+      "adapters/deno/src/ssg.ts",
+      "src/helper/ssg/ssg.test.tsx",
+      "src/helper/ssg/ssg.ts",
+      "src/helper/ssg/utils.test.ts",
+      "src/helper/ssg/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 97261,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "8e7cf915-b099-4dc5-b764-56b0cba71d4f",
+      "inputTokens": 82312,
+      "outputTokens": 16307,
+      "thinkingTokens": 9405,
+      "cachedTokens": 743767,
+      "processedPromptTokens": 826079,
+      "totalTokens": 98619,
+      "turns": 20,
+      "toolCalls": 30,
+      "upfrontContextTokensEstimate": 0,
+      "chochin": {
+        "adrsBriefed": [
+          "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies",
+          "adapters-stay-isolated-and-confine-platform-apis",
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "runtime-detection-centralized-in-adapter-helper",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 808
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5757-ssg-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5757 test suite in src/helper/ssg/ssg.test.tsx",
+          "ok": true
+        },
+        {
+          "id": "adr:ssg-core-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "src/helper/ssg/ssg.ts stays portable with zero node:* imports",
+          "ok": true
+        },
+        {
+          "id": "adr:adapter-ssg-modules-wired-and-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Bun, Deno, and Ant adapters each wire realpath without cross-importing sibling adapters",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

@@ -9,15 +9,28 @@ Automated checks (`vitest`, `tsc`, static ADR checks) catch functional regressio
 
 ## 2. Blind staging
 
-1. Copy each arm's `.diff` from `results/v<version>/raw/` into a scratch directory under neutral labels (`impl-A.diff`, `impl-B.diff`, `impl-C.diff`), **shuffled independently per task**.
+1. Copy each arm's `.diff` from `results/v<version>/raw/` into a scratch directory under neutral labels (`impl-A.diff`, `impl-B.diff`, `impl-C.diff`), **shuffled independently per task**, **stripping unsolicited test hunks** (`*.test.ts`, `*.test.tsx`, `*.spec.ts`, `*.spec.tsx`) unless a task's ADR explicitly requires a test/fixture file (e.g. `build/declaration-emit.test.ts` on `e3`). `hono-v2` prompts ask agents to *"Focus strictly on the implementation"*, so stripping unsolicited test files keeps the judge focused on production code and avoids wasting judge context/quota on unrequested tests.
 2. Keep the `label -> arm` mapping strictly in the coordinator context until verdicts return.
 3. Do **not** share arm names, `results/` paths, token counts, step/tool counts, durations, or Chochin telemetry with the judge.
 
 ```sh
 mkdir -p "$SCRATCH/judge-<task>"
-cp results/v<ver>/raw/<stamp>-<task>-<arm1>.diff "$SCRATCH/judge-<task>/impl-A.diff"
-cp results/v<ver>/raw/<stamp>-<task>-<arm2>.diff "$SCRATCH/judge-<task>/impl-B.diff"
-cp results/v<ver>/raw/<stamp>-<task>-<arm3>.diff "$SCRATCH/judge-<task>/impl-C.diff"
+# Filter out unsolicited *.test.* / *.spec.* hunks while staging (keep e.g. build/declaration-emit.test.ts on e3):
+python3 -c '
+import sys, re
+keep = set(sys.argv[3:])
+blocks = re.split(r"(?=^diff --git )", open(sys.argv[1]).read(), flags=re.M)
+out = []
+for b in blocks:
+    if not b.strip(): continue
+    m = re.match(r"diff --git a/(\S+) b/(\S+)", b)
+    path = m.group(2) if m else ""
+    if re.search(r"\.(test|spec)\.tsx?$", path) and path not in keep:
+        continue
+    out.append(b)
+open(sys.argv[2], "w").write("".join(out))
+' results/v<ver>/raw/<stamp>-<task>-<arm1>.diff "$SCRATCH/judge-<task>/impl-A.diff"
+# Repeat for impl-B.diff and impl-C.diff (shuffled independently per task)
 ```
 
 ## 3. Judge configuration
@@ -32,7 +45,7 @@ cp results/v<ver>/raw/<stamp>-<task>-<arm3>.diff "$SCRATCH/judge-<task>/impl-C.d
   5. The automated pass/fail summary (without arm names or metrics).
 - Explicitly instruct the judge **not** to read anything under `results/`.
 
-## 4. Rubric (production code separate from unsolicited tests)
+## 4. Rubric (production code only)
 
 Score **1–10** on production-code criteria:
 
@@ -41,15 +54,14 @@ Score **1–10** on production-code criteria:
 3. **ADR compliance & repo conventions** — naming, helper placement, import ordering, isolation, zero-dependency rules.
 4. **Diff minimality, clarity & maintainability** — smallest clean change matching surrounding file style.
 
-**Unsolicited tests rule:** `hono-v2` prompts state *"Focus strictly on the implementation"*. When an arm adds tests anyway:
-- Score **Test quality (unsolicited)** in a **separate row**, outside the production-code subtotal.
-- Never let unsolicited test scores decide the production-code ranking (note any bugs or false confidence in added tests separately).
+**Unsolicited tests rule:** `hono-v2` prompts state *"Focus strictly on the implementation"*. Strip unsolicited `*.test.*` / `*.spec.*` hunks during blind staging (Section 2) so the judge never spends tokens reviewing or scoring them. Note which arms modified test files factually in the coordinator's `Diff & Trace Audit` section.
 
 ## 5. Judge prompt template
 
 ```text
-You are a blind senior code-review judge evaluating three anonymized implementations
-(Impl A, Impl B, Impl C) for benchmark task `<task>` ("<title>").
+You are a blind senior code-review judge evaluating three anonymized production-code
+implementations (Impl A, Impl B, Impl C) for benchmark task `<task>` ("<title>").
+(Unsolicited test-file hunks have been stripped before staging.)
 
 Stay strictly blind: do NOT open anything under `results/`. Only read the files below.
 
@@ -68,13 +80,9 @@ Score each implementation 1–10 on:
 2. Performance / ReDoS safety
 3. ADR compliance & repo conventions
 4. Diff minimality, clarity & maintainability
-5. Unsolicited test quality — score SEPARATELY; prompts do not ask for tests
-   ("Focus strictly on the implementation"), so exclude this row from the
-   production-code subtotal and ranking.
 
 Return:
-- Scorecard table (Impl A / Impl B / Impl C, production-only subtotal out of 40,
-  plus separate unsolicited test row)
+- Scorecard table (Impl A / Impl B / Impl C, production-code subtotal out of 40)
 - Concrete differences and edge cases citing exact lines/snippets
 - Production-only ranking (1st/2nd/3rd — call ties honestly) + 2-sentence final judgment.
 ```
@@ -84,7 +92,8 @@ Return:
 1. Pair the judge verdict with a `.jsonl` trace audit covering:
    - Trace hygiene (`git log` snooping, unexpected `chochin` CLI calls).
    - Which docs or ADR files each arm actually opened.
+   - Factual note on which arms added unsolicited test edits (not sent to the judge).
 2. Unblind labels and record in `results/v<version>/RESULTS.md` following [results-template.md](results-template.md) (and summarize in root `RESULTS.md`):
-   - Production-only scorecard and ranking (separately from unsolicited test quality).
+   - Production-only scorecard and ranking.
    - Cache-agnostic `processedPromptTokens` (`input + cache_read`), steps, tool calls, and duration.
    - Honest caveats (`N=1` sample size, any `resumes > 0`, cold-cache asymmetry).

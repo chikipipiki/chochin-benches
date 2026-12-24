@@ -6,7 +6,7 @@ Canonical layout for every per-version rollup under `results/v<version>/RESULTS.
 
 - **No invented data:** Leave unrecorded fields as `n/a` (metrics) or `*(not recorded)*` (blind judge verdict).
 - **Cache-agnostic cost first:** Always lead token rows with `Prompt tokens (input + cache_read)` (`processedPromptTokens`).
-- **Separate unsolicited tests:** Following [judging.md](judging.md), never include unrequested test scores inside the production-code subtotal or ranking.
+- **Strip unsolicited tests before judging:** Following [judging.md](judging.md), strip unrequested `*.test.*` / `*.spec.*` hunks when staging diffs for blind judges (except ADR-required fixture tests like `e3`'s `build/declaration-emit.test.ts`), and note any unsolicited test edits factually under `Diff & Trace Audit`.
 - **Uniform `N=1` and `N>1` layout:** Always show the aggregate Metrics table first. Put individual run rows and notes inside a collapsible `<details>` block only when `N > 1`.
 - **Honest caveats:** Record `N`, `resumes > 0`, cold-cache/pause asymmetry, and telemetry quirks explicitly.
 
@@ -74,7 +74,7 @@ Canonical layout for every per-version rollup under `results/v<version>/RESULTS.
 
 <!-- If not recorded, replace the block below with: *(not recorded)* -->
 
-*Judge: `<model>` (anonymized blind diffs).*
+*Judge: `<model>` (anonymized production-only diffs; unsolicited test hunks stripped).*
 
 | Criterion | `baseline` | `<competitor>` | **`chochin`** |
 |---|---:|---:|---:|
@@ -83,10 +83,9 @@ Canonical layout for every per-version rollup under `results/v<version>/RESULTS.
 | ADR compliance & conventions | — | — | — |
 | Diff minimality & clarity | — | — | — |
 | **Production-only subtotal** | **— / 40** | **— / 40** | **— / 40** |
-| *Test quality (unsolicited, excluded above)* | *—* | *—* | *—* |
 
 - **Production-only ranking:** **1st:** … · **2nd:** … · **3rd:** … *(call ties honestly)*
-- **Takeaway:** <1–2 sentences summarizing production-code differences and any notable caveat on unsolicited tests.>
+- **Takeaway:** <1–2 sentences summarizing production-code differences.>
 
 **Verdict:** <1 line combining correctness, production quality, prompt-token cost, and `N` caveat.>
 

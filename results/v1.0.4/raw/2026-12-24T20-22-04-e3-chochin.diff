@@ -1,0 +1,60 @@
+diff --git a/build/declaration-emit.test.ts b/build/declaration-emit.test.ts
+index a399ad23..1dfd7d0e 100644
+--- a/build/declaration-emit.test.ts
++++ b/build/declaration-emit.test.ts
+@@ -48,4 +48,14 @@ describe('published declarations', () => {
+     expect(result.stdout + result.stderr).toBe('')
+     expect(result.status).toBe(0)
+   })
++
++  it(
++    'apply the module augmentation of jwk without jwt under NodeNext',
++    { timeout: 30_000 },
++    () => {
++      const result = compileFixture('module-augmentation-jwk')
++      expect(result.stdout + result.stderr).toBe('')
++      expect(result.status).toBe(0)
++    }
++  )
+ })
+diff --git a/src/middleware/jwk/index.ts b/src/middleware/jwk/index.ts
+index f4066e00..7b13966e 100644
+--- a/src/middleware/jwk/index.ts
++++ b/src/middleware/jwk/index.ts
+@@ -1 +1,8 @@
+ export { jwk } from './jwk'
++import type {} from '../..'
++
++declare module '../..' {
++  interface ContextVariableMap {
++    jwtPayload: unknown
++  }
++}
+
++++ b/build/fixtures/module-augmentation-jwk/index.ts
+import { Hono } from 'hono'
+import 'hono/jwk'
+
+// `hono/jwk` adds `jwtPayload` to `ContextVariableMap` with `declare module`
+// independently of `hono/jwt`. The augmentation must reach `hono` under
+// `moduleResolution: NodeNext` without importing `hono/jwt`.
+export const app = new Hono().get('/', (c) => {
+  const jwtPayload: unknown = c.get('jwtPayload')
+  return c.json({ jwtPayload: !!jwtPayload })
+})
+
++++ b/build/fixtures/module-augmentation-jwk/tsconfig.json
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "skipLibCheck": false,
+    "preserveSymlinks": true,
+    "types": []
+  },
+  "include": ["index.ts"]
+}
