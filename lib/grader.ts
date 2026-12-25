@@ -153,6 +153,52 @@ export function gradeWorkspace(opts: {
         rmSync(tmpFile, { force: true })
       }
     },
+    runPackageTsc: (tsconfigRelPath: string, timeoutMs = 20_000) => {
+      const pkgDir = path.dirname(tsconfigRelPath)
+      const tmpCfg = path.join(
+        opts.workDir,
+        `.chochin-bench-pkg-tsconfig-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.json`
+      )
+      writeFileSync(
+        tmpCfg,
+        JSON.stringify({
+          extends: `./${tsconfigRelPath}`,
+          compilerOptions: {
+            composite: false,
+            rootDir: '.',
+            noEmit: true,
+            skipLibCheck: true,
+            paths: {
+              hono: ['./src/index.ts'],
+              'hono/types': ['./src/types.ts'],
+              'hono/ssg': ['./src/helper/ssg/index.ts'],
+              'hono/conninfo': ['./src/helper/conninfo/index.ts'],
+              'hono/ws': ['./src/helper/websocket/index.ts'],
+              'hono/serve-static': ['./src/middleware/serve-static/index.ts'],
+              'hono/utils/*': ['./src/utils/*.ts'],
+            },
+          },
+          include: [`./${pkgDir}/src/**/*.ts`],
+        }),
+        'utf8'
+      )
+      try {
+        const res = spawnSync(tscBin, ['-p', tmpCfg, '--noEmit', '--skipLibCheck'], {
+          cwd: opts.workDir,
+          encoding: 'utf8',
+          timeout: timeoutMs,
+          maxBuffer: 4 * 1024 * 1024,
+        })
+        return {
+          ok: res.status === 0 && !res.error,
+          stdout: res.stdout ?? '',
+          stderr: res.stderr ?? (res.error ? String(res.error) : ''),
+          exitCode: res.status,
+        }
+      } finally {
+        rmSync(tmpCfg, { force: true })
+      }
+    },
   }
 
   const results: CheckResult[] = []

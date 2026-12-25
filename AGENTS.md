@@ -12,6 +12,10 @@ Standalone benchmark suite evaluating Chochin against `baseline` and `docs-tree`
 
 - **Cache-agnostic cost:** Always report `processedPromptTokens` (`input + cache_read`) alongside steps, tool calls, and duration.
 - **Honest caveats:** Explicitly note resumed runs (`resumes > 0`) and any pause/cold-cache asymmetry between arms. Never log quota-truncated runs as clean results, and never present `N=1` differences as statistical proof.
-- **Manual diff judging:** Pass/fail grader output is not enough — audit the actual `.diff` and `.jsonl` trace for security/edge cases, ADR compliance, and which docs/ADRs each arm actually opened.
-- **Unrequested tests:** `hono-v2` prompts do not ask for tests (`Focus strictly on the implementation`); when running blind judges, follow [docs/judging.md](docs/judging.md) and strip unsolicited `*.test.*`/`*.spec.*` hunks before staging diffs (keep only ADR-required test/fixture files such as `build/declaration-emit.test.ts` on `e3`).
-- **Results format:** Write and update per-version `results/v<version>/RESULTS.md` rollups using [docs/results-template.md](docs/results-template.md); mark absent fields `n/a` or `*(not recorded)*`.
+- **Mandatory post-batch completion checklist (do not skip):** A benchmark run/batch is **not complete** until all five steps are finished in the same pass:
+  1. Audit `.jsonl` traces (`git_snoop`, stray `chochin` CLI calls, docs/ADRs opened, test commands).
+  2. Stage every task via `scripts/stage-judge.ts` (never auto-skip identical diffs; use `impl-shared.diff` when identical).
+  3. Run independent read-only blind judges following [docs/judging.md](docs/judging.md).
+  4. Save every full unblinded verdict + label mapping to `results/v<version>/judges/<prefix>.md`.
+  5. Immediately update **both** the per-version rollup (`results/v<version>/RESULTS.md` or `RESULTS-<suite>.md` per [docs/results-template.md](docs/results-template.md)) **and** the root cross-version index ([RESULTS.md](RESULTS.md)).
+- **Test hunks in judging:** Both `hono-v2` and `hono-v3` grade functional behavior deterministically against held-out upstream `.test.patch` files (`runVitest` resets agent test edits on patched files). `stage-judge.ts` strips `*.test.*`/`*.spec.*` hunks so blind judges score production code only (preserving ADR-required build fixtures such as `build/declaration-emit.test.ts` and `build/fixtures/**` on `e3`, `r3`, and `l3`).

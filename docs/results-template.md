@@ -6,7 +6,7 @@ Canonical layout for every per-version rollup under `results/v<version>/RESULTS.
 
 - **No invented data:** Leave unrecorded fields as `n/a` (metrics) or `*(not recorded)*` (blind judge verdict).
 - **Cache-agnostic cost first:** Always lead token rows with `Prompt tokens (input + cache_read)` (`processedPromptTokens`).
-- **Strip unsolicited tests before judging:** Following [judging.md](judging.md), strip unrequested `*.test.*` / `*.spec.*` hunks when staging diffs for blind judges (except ADR-required fixture tests like `e3`'s `build/declaration-emit.test.ts`), and note any unsolicited test edits factually under `Diff & Trace Audit`.
+- **Strip unit tests before judging & persist verdicts:** Following [judging.md](judging.md), stage diffs with `scripts/stage-judge.ts` (strips `*.test.*` / `*.spec.*` hunks while keeping ADR-required build fixtures like `build/declaration-emit.test.ts` on `e3`/`r3`/`l3`), persist the full unblinded verdict to `results/v<version>/judges/<prefix>.md`, and note agent-written test edits factually under `Diff & Trace Audit`.
 - **Uniform `N=1` and `N>1` layout:** Always show the aggregate Metrics table first. Put individual run rows and notes inside a collapsible `<details>` block only when `N > 1`.
 - **Honest caveats:** Record `N`, `resumes > 0`, cold-cache/pause asymmetry, and telemetry quirks explicitly.
 

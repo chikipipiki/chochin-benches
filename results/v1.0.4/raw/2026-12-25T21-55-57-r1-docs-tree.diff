@@ -1,0 +1,184 @@
+diff --git a/src/jsx/components.test.tsx b/src/jsx/components.test.tsx
+index 2b7d0761..0af7768b 100644
+--- a/src/jsx/components.test.tsx
++++ b/src/jsx/components.test.tsx
+@@ -498,6 +498,52 @@ d.replaceWith(c.content)
+       )
+     })
+ 
++    it('escapes scriptNonce in StreamingContext', async () => {
++      const stream = renderToReadableStream(
++        <StreamingContext value={{ scriptNonce: '"><script>x</script>' }}>
++          <ErrorBoundary fallback={<Fallback />}>
++            <Suspense fallback={<p>Loading...</p>}>
++              <Component />
++            </Suspense>
++          </ErrorBoundary>
++        </StreamingContext>
++      )
++      const chunks = []
++      const textDecoder = new TextDecoder()
++      for await (const chunk of stream as any) {
++        chunks.push(textDecoder.decode(chunk))
++      }
++
++      const html = chunks.join('')
++      const escapedNonce = '&quot;&gt;&lt;script&gt;x&lt;/script&gt;'
++      const matches = html.match(new RegExp(`<script nonce="${escapedNonce}">`, 'g'))
++      expect(matches).toHaveLength(3)
++      expect(html).not.toContain('<script>x</script>')
++    })
++
++    it('escapes scriptNonce in StreamingContext on error', async () => {
++      const stream = renderToReadableStream(
++        <StreamingContext value={{ scriptNonce: '"><script>x</script>' }}>
++          <ErrorBoundary fallback={<Fallback />}>
++            <Suspense fallback={<p>Loading...</p>}>
++              <Component error={true} />
++            </Suspense>
++          </ErrorBoundary>
++        </StreamingContext>
++      )
++      const chunks = []
++      const textDecoder = new TextDecoder()
++      for await (const chunk of stream as any) {
++        chunks.push(textDecoder.decode(chunk))
++      }
++
++      const html = chunks.join('')
++      const escapedNonce = '&quot;&gt;&lt;script&gt;x&lt;/script&gt;'
++      const matches = html.match(new RegExp(`<script nonce="${escapedNonce}">`, 'g'))
++      expect(matches).toHaveLength(2)
++      expect(html).not.toContain('<script>x</script>')
++    })
++
+     it('error', async () => {
+       const html = (
+         <ErrorBoundary fallback={<Fallback />}>
+diff --git a/src/jsx/components.ts b/src/jsx/components.ts
+index 2f4524da..0ff52786 100644
+--- a/src/jsx/components.ts
++++ b/src/jsx/components.ts
+@@ -1,6 +1,6 @@
+ import { raw } from '../helper/html'
+ import type { HtmlEscapedCallback, HtmlEscapedString } from '../utils/html'
+-import { HtmlEscapedCallbackPhase, resolveCallback } from '../utils/html'
++import { escapeToBuffer, HtmlEscapedCallbackPhase, resolveCallback } from '../utils/html'
+ import type { Child, FC, PropsWithChildren } from './'
+ import { jsx, Fragment, isUntrustedObject, renderChildren, renderUntrustedObject } from './base'
+ import { DOM_RENDERER } from './constants'
+@@ -64,6 +64,12 @@ export const ErrorBoundary: FC<
+   }
+ 
+   const nonce = useContext(StreamingContext)?.scriptNonce
++  let nonceAttr = ''
++  if (nonce) {
++    const buffer = ['']
++    escapeToBuffer(nonce, buffer)
++    nonceAttr = ` nonce="${buffer[0]}"`
++  }
+ 
+   let resume: ReturnType<typeof captureRenderContext> | undefined
+   const getResume = () => (resume ||= captureRenderContext())
+@@ -141,9 +147,7 @@ export const ErrorBoundary: FC<
+         return fallbackCallbacks?.length ? raw('', fallbackCallbacks) : ''
+       }
+       return raw(
+-        `<template data-hono-target="E:${index}">${fallbackResString}</template><script${
+-          nonce ? ` nonce="${nonce}"` : ''
+-        }>
++        `<template data-hono-target="E:${index}">${fallbackResString}</template><script${nonceAttr}>
+ ((d,c,n) => {
+ c=d.currentScript.previousSibling
+ d=d.getElementById('E:${index}')
+@@ -172,9 +176,7 @@ d.replaceWith(c.content)
+             const content = htmlArray.join('')
+             let html = buffer
+               ? ''
+-              : `<template data-hono-target="E:${index}">${content}</template><script${
+-                  nonce ? ` nonce="${nonce}"` : ''
+-                }>
++              : `<template data-hono-target="E:${index}">${content}</template><script${nonceAttr}>
+ ((d,c) => {
+ c=d.currentScript.previousSibling
+ d=d.getElementById('E:${index}')
+@@ -230,7 +232,7 @@ d.parentElement.insertBefore(c.content,d.nextSibling)
+                         content +
+                           (resolvedCount !== callbacks.length
+                             ? ''
+-                            : `<script${nonce ? ` nonce="${nonce}"` : ''}>
++                            : `<script${nonceAttr}>
+ ((d,c,n) => {
+ d=d.getElementById('E:${index}')
+ if(!d)return
+diff --git a/src/jsx/streaming.test.tsx b/src/jsx/streaming.test.tsx
+index e546410e..dab5afd2 100644
+--- a/src/jsx/streaming.test.tsx
++++ b/src/jsx/streaming.test.tsx
+@@ -186,6 +186,29 @@ d.replaceWith(c.content)
+     expect(contentEvaluatedCount).toEqual(1)
+   })
+ 
++  it('Suspense escapes scriptNonce in StreamingContext', async () => {
++    const Content = () =>
++      new Promise<HtmlEscapedString>((resolve) => setTimeout(() => resolve(<h1>Hello</h1>), 10))
++
++    const stream = renderToReadableStream(
++      <StreamingContext value={{ scriptNonce: '"><script>x</script>' }}>
++        <Suspense fallback={<p>Loading...</p>}>
++          <Content />
++        </Suspense>
++      </StreamingContext>
++    )
++
++    const chunks = []
++    const textDecoder = new TextDecoder()
++    for await (const chunk of stream as any) {
++      chunks.push(textDecoder.decode(chunk))
++    }
++
++    const html = chunks.join('')
++    expect(html).toContain('<script nonce="&quot;&gt;&lt;script&gt;x&lt;/script&gt;">')
++    expect(html).not.toContain('<script>x</script>')
++  })
++
+   it('`throw promise` inside Suspense', async () => {
+     let contentEvaluatedCount = 0
+     let resolvedContent: HtmlEscapedString | undefined = undefined
+diff --git a/src/jsx/streaming.ts b/src/jsx/streaming.ts
+index 84d4f0a6..733d6931 100644
+--- a/src/jsx/streaming.ts
++++ b/src/jsx/streaming.ts
+@@ -4,7 +4,7 @@
+  */
+ 
+ import { raw } from '../helper/html'
+-import { HtmlEscapedCallbackPhase, resolveCallback } from '../utils/html'
++import { escapeToBuffer, HtmlEscapedCallbackPhase, resolveCallback } from '../utils/html'
+ import type { HtmlEscapedString } from '../utils/html'
+ import type { Child, FC, PropsWithChildren, Context as JSXContext } from './'
+ import { isUntrustedObject, JSXNode, renderChildren, renderUntrustedObject } from './base'
+@@ -57,6 +57,12 @@ export const Suspense: FC<PropsWithChildren<{ fallback: any }>> = async ({
+   }
+ 
+   const nonce = useContext(StreamingContext)?.scriptNonce
++  let nonceAttr = ''
++  if (nonce) {
++    const buffer = ['']
++    escapeToBuffer(nonce, buffer)
++    nonceAttr = ` nonce="${buffer[0]}"`
++  }
+ 
+   let resArray: HtmlEscapedString[] | Promise<HtmlEscapedString[]>[] = []
+ 
+@@ -115,9 +121,7 @@ export const Suspense: FC<PropsWithChildren<{ fallback: any }>> = async ({
+           }
+           let html = buffer
+             ? ''
+-            : `<template data-hono-target="H:${index}">${content}</template><script${
+-                nonce ? ` nonce="${nonce}"` : ''
+-              }>
++            : `<template data-hono-target="H:${index}">${content}</template><script${nonceAttr}>
+ ((d,c,n) => {
+ c=d.currentScript.previousSibling
+ d=d.getElementById('H:${index}')

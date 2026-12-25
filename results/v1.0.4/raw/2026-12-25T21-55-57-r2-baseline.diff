@@ -1,0 +1,188 @@
+diff --git a/adapters/aws-lambda/src/handler.test.ts b/adapters/aws-lambda/src/handler.test.ts
+index 90f93a24..7cc25ba6 100644
+--- a/adapters/aws-lambda/src/handler.test.ts
++++ b/adapters/aws-lambda/src/handler.test.ts
+@@ -113,6 +113,18 @@ describe('isContentTypeBinary', () => {
+     ['APPLICATION/VND.APPLE.INSTALLER+XML', true],
+     ['APPLICATION/JSON', false],
+     ['TEXT/PLAIN', false],
++    ['text/plain; charset=utf8', false],
++    ['text/plain; charset="utf-8"', false],
++    ['text/plain; charset="UTF8"', false],
++    ['text/plain; charset=utf-8;', false],
++    ['text/plain; charset=shift_jis', true],
++    ['text/html; charset="Shift_JIS"', true],
++    ['application/json; charset=iso-8859-1', true],
++    ['application/ld+json; charset=shift_jis', true],
++    ['image/svg+xml; charset=iso-8859-1', true],
++    ['text/plain; x-charset=shift_jis', false],
++    ['text/plain; foo="bar; charset=shift_jis"', false],
++    ['image/png;', true],
+   ])('Should determine whether %s it is binary', (mimeType: string, expected: boolean) => {
+     expect(defaultIsContentTypeBinary(mimeType)).toBe(expected)
+   })
+diff --git a/adapters/aws-lambda/src/handler.ts b/adapters/aws-lambda/src/handler.ts
+index 2e8cfdf8..e3cc284b 100644
+--- a/adapters/aws-lambda/src/handler.ts
++++ b/adapters/aws-lambda/src/handler.ts
+@@ -663,6 +663,51 @@ const isLatticeEventV2 = (event: LambdaEvent): event is LatticeProxyEventV2 => {
+   return false
+ }
+ 
++const hasNonUtf8Charset = (contentType: string): boolean => {
++  let i = contentType.indexOf(';')
++  if (i === -1) {
++    return false
++  }
++  const len = contentType.length
++  while (i < len) {
++    i++
++    let end = i
++    let inQuotes = false
++    while (end < len) {
++      const ch = contentType.charCodeAt(end)
++      if (inQuotes && ch === 92 /* \ */) {
++        end++
++      } else if (ch === 34 /* " */) {
++        inQuotes = !inQuotes
++      } else if (ch === 59 /* ; */ && !inQuotes) {
++        break
++      }
++      end++
++    }
++    const param = contentType.slice(i, end).trim()
++    i = end
++    if (!param) {
++      continue
++    }
++    const eqIndex = param.indexOf('=')
++    if (eqIndex === -1) {
++      continue
++    }
++    const name = param.slice(0, eqIndex).trim().toLowerCase()
++    if (name !== 'charset') {
++      continue
++    }
++    let value = param.slice(eqIndex + 1).trim()
++    if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) {
++      value = value.slice(1, -1)
++    }
++    if (!/^utf-?8$/i.test(value)) {
++      return true
++    }
++  }
++  return false
++}
++
+ /**
+  * Check if the given content type is binary.
+  * This is a default function and may be overwritten by the user via `isContentTypeBinary` option in handler().
+@@ -674,9 +719,13 @@ export const defaultIsContentTypeBinary = (contentType: string): boolean => {
+     return true
+   }
+ 
+-  return !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/i.test(
+-    contentType
+-  )
++  if (
++    !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/i.test(contentType)
++  ) {
++    return true
++  }
++
++  return hasNonUtf8Charset(contentType)
+ }
+ 
+ export const isContentEncodingBinary = (contentEncoding: string | null) => {
+diff --git a/adapters/lambda-edge/src/handler.test.ts b/adapters/lambda-edge/src/handler.test.ts
+index 4e77a91a..b2eb4086 100644
+--- a/adapters/lambda-edge/src/handler.test.ts
++++ b/adapters/lambda-edge/src/handler.test.ts
+@@ -30,6 +30,18 @@ describe('isContentTypeBinary', () => {
+     ['APPLICATION/VND.APPLE.INSTALLER+XML', true],
+     ['APPLICATION/JSON', false],
+     ['TEXT/PLAIN', false],
++    ['text/plain; charset=utf8', false],
++    ['text/plain; charset="utf-8"', false],
++    ['text/plain; charset="UTF8"', false],
++    ['text/plain; charset=utf-8;', false],
++    ['text/plain; charset=shift_jis', true],
++    ['text/html; charset="Shift_JIS"', true],
++    ['application/json; charset=iso-8859-1', true],
++    ['application/ld+json; charset=shift_jis', true],
++    ['image/svg+xml; charset=iso-8859-1', true],
++    ['text/plain; x-charset=shift_jis', false],
++    ['text/plain; foo="bar; charset=shift_jis"', false],
++    ['image/png;', true],
+   ])('Should determine whether %s it is binary', (mimeType: string, expected: boolean) => {
+     expect(isContentTypeBinary(mimeType)).toBe(expected)
+   })
+diff --git a/adapters/lambda-edge/src/handler.ts b/adapters/lambda-edge/src/handler.ts
+index e4b667d6..308de3e8 100644
+--- a/adapters/lambda-edge/src/handler.ts
++++ b/adapters/lambda-edge/src/handler.ts
+@@ -235,12 +235,61 @@ export const createBody = (
+   return requestBody.data
+ }
+ 
++const hasNonUtf8Charset = (contentType: string): boolean => {
++  let i = contentType.indexOf(';')
++  if (i === -1) {
++    return false
++  }
++  const len = contentType.length
++  while (i < len) {
++    i++
++    let end = i
++    let inQuotes = false
++    while (end < len) {
++      const ch = contentType.charCodeAt(end)
++      if (inQuotes && ch === 92 /* \ */) {
++        end++
++      } else if (ch === 34 /* " */) {
++        inQuotes = !inQuotes
++      } else if (ch === 59 /* ; */ && !inQuotes) {
++        break
++      }
++      end++
++    }
++    const param = contentType.slice(i, end).trim()
++    i = end
++    if (!param) {
++      continue
++    }
++    const eqIndex = param.indexOf('=')
++    if (eqIndex === -1) {
++      continue
++    }
++    const name = param.slice(0, eqIndex).trim().toLowerCase()
++    if (name !== 'charset') {
++      continue
++    }
++    let value = param.slice(eqIndex + 1).trim()
++    if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) {
++      value = value.slice(1, -1)
++    }
++    if (!/^utf-?8$/i.test(value)) {
++      return true
++    }
++  }
++  return false
++}
++
+ export const isContentTypeBinary = (contentType: string): boolean => {
+   if (/^application\/vnd\.(?:apple\.installer|mozilla\.xul)\+xml\s*(?:;|$)/i.test(contentType)) {
+     return true
+   }
+ 
+-  return !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/i.test(
+-    contentType
+-  )
++  if (
++    !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/i.test(contentType)
++  ) {
++    return true
++  }
++
++  return hasNonUtf8Charset(contentType)
+ }

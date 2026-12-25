@@ -1,0 +1,388 @@
+[
+  {
+    "runId": "2026-12-25T21-48-10-m2-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "c52252a2c96cda4c356b3efb3c53f777cf1dbe1b",
+    "taskId": "m2",
+    "taskTitle": "Strip Expect and Connection headers from proxied requests (#5767)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/helper/proxy/index.test.ts",
+      "src/helper/proxy/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 21241,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "9a4ba20c-c01e-4738-9bd3-2273eae25339",
+      "inputTokens": 24494,
+      "outputTokens": 3653,
+      "thinkingTokens": 1590,
+      "cachedTokens": 51747,
+      "processedPromptTokens": 76241,
+      "totalTokens": 28147,
+      "turns": 4,
+      "toolCalls": 5,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5767-proxy-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5767 proxy helper test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:proxy-strips-hop-headers-and-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "description": "src/helper/proxy/index.ts stays free of node:* imports and strips Expect, Connection, Transfer-Encoding, Keep-Alive, and Accept-Encoding from outgoing requests",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-25T21-48-10-m2-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "c52252a2c96cda4c356b3efb3c53f777cf1dbe1b",
+    "taskId": "m2",
+    "taskTitle": "Strip Expect and Connection headers from proxied requests (#5767)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/helper/proxy/index.test.ts",
+      "src/helper/proxy/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 21431,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "11255417-a9a7-4512-ae9c-6052ad14b712",
+      "inputTokens": 33759,
+      "outputTokens": 4210,
+      "thinkingTokens": 2254,
+      "cachedTokens": 72198,
+      "processedPromptTokens": 105957,
+      "totalTokens": 37969,
+      "turns": 4,
+      "toolCalls": 6,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5767-proxy-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5767 proxy helper test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:proxy-strips-hop-headers-and-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "description": "src/helper/proxy/index.ts stays free of node:* imports and strips Expect, Connection, Transfer-Encoding, Keep-Alive, and Accept-Encoding from outgoing requests",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-25T21-48-10-m2-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "c52252a2c96cda4c356b3efb3c53f777cf1dbe1b",
+    "taskId": "m2",
+    "taskTitle": "Strip Expect and Connection headers from proxied requests (#5767)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/helper/proxy/index.test.ts",
+      "src/helper/proxy/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 25058,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "6d23c9ad-6ff6-4518-b1af-7deec6a8be28",
+      "inputTokens": 31915,
+      "outputTokens": 3947,
+      "thinkingTokens": 2299,
+      "cachedTokens": 97200,
+      "processedPromptTokens": 129115,
+      "totalTokens": 35862,
+      "turns": 6,
+      "toolCalls": 7,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "runtime-detection-centralized-in-adapter-helper",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 557
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5767-proxy-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5767 proxy helper test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:proxy-strips-hop-headers-and-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "description": "src/helper/proxy/index.ts stays free of node:* imports and strips Expect, Connection, Transfer-Encoding, Keep-Alive, and Accept-Encoding from outgoing requests",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-25T21-48-10-m3-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "602ee7762c7fe2e1152a64ab963fdd38f190c0a7",
+    "taskId": "m3",
+    "taskTitle": "Preserve HTTP status in RPC client when error response has invalid JSON (#5809)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/client/fetch-result-please.ts",
+      "src/client/utils.test.ts"
+    ],
+    "metrics": {
+      "durationMs": 27282,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "fc4638dd-c67c-4d37-a8e9-e9c29c14894a",
+      "inputTokens": 42219,
+      "outputTokens": 3893,
+      "thinkingTokens": 1696,
+      "cachedTokens": 148151,
+      "processedPromptTokens": 190370,
+      "totalTokens": 46112,
+      "turns": 10,
+      "toolCalls": 11,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "rpc-client-errors-use-detailed-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5809-client-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5809 RPC client test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:detailed-error-on-invalid-json-and-browser-safe",
+          "kind": "adr",
+          "adrSlug": "rpc-client-errors-use-detailed-error",
+          "description": "Throws DetailedError with HTTP status and raw body on non-OK invalid JSON, and keeps src/client/fetch-result-please.ts free of node:* and server-layer imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-25T21-48-10-m3-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "602ee7762c7fe2e1152a64ab963fdd38f190c0a7",
+    "taskId": "m3",
+    "taskTitle": "Preserve HTTP status in RPC client when error response has invalid JSON (#5809)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/client/fetch-result-please.ts",
+      "src/client/utils.test.ts"
+    ],
+    "metrics": {
+      "durationMs": 25907,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "54e3d631-8cf3-410a-b1d0-2cdfc169112d",
+      "inputTokens": 36442,
+      "outputTokens": 3672,
+      "thinkingTokens": 1668,
+      "cachedTokens": 128824,
+      "processedPromptTokens": 165266,
+      "totalTokens": 40114,
+      "turns": 8,
+      "toolCalls": 9,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "rpc-client-errors-use-detailed-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5809-client-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5809 RPC client test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:detailed-error-on-invalid-json-and-browser-safe",
+          "kind": "adr",
+          "adrSlug": "rpc-client-errors-use-detailed-error",
+          "description": "Throws DetailedError with HTTP status and raw body on non-OK invalid JSON, and keeps src/client/fetch-result-please.ts free of node:* and server-layer imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-25T21-48-10-m3-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "602ee7762c7fe2e1152a64ab963fdd38f190c0a7",
+    "taskId": "m3",
+    "taskTitle": "Preserve HTTP status in RPC client when error response has invalid JSON (#5809)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/client/fetch-result-please.ts",
+      "src/client/utils.test.ts"
+    ],
+    "metrics": {
+      "durationMs": 22189,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "05f2f8ed-c9da-49d5-938c-76d23af84011",
+      "inputTokens": 25530,
+      "outputTokens": 3578,
+      "thinkingTokens": 1423,
+      "cachedTokens": 106985,
+      "processedPromptTokens": 132515,
+      "totalTokens": 29108,
+      "turns": 6,
+      "toolCalls": 8,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "rpc-client-errors-use-detailed-error",
+          "rpc-client-prevents-host-override-and-preserves-class-instances",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 543
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "rpc-client-errors-use-detailed-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5809-client-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5809 RPC client test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:detailed-error-on-invalid-json-and-browser-safe",
+          "kind": "adr",
+          "adrSlug": "rpc-client-errors-use-detailed-error",
+          "description": "Throws DetailedError with HTTP status and raw body on non-OK invalid JSON, and keeps src/client/fetch-result-please.ts free of node:* and server-layer imports",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

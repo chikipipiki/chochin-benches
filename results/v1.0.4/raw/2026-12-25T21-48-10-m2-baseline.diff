@@ -1,0 +1,66 @@
+diff --git a/src/helper/proxy/index.test.ts b/src/helper/proxy/index.test.ts
+index 7d72da2d..e6c1377e 100644
+--- a/src/helper/proxy/index.test.ts
++++ b/src/helper/proxy/index.test.ts
+@@ -269,6 +269,48 @@ describe('Proxy Middleware', () => {
+       expect(req.headers.get('X-Forwarded-Host')).toBe('example.com')
+     })
+ 
++    it('drop Expect and Connection from raw request and headers option', async () => {
++      const app = new Hono()
++      app.post('/proxy-raw/:path', (c) =>
++        proxy(`https://example.com/${c.req.param('path')}`, c.req)
++      )
++      app.post('/proxy-headers/:path', (c) =>
++        proxy(`https://example.com/${c.req.param('path')}`, {
++          ...c.req,
++          headers: { ...c.req.header(), 'X-Forwarded-Host': 'example.com' },
++        })
++      )
++
++      await app.request('/proxy-raw/hop-by-hop', {
++        method: 'POST',
++        body: 'test',
++        headers: {
++          Expect: '100-continue',
++          Connection: 'keep-alive, x-foo',
++          'Custom-Header': 'test',
++        },
++      })
++      const rawReq = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][0]
++      expect(rawReq.headers.get('Expect')).toBeNull()
++      expect(rawReq.headers.get('Connection')).toBeNull()
++      expect(rawReq.headers.get('Custom-Header')).toBe('test')
++
++      await app.request('/proxy-headers/hop-by-hop', {
++        method: 'POST',
++        body: 'test',
++        headers: {
++          Expect: '100-continue',
++          Connection: 'keep-alive, x-foo',
++          'Custom-Header': 'test',
++        },
++      })
++      const headersReq = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[1][0]
++      expect(headersReq.headers.get('Expect')).toBeNull()
++      expect(headersReq.headers.get('Connection')).toBeNull()
++      expect(headersReq.headers.get('Custom-Header')).toBe('test')
++      expect(headersReq.headers.get('X-Forwarded-Host')).toBe('example.com')
++    })
++
+     it('remove response headers listed in the Connection header', async () => {
+       const app = new Hono()
+       app.get('/proxy/:path', (c) => proxy(`https://example.com/${c.req.param('path')}`))
+diff --git a/src/helper/proxy/index.ts b/src/helper/proxy/index.ts
+index 9c48bda3..59a89ce5 100644
+--- a/src/helper/proxy/index.ts
++++ b/src/helper/proxy/index.ts
+@@ -173,6 +173,8 @@ export const proxy: ProxyFetch = async (input, proxyInit) => {
+   req.headers.delete('transfer-encoding')
+   req.headers.delete('keep-alive')
+   req.headers.delete('accept-encoding')
++  req.headers.delete('expect')
++  req.headers.delete('connection')
+ 
+   const res = await (customFetch || fetch)(req)
+   const resHeaders = new Headers(res.headers)

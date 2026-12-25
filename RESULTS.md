@@ -4,9 +4,9 @@ Self-contained results organized by **Chochin release version** under `results/v
 
 Arms compared across evaluations:
 
-- **`baseline`** — clean pinned repository (no ADRs, no `AGENTS.md`).
+- **`baseline`** — clean pinned repository (`hono`/`hono-v2`: no `AGENTS.md`; `hono-v3`: minimal starter `AGENTS.md` with repo layout + test command, zero architectural rules).
 - **`monolithic`** *(Suite 1 / `hono`)* — all mined ADRs compiled into root `AGENTS.md` (upfront).
-- **`docs-tree`** *(Suite 2 / `hono-v2`)* — realistic hierarchical docs: root `AGENTS.md` (`~106` tok) → `docs/architecture.md` → 8 domain slices under `docs/arch/` (100% content parity, pull-based).
+- **`docs-tree`** *(Suite 2 / `hono-v2` & Suite 3 / `hono-v3`)* — pull-based hierarchical docs (`hono-v2`: compact 8-slice ADR tree; `hono-v3`: realistic 8,172-line prose handbook across 20 files with cross-links covering all 56 invariants).
 - **`chochin`** — exact same ADRs injected just-in-time by path scope via Chochin hooks (`CHOCHIN_STATE_DIR` isolated per run).
 
 ## Versions
@@ -15,6 +15,7 @@ Arms compared across evaluations:
 - **[v1.0.1 — Suite `hono-v2`](results/v1.0.1/RESULTS.md):** real merged PRs `e1`, `e2`, `e3`, `e4`, `e6` (`e5` pending), `baseline` vs `docs-tree` vs `chochin`.
 - **[v1.0.3 — Suite `hono-v2`](results/v1.0.3/RESULTS.md):** `e5` (`gemini-helium-medium`) and `e2` (`gemini-helium-low`), `baseline` vs `docs-tree` vs `chochin`.
 - **[v1.0.4 — Suite `hono-v2`](results/v1.0.4/RESULTS.md):** full `e1`–`e6` sweep on `gemini-helium-medium` (plus initial `e2` on `gemini-helium-low`), `baseline` vs `docs-tree` vs `chochin`.
+- **[v1.0.4 — Suite `hono-v3`](results/v1.0.4/RESULTS-hono-v3.md):** controlled 10-task suite (`m1`–`l3`, 56 ADRs, realistic 8,172-line 20-file prose `docs-tree` with cross-links, shared starter `AGENTS.md` + `vitest.local.mjs`); `m1`–`l2` (9/10 tasks) logged (`l3` pending).
 
 ## Cross-Version Comparison
 
@@ -37,3 +38,12 @@ Arms compared across evaluations:
 | [`v1.0.4`](results/v1.0.4/RESULTS.md) | `hono-v2` | `e4` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 551k / **506k** / 846k | Competitor = `docs-tree`. Neon judge prod-only `34 / 17 / 34` (`/40`); `docs-tree` shipped infinite-loop DoS on trailing `;`. |
 | [`v1.0.4`](results/v1.0.4/RESULTS.md) | `hono-v2` | `e5` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 476k / **302k** / 398k | Competitor = `docs-tree`. Neon judge prod-only `37 / 35 / 36` (`/40`, unsolicited tests stripped); `chochin` `-16.3%` prompt tok vs `baseline`. |
 | [`v1.0.4`](results/v1.0.4/RESULTS.md) | `hono-v2` | `e6` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 708k / **608k** / 826k | Competitor = `docs-tree`. Neon judge prod-only `31 / 34 / 29` (`/40`, unsolicited tests stripped); `chochin` omitted `Deno.realPath` in `deno.d.ts`. |
+| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `m1` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | **113k** / 239k / 154k | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Byte-identical prod diff (`39/40` tie); `chochin` `-35.6%` prompt tok vs `docs-tree`. |
+| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `m2` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | **76k** / 106k / 129k | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Byte-identical prod diff (`38/40` tie); `chochin` lower uncached input (`32k` vs `34k`), +2 turns. |
+| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `m3` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 190k / 165k / **133k** | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Upstream `40/40` 3-way tie; `chochin` cheapest & fastest (`-19.8%` vs `docs-tree`, `-30.4%` vs `base`). |
+| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `r1` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 236k / **225k** / 492k | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Neon judge `36 / 39 / 39` (`/40`); `chochin` & `docs-tree` tied 1st (`chochin` 15 steps from extra greps). |
+| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `r2` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | **223k** / 348k / 476k | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Neon judge `34 / 32 / 34` (`/40`); `chochin` opened 4 ADRs & tied 1st (`docs-tree` permissive on control chars/garbage). |
+| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `r3` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 590k / **401k** / 623k | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Neon judge `24 / 25 / 29` (`/30`); `chochin` solo 1st (only arm with `jwk`+`jwt` co-import `NodeNext` fixture). |
+| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `r4` | `gemini-helium-medium` | 1 | 0% / **100%** / **100%** | 67% / **100%** / **100%** | 482k / 502k / **411k** | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Neon judge `25 / 37 / 37` (`/40`); `base` failed func+ADR; `chochin` tied 1st & cheapest (`-18.3%` vs `docs-tree`). |
+| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `l1` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 695k / 597k / **424k** | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Neon judge `32 / 35 / 35` (`/40`); `base` fail-open bypass on `/:__proto__{[0-9]+}a`; `chochin` tied 1st & cheapest (`-28.9%` vs `docs-tree`, `-38.9%` vs `base`). |
+| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `l2` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 67% / 67% / **100%** | **289k** / 350k / 407k | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Neon judge `27 / 22 / 35` (`/40`); **only `chochin` passed `@hono/deno` `tsc`** (`docs-tree` opened `0` docs, shipped `TS2339` + `/\/+$/` ReDoS). |

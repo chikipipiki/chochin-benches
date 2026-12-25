@@ -8,9 +8,12 @@ export interface SuiteConfig {
   version: string
   commit: string
   domains: string[]
+  baselineDir?: string
   overlayDir: string
   docsTreeDir?: string
-  monolithicAgentsFile: string
+  monolithicAgentsFile?: string
+  /** Symlink node_modules and drop neutral vitest.local.mjs so all arms can run vitest/tsc in 1 command. */
+  localTestHarness?: boolean
 }
 
 export interface WorkspaceDiff {
@@ -40,6 +43,7 @@ export interface GradeContext {
     opts?: { testPatchPath?: string; timeoutMs?: number }
   ) => ExecResult
   runTsc: (snippetSource: string, timeoutMs?: number) => ExecResult
+  runPackageTsc: (tsconfigRelPath: string, timeoutMs?: number) => ExecResult
 }
 
 export interface CheckDefinition {
@@ -53,6 +57,8 @@ export interface CheckDefinition {
 export interface TaskSpec {
   id: string
   title: string
+  size?: 'mini' | 'regular' | 'large'
+  category?: string
   prNumber?: number
   baseCommit?: string
   mergedCommit?: string

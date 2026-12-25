@@ -1,0 +1,84 @@
+diff --git a/src/hono.test.ts b/src/hono.test.ts
+index b887321c..18feb353 100644
+--- a/src/hono.test.ts
++++ b/src/hono.test.ts
+@@ -3666,6 +3666,16 @@ describe('Param pattern that matches an empty string', () => {
+   })
+ })
+ 
++describe('A parameter named __proto__', () => {
++  it('Should not reach the handler', async () => {
++    const app = new Hono()
++    const handler = vi.fn((c: Context) => c.json(c.req.param()))
++    app.get('/:__proto__', handler)
++    await expect(async () => app.request('/x')).rejects.toThrowError()
++    expect(handler).not.toHaveBeenCalled()
++  })
++})
++
+ describe('A regex parameter that starts with ^', () => {
+   it('Should match with the default router', async () => {
+     const app = new Hono()
+diff --git a/src/router/common.case.test.ts b/src/router/common.case.test.ts
+index f45be8df..bc3b6f63 100644
+--- a/src/router/common.case.test.ts
++++ b/src/router/common.case.test.ts
+@@ -1,5 +1,6 @@
+ import type { RunnerTestSuite } from 'vitest'
+ import type { ParamIndexMap, Params, Router } from '../router'
++import { UnsupportedPathError } from '../router'
+ 
+ const getSuiteHierarchy = (suite?: RunnerTestSuite) => {
+   const res: RunnerTestSuite[] = []
+@@ -1660,5 +1661,19 @@ export const runTest = ({
+         expect(res[0].handler).toBe('all')
+       })
+     })
++
++    describe('A parameter named __proto__', () => {
++      it.each([
++        '/:__proto__',
++        '/:a/:__proto__',
++        '/:__proto__{[0-9]+}',
++        '/a/:__proto__?',
++        '/:__proto__.json',
++      ])('Should throw UnsupportedPathError for %s', (route) => {
++        expect(() => router.add('GET', route, 'handler')).toThrowError(
++          new UnsupportedPathError(route)
++        )
++      })
++    })
+   })
+ }
+diff --git a/src/router/reg-exp-router/prepared-router.test.ts b/src/router/reg-exp-router/prepared-router.test.ts
+index b3453b00..bc04244a 100644
+--- a/src/router/reg-exp-router/prepared-router.test.ts
++++ b/src/router/reg-exp-router/prepared-router.test.ts
+@@ -21,6 +21,10 @@ describe('PreparedRegExpRouter', async () => {
+           'This route can not be added with `:label` to PreparedRegExpRouter. This is ambiguous',
+         tests: ['Including slashes > GET /js/main.js'],
+       },
++      {
++        reason: 'The test router adds the routes at the first match(), not at add()',
++        tests: ['A parameter named __proto__'],
++      },
+     ],
+     newRouter: <T>() => {
+       let router: PreparedRegExpRouter<T>
+diff --git a/src/router/smart-router/router.test.ts b/src/router/smart-router/router.test.ts
+index ef7885ec..82d9ef0c 100644
+--- a/src/router/smart-router/router.test.ts
++++ b/src/router/smart-router/router.test.ts
+@@ -5,6 +5,12 @@ import { SmartRouter } from './router'
+ 
+ describe('SmartRouter', () => {
+   runTest({
++    skip: [
++      {
++        reason: 'SmartRouter throws UnsupportedPathError at match(), not at add()',
++        tests: ['A parameter named __proto__'],
++      },
++    ],
+     newRouter: () =>
+       new SmartRouter({
+         routers: [new RegExpRouter(), new TrieRouter()],

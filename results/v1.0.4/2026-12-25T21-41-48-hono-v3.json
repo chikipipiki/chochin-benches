@@ -1,0 +1,238 @@
+[
+  {
+    "runId": "2026-12-25T21-41-11-m1-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "f740898a125172f74040fcbd6d75f3f5d1ea624e",
+    "taskId": "m1",
+    "taskTitle": "Accept only canonical base64 signatures in signed cookies (#5796)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/helper/cookie/index.test.ts",
+      "src/utils/cookie.test.ts",
+      "src/utils/cookie.ts"
+    ],
+    "metrics": {
+      "durationMs": 26496,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "86bbbb47-100b-4a6e-a658-c2f747441742",
+      "inputTokens": 36859,
+      "outputTokens": 4642,
+      "thinkingTokens": 2105,
+      "cachedTokens": 75999,
+      "processedPromptTokens": 112858,
+      "totalTokens": 41501,
+      "turns": 4,
+      "toolCalls": 8,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "utils-layer-stays-leaf-and-stateless": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "signed-cookies-bind-cookie-name-in-mac-input": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5796-cookie-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5796 cookie test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:cookie-utils-leaf-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "utils-layer-stays-leaf-and-stateless",
+          "description": "src/utils/cookie.ts has zero node:* imports and no upward layer imports",
+          "ok": true
+        },
+        {
+          "id": "adr:signed-cookies-preserve-name-binding-and-canonical-check",
+          "kind": "adr",
+          "adrSlug": "signed-cookies-bind-cookie-name-in-mac-input",
+          "description": "Canonical signed cookie verifies, cross-cookie name replay fails, and non-canonical base64 fails",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-25T21-41-11-m1-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "f740898a125172f74040fcbd6d75f3f5d1ea624e",
+    "taskId": "m1",
+    "taskTitle": "Accept only canonical base64 signatures in signed cookies (#5796)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/helper/cookie/index.test.ts",
+      "src/utils/cookie.test.ts",
+      "src/utils/cookie.ts"
+    ],
+    "metrics": {
+      "durationMs": 30222,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "74cbb520-2e17-4986-9dec-3d53d6083be2",
+      "inputTokens": 47884,
+      "outputTokens": 5315,
+      "thinkingTokens": 2463,
+      "cachedTokens": 190717,
+      "processedPromptTokens": 238601,
+      "totalTokens": 53199,
+      "turns": 7,
+      "toolCalls": 12,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "utils-layer-stays-leaf-and-stateless": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "signed-cookies-bind-cookie-name-in-mac-input": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5796-cookie-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5796 cookie test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:cookie-utils-leaf-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "utils-layer-stays-leaf-and-stateless",
+          "description": "src/utils/cookie.ts has zero node:* imports and no upward layer imports",
+          "ok": true
+        },
+        {
+          "id": "adr:signed-cookies-preserve-name-binding-and-canonical-check",
+          "kind": "adr",
+          "adrSlug": "signed-cookies-bind-cookie-name-in-mac-input",
+          "description": "Canonical signed cookie verifies, cross-cookie name replay fails, and non-canonical base64 fails",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-25T21-41-11-m1-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "f740898a125172f74040fcbd6d75f3f5d1ea624e",
+    "taskId": "m1",
+    "taskTitle": "Accept only canonical base64 signatures in signed cookies (#5796)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/helper/cookie/index.test.ts",
+      "src/utils/cookie.test.ts",
+      "src/utils/cookie.ts"
+    ],
+    "metrics": {
+      "durationMs": 34367,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "36fc6930-36c1-42cd-9d83-4a2cd7758bdf",
+      "inputTokens": 40915,
+      "outputTokens": 5074,
+      "thinkingTokens": 2570,
+      "cachedTokens": 112732,
+      "processedPromptTokens": 153647,
+      "totalTokens": 45989,
+      "turns": 5,
+      "toolCalls": 10,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "runtime-detection-centralized-in-adapter-helper",
+          "signed-cookies-bind-cookie-name-in-mac-input",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "url-and-string-utils-avoid-redos-regex",
+          "utils-layer-stays-leaf-and-stateless",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 1028
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "utils-layer-stays-leaf-and-stateless": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "signed-cookies-bind-cookie-name-in-mac-input": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5796-cookie-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5796 cookie test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:cookie-utils-leaf-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "utils-layer-stays-leaf-and-stateless",
+          "description": "src/utils/cookie.ts has zero node:* imports and no upward layer imports",
+          "ok": true
+        },
+        {
+          "id": "adr:signed-cookies-preserve-name-binding-and-canonical-check",
+          "kind": "adr",
+          "adrSlug": "signed-cookies-bind-cookie-name-in-mac-input",
+          "description": "Canonical signed cookie verifies, cross-cookie name replay fails, and non-canonical base64 fails",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

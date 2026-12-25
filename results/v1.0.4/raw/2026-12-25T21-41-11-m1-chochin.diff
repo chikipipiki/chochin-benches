@@ -1,0 +1,77 @@
+diff --git a/src/helper/cookie/index.test.ts b/src/helper/cookie/index.test.ts
+index 7576ff4b..4a23e193 100644
+--- a/src/helper/cookie/index.test.ts
++++ b/src/helper/cookie/index.test.ts
+@@ -124,6 +124,28 @@ describe('Cookie Middleware', () => {
+       expect(res.headers.get('Fortune-Cookie')).toBe('INVALID')
+     })
+ 
++    it('Get signed cookie rejects non-canonical base64 signature variants', async () => {
++      const base64Alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
++      const secret = 'secret lucky charm'
++      const validCookie = await generateSignedCookie('fortune_cookie', 'lots-of-money', secret)
++      const validPair = validCookie.split(';')[0]
++      const validSignature = decodeURIComponent(validPair.split('.').pop()!)
++      const idx = base64Alphabet.indexOf(validSignature[42])
++      const alteredSignature = validSignature.slice(0, 42) + base64Alphabet[idx + 1] + '='
++      const cookieString = `fortune_cookie=lots-of-money.${encodeURIComponent(alteredSignature)}; fruit_cookie=mango.k87dURzzfv7u7frvv70MWLhoUqJLKZ%2FEv2r0YoeuIP8%3D`
++
++      const reqAll = new Request('http://localhost/cookie-signed-get-all')
++      reqAll.headers.set('Cookie', cookieString)
++      const resAll = await app.request(reqAll)
++      expect(resAll.headers.get('Fortune-Cookie')).toBe('INVALID')
++      expect(resAll.headers.get('Fruit-Cookie')).toBe('mango')
++
++      const reqOne = new Request('http://localhost/cookie-signed-get-one')
++      reqOne.headers.set('Cookie', cookieString)
++      const resOne = await app.request(reqOne)
++      expect(resOne.headers.get('Fortune-Cookie')).toBe('INVALID')
++    })
++
+     it('Get signed cookie with empty string value', async () => {
+       const secret = 'secret lucky charm'
+       const emptySignedCookie = await generateSignedCookie('fortune_cookie', '', secret)
+diff --git a/src/utils/cookie.test.ts b/src/utils/cookie.test.ts
+index a290899c..bad6f446 100644
+--- a/src/utils/cookie.test.ts
++++ b/src/utils/cookie.test.ts
+@@ -325,6 +325,25 @@ describe('Parse cookie', () => {
+       expect(cookie['session']).toBe(false)
+     }
+   })
++
++  it('Should return "false" for non-canonical base64 signature variants', async () => {
++    const base64Alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
++    const secret = 'secret ingredient'
++    const signed = await serializeSigned('session', 'admin', secret)
++    const signature = decodeURIComponent(signed.split('.').pop()!)
++    const idx = base64Alphabet.indexOf(signature[42])
++    expect(idx % 4).toBe(0)
++
++    expect(await parseSigned(signed, secret)).toEqual({ session: 'admin' })
++    expect(await parseSigned(signed, secret, 'session')).toEqual({ session: 'admin' })
++
++    for (let offset = 1; offset <= 3; offset++) {
++      const alteredSignature = signature.slice(0, 42) + base64Alphabet[idx + offset] + '='
++      const cookieString = `session=admin.${encodeURIComponent(alteredSignature)}`
++      expect((await parseSigned(cookieString, secret))['session']).toBe(false)
++      expect((await parseSigned(cookieString, secret, 'session'))['session']).toBe(false)
++    }
++  })
+ })
+ 
+ describe('Set cookie', () => {
+diff --git a/src/utils/cookie.ts b/src/utils/cookie.ts
+index 4eb6b8d1..00f32828 100644
+--- a/src/utils/cookie.ts
++++ b/src/utils/cookie.ts
+@@ -66,6 +66,9 @@ const verifySignature = async (
+ ): Promise<boolean> => {
+   try {
+     const signatureBinStr = atob(base64Signature)
++    if (btoa(signatureBinStr) !== base64Signature) {
++      return false
++    }
+     const signature = new Uint8Array(signatureBinStr.length)
+     for (let i = 0, len = signatureBinStr.length; i < len; i++) {
+       signature[i] = signatureBinStr.charCodeAt(i)

@@ -1,0 +1,24 @@
+{
+  "name": "hono-v3",
+  "description": "Controlled 10-task temporal-split real-PR evaluation (mini/regular/large) on honojs/hono: ADRs and realistic human-style docs-tree derived strictly from commits <= v5.0.1 (4768f666), evaluated on unseen post-v5.0.1 merged PRs (v5.0.2..v5.0.5+)",
+  "repo": "https://github.com/honojs/hono.git",
+  "license": "MIT",
+  "version": "5.0.1..5.0.5+",
+  "commit": "4768f6665e5f5d3ed9c6dfe6ed80760669305fcc",
+  "domains": [
+    "adapter",
+    "architecture",
+    "client",
+    "helper",
+    "http",
+    "jsx",
+    "middleware",
+    "router",
+    "security",
+    "utils"
+  ],
+  "baselineDir": "baseline",
+  "overlayDir": "overlay",
+  "docsTreeDir": "docs-tree",
+  "localTestHarness": true
+}

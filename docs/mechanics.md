@@ -17,9 +17,9 @@ A **job** is one task run by one agent under one **arm** (a context strategy). F
 flowchart TD
     A["run.ts: jobs = tasks x arms"] --> B["prepareWorkspace<br/>clone repo + checkout baseCommit"]
     B --> C{"arm"}
-    C -->|baseline| D["nothing added"]
-    C -->|docs-tree| E["copy AGENTS.md + docs/architecture.md + docs/arch/*"]
-    C -->|chochin| F["copy .chochin.yaml + docs/chochin/adr/*<br/>CHOCHIN_STATE_DIR per run"]
+    C -->|baseline| D["nothing or starter AGENTS.md"]
+    C -->|docs-tree| E["copy AGENTS.md + docs/**"]
+    C -->|chochin| F["copy overlay (.chochin.yaml, docs/chochin/**)<br/>CHOCHIN_STATE_DIR per run"]
     D --> G["AgyDriver: agy -p prompt<br/>stream-json to results/v<ver>/raw/*.jsonl"]
     E --> G
     F --> G
@@ -52,12 +52,14 @@ Consequences: no state leaks between tasks, arms, or reruns; the source repo you
 
 | Arm | Added to the clean checkout | How the agent finds it |
 |---|---|---|
-| `baseline` | Nothing | n/a |
-| `docs-tree` | The suite's `docs-tree/` folder: a short root `AGENTS.md` (~106 tokens) → `docs/architecture.md` → `docs/arch/<domain>.md` slices | **Pull**: the agent has to read `AGENTS.md` and follow links. Only the root file is "upfront" context |
-| `chochin` | The suite's `overlay/` folder: `.chochin.yaml`, `docs/chochin/tags.yaml`, `docs/chochin/adr/*.md` | **Push**: Chochin lifecycle hooks brief the agent on path-scoped ADRs as it reads/edits files |
+| `baseline` | Nothing (`hono`/`hono-v2`), or `suite.baselineDir` starter `AGENTS.md` with repo layout + test command and zero architectural rules (`hono-v3`) | Upfront starter guide only (no architectural docs) |
+| `docs-tree` | The suite's `docs-tree/` folder (`hono-v2`: compact compiled `AGENTS.md` → `docs/architecture.md` → `docs/arch/*`; `hono-v3`: realistic ~8.2k-line, 20-file handbook under `AGENTS.md`, `docs/*.md`, `docs/subsystems/*.md`, `docs/guides/*.md` with cross-links) | **Pull**: the agent has to read `AGENTS.md` and follow links. Only root `AGENTS.md` is upfront context |
+| `chochin` | The suite's `overlay/` folder: starter `AGENTS.md` (in `hono-v3`) + `.chochin.yaml`, `docs/chochin/tags.yaml`, `docs/chochin/adr/*.md` | **Push**: Chochin lifecycle hooks brief the agent on path-scoped ADRs as it reads/edits files |
 | `monolithic` *(v1 only)* | Entire ADR set appended to root `AGENTS.md` | Loaded up front, always in context |
 
-Content parity: the `docs-tree` and `monolithic` files are *compiled from the same ADRs* as the `chochin` overlay (`scripts/compile-docs-tree.ts`, `scripts/compile-monolithic.ts`), so the arms differ in delivery mechanism, not in information.
+**Local test harness (`localTestHarness: true` in `hono-v3`):** When enabled in `suite.json`, `prepareWorkspace` also symlinks `chochin-benches/node_modules` into `.work/<runId>/node_modules` (gitignored in Hono) and copies `lib/vitest.bench.mjs` to a neutral `vitest.local.mjs` (scaffold-excluded) so every arm runs Vitest/`tsc` cleanly on the first try.
+
+Content parity: in `hono-v2` the `docs-tree` files are compiled directly from the ADRs (`scripts/compile-docs-tree.ts`); in `hono-v3` the prose handbook covers 100% of the same 56 architectural invariants naturally inside realistic subsystem and contributor docs with cross-links, so arms differ in delivery mechanism rather than hidden rules.
 
 Chochin-specific setup:
 
@@ -97,7 +99,7 @@ Processed prompt tokens, not raw `total_tokens`, is the headline cost metric: it
 
 ## 5. Capturing the result
 
-After the agent exits, `collectWorkspaceDiff` runs `git status` / `git diff` in the workspace and writes `results/v<version>/raw/<runId>.diff`. **Scaffold paths are excluded** so injected context never counts as the agent's work: `AGENTS.md`, `.chochin.yaml`, `docs/chochin/`, `docs/architecture.md`, `docs/arch/`, `.agents/`. New (untracked) files are appended as `+++ b/<path>` blocks.
+After the agent exits, `collectWorkspaceDiff` runs `git status` / `git diff` in the workspace and writes `results/v<version>/raw/<runId>.diff`. **Scaffold paths are excluded** so injected context never counts as the agent's work: `AGENTS.md`, `.chochin.yaml`, `docs/chochin/`, `docs/architecture.md`, `docs/ARCHITECTURE.md`, `docs/arch/`, `docs/subsystems/`, `docs/guides/`, `docs/security.md`, `docs/testing.md`, `docs/build-and-packaging.md`, `docs/utils-and-internals.md`, `.agents/`, and `vitest.local.mjs`. New (untracked) files are appended as `+++ b/<path>` blocks.
 
 For `chochin` jobs the state dir is also read to produce **telemetry**: which ADR slugs were briefed (`adrsBriefed`, matched strictly against `<overlay>/docs/chochin/adr/<key>.md` so internal keys like `named:*`, `guidance:*`, `write:*`, `listed:*`, `stale:*` are ignored, while `rule:*` stays in `rulesBriefed`) and an estimated briefing size. `docs-tree` has no equivalent push, so the report shows `pull (docs/)`; baseline shows 0.
 
@@ -108,7 +110,7 @@ For `chochin` jobs the state dir is also read to produce **telemetry**: which AD
 - **`functional`**: does the change do what the real PR did? Typically `ctx.runVitest(...)` with the PR's **held-out test patch**, or a `tsc --strict` snippet.
 - **`adr`**: does the change respect an architectural rule from an ADR? Typically a small `tsx` script that exercises behavior (e.g. "both routers throw `UnsupportedPathError(route)`") or static checks on the diff (e.g. no `node:*` imports).
 
-Helpers available to a check (`GradeContext`): `readFile`, `exists`, the `diff`, `runTsx(source)`, `runVitest(files, { testPatchPath })`, `runTsc(source)`.
+Helpers available to a check (`GradeContext`): `readFile`, `exists`, the `diff`, `runTsx(source)`, `runVitest(files, { testPatchPath })`, `runTsc(source)`, and `runPackageTsc(tsconfigRelPath)` (writes a temporary tsconfig inside `workDir` extending a standalone adapter package's `tsconfig.json` with local `hono/*` subpath mappings so adapters like `@hono/deno` type-check cleanly without pnpm workspace symlinks).
 
 Held-out tests, step by step (`runVitest`):
 
@@ -127,9 +129,10 @@ When all jobs are done the runner resolves the active Chochin version via `lib/c
 
 - `results/v<version>/<timestamp>-<suite>.json`: full `RunRecord`s (with `chochinVersion`, metrics, every check result, touched files),
 - `results/v<version>/<timestamp>-<suite>.md`: summary-by-arm and per-task tables,
-- plus the per-job raw trace and diff in `results/v<version>/raw/`.
+- plus the per-job raw trace and diff in `results/v<version>/raw/`,
+- and unblinded blind-judge transcripts/scorecards in `results/v<version>/judges/<prefix>.md` (staged via `scripts/stage-judge.ts`).
 
-Each batch produces its own report pair (so rerunning a task creates a new pair rather than appending). Hand-written findings go in `results/v<version>/RESULTS.md` (following [results-template.md](results-template.md)), and root `RESULTS.md` indexes versions with a cross-version comparison table.
+Each batch produces its own report pair (so rerunning a task creates a new pair rather than appending). Hand-written findings go in `results/v<version>/RESULTS.md` (or `RESULTS-<suite>.md`, following [results-template.md](results-template.md)), and root `RESULTS.md` indexes versions with a cross-version comparison table.
 
 ## 8. Quota pauses and resuming
 
@@ -144,7 +147,7 @@ Completed jobs in a batch are never re-run on resume.
 
 Validates the whole setup without calling any model:
 
-- every arm's workspace builds, and arm invariants hold (e.g. `docs-tree`/`baseline` have no `.chochin.yaml`; `docs-tree` has `AGENTS.md` and `docs/architecture.md`),
+- every arm's workspace builds, and arm invariants hold (e.g. `docs-tree`/`baseline` have no `.chochin.yaml`; `docs-tree` has `AGENTS.md` and its architecture doc),
 - for `chochin`: `chochin lint` passes and a simulated read produces a non-empty briefing through the hooks,
 - the grader on the **clean base commit must fail** the functional checks (otherwise the held-out tests don't actually test the fix),
 - the **oracle** (the real merged PR checked out) must pass 100% of functional and ADR checks (otherwise a check is wrong).
@@ -158,12 +161,14 @@ suites/<suite>/
   suite.json                 repo, pinned commit, domains, overlay/docs-tree/monolithic locations
   tasks/                     one TaskSpec per task: prompt, base/merged commit, expected ADRs, checks
   patches/                   held-out test patches (applied only at grading time)
-  overlay/                   Chochin arm: .chochin.yaml + docs/chochin/{tags.yaml,adr/*.md}
-  docs-tree/                 docs-tree arm (compiled from the ADRs)
+  baseline/                  optional baseline starter AGENTS.md (hono-v3)
+  overlay/                   Chochin arm: starter AGENTS.md (hono-v3), .chochin.yaml, docs/chochin/{tags.yaml,adr/*.md}
+  docs-tree/                 docs-tree arm (prose handbook in hono-v3; compiled from ADRs in hono-v2)
   AGENTS.monolithic.md       monolithic arm (compiled from the ADRs)
 scripts/
   run.ts                     the runner described above
   grade.ts                   grade an existing workspace directory by hand
+  stage-judge.ts             shuffle, strip test hunks, deduplicate, and stage diffs for blind judging
   compile-docs-tree.ts       overlay ADRs -> AGENTS.md + docs/architecture.md + docs/arch/*
   compile-monolithic.ts      overlay ADRs -> AGENTS.monolithic.md
   mine-survey.ts             zero-LLM repo survey used when mining ADRs
