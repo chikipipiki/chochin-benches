@@ -12,10 +12,12 @@ import type { TaskSpec } from '../lib/types.ts'
 import { collectWorkspaceDiff } from '../lib/workspace.ts'
 import { HONO_TASKS } from '../suites/hono/tasks/index.ts'
 import { HONO_V2_TASKS } from '../suites/hono-v2/tasks/index.ts'
+import { HONO_V3_TASKS } from '../suites/hono-v3/tasks/index.ts'
 
 const SUITE_TASKS: Record<string, TaskSpec[]> = {
   hono: HONO_TASKS,
   'hono-v2': HONO_V2_TASKS,
+  'hono-v3': HONO_V3_TASKS,
 }
 
 function flag(args: string[], name: string): string | undefined {

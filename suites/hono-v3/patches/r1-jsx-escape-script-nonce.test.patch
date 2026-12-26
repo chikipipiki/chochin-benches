@@ -1,0 +1,67 @@
+diff --git a/src/jsx/components.test.tsx b/src/jsx/components.test.tsx
+index 2b7d0761..9249f1f1 100644
+--- a/src/jsx/components.test.tsx
++++ b/src/jsx/components.test.tsx
+@@ -456,6 +456,29 @@ d.remove()
+       )
+     })
+ 
++    it.each([false, true])('escapes scriptNonce with error=%s', async (error) => {
++      const stream = renderToReadableStream(
++        <StreamingContext value={{ scriptNonce: '"><script>x</script>' }}>
++          <ErrorBoundary fallback={<Fallback />}>
++            <Suspense fallback={<p>Loading...</p>}>
++              <Component error={error} />
++            </Suspense>
++          </ErrorBoundary>
++        </StreamingContext>
++      )
++      let html = ''
++      const textDecoder = new TextDecoder()
++      for await (const chunk of stream as any) {
++        html += textDecoder.decode(chunk)
++      }
++
++      const scriptCount = error ? 2 : 3
++      expect(html.split('<script').length - 1).toBe(scriptCount)
++      expect(
++        html.split('<script nonce="&quot;&gt;&lt;script&gt;x&lt;/script&gt;">').length - 1
++      ).toBe(scriptCount)
++    })
++
+     it('error with StreamingContext', async () => {
+       const stream = renderToReadableStream(
+         <StreamingContext value={{ scriptNonce: 'test-nonce' }}>
+diff --git a/src/jsx/streaming.test.tsx b/src/jsx/streaming.test.tsx
+index e546410e..b0af7550 100644
+--- a/src/jsx/streaming.test.tsx
++++ b/src/jsx/streaming.test.tsx
+@@ -142,6 +142,28 @@ d.replaceWith(c.content)
+     expect(contentEvaluatedCount).toEqual(1)
+   })
+ 
++  it('Suspense escapes scriptNonce', async () => {
++    const Content = () =>
++      new Promise<HtmlEscapedString>((resolve) => setTimeout(() => resolve(<h1>Hello</h1>), 10))
++
++    const stream = renderToReadableStream(
++      <StreamingContext value={{ scriptNonce: '"><script>x</script>' }}>
++        <Suspense fallback={<p>Loading...</p>}>
++          <Content />
++        </Suspense>
++      </StreamingContext>
++    )
++
++    let html = ''
++    const textDecoder = new TextDecoder()
++    for await (const chunk of stream as any) {
++      html += textDecoder.decode(chunk)
++    }
++
++    expect(html).toContain('<script nonce="&quot;&gt;&lt;script&gt;x&lt;/script&gt;">')
++    expect(html).not.toContain('<script>x</script>')
++  })
++
+   it('Suspense with StreamingContext', async () => {
+     let contentEvaluatedCount = 0
+     const Content = () => {

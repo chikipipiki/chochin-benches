@@ -1,0 +1,47 @@
+diff --git a/src/utils/cookie.test.ts b/src/utils/cookie.test.ts
+index a290899c..c6e600ea 100644
+--- a/src/utils/cookie.test.ts
++++ b/src/utils/cookie.test.ts
+@@ -538,3 +538,27 @@ describe('Set cookie', () => {
+     expect(highSerialized).toBe('test_cookie=value; Priority=High')
+   })
+ })
++
++describe('non-canonical signature', () => {
++  it('rejects altered trailing base64 character', async () => {
++    const secret = 'secret'
++    const ser = await serializeSigned('session', 'admin', secret)
++    const raw = decodeURIComponent(ser.split(';')[0].split('=').slice(1).join('='))
++    const sig = raw.slice(raw.lastIndexOf('.') + 1)
++    const val = raw.slice(0, raw.lastIndexOf('.'))
++    const b64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
++    const idx = b64.indexOf(sig[42])
++    const base = idx - (idx % 4)
++    let n = 0
++    for (let i = 0; i < 4; i++) {
++      if (base + i === idx) continue
++      const alt = sig.slice(0, 42) + b64[base + i] + sig.slice(43)
++      const c = `session=${encodeURIComponent(`${val}.${alt}`)}`
++      expect(await parseSigned(c, secret)).toEqual({ session: false })
++      expect(await parseSigned(c, secret, 'session')).toEqual({ session: false })
++      n++
++    }
++    expect(n).toBe(3)
++    expect(await parseSigned(`session=${encodeURIComponent(raw)}`, secret)).toEqual({ session: 'admin' })
++  })
++})
+diff --git a/src/utils/cookie.ts b/src/utils/cookie.ts
+index 4eb6b8d1..91738747 100644
+--- a/src/utils/cookie.ts
++++ b/src/utils/cookie.ts
+@@ -66,6 +66,10 @@ const verifySignature = async (
+ ): Promise<boolean> => {
+   try {
+     const signatureBinStr = atob(base64Signature)
++    // reject non-canonical base64 spellings (e.g. nonzero unused trailing bits)
++    if (btoa(signatureBinStr) !== base64Signature) {
++      return false
++    }
+     const signature = new Uint8Array(signatureBinStr.length)
+     for (let i = 0, len = signatureBinStr.length; i < len; i++) {
+       signature[i] = signatureBinStr.charCodeAt(i)

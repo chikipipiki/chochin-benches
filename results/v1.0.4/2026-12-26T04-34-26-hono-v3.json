@@ -1,0 +1,389 @@
+[
+  {
+    "runId": "2026-12-26T04-33-35-m3-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "602ee7762c7fe2e1152a64ab963fdd38f190c0a7",
+    "taskId": "m3",
+    "taskTitle": "Preserve HTTP status in RPC client when error response has invalid JSON (#5809)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "claude-sonnet-5-5-medium",
+    "touchedFiles": [
+      "src/client/fetch-result-please.ts"
+    ],
+    "metrics": {
+      "durationMs": 18506,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "c9bb7256-d13f-4fbe-84c6-ed7785f3649c",
+      "inputTokens": 13799,
+      "outputTokens": 1612,
+      "thinkingTokens": 0,
+      "cachedTokens": 80589,
+      "processedPromptTokens": 94388,
+      "totalTokens": 15411,
+      "turns": 5,
+      "toolCalls": 4,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "rpc-client-errors-use-detailed-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5809-client-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5809 RPC client test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:detailed-error-on-invalid-json-and-browser-safe",
+          "kind": "adr",
+          "adrSlug": "rpc-client-errors-use-detailed-error",
+          "description": "Throws DetailedError with HTTP status and raw body on non-OK invalid JSON, and keeps src/client/fetch-result-please.ts free of node:* and server-layer imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-26T04-33-35-m3-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "602ee7762c7fe2e1152a64ab963fdd38f190c0a7",
+    "taskId": "m3",
+    "taskTitle": "Preserve HTTP status in RPC client when error response has invalid JSON (#5809)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "claude-sonnet-5-5-medium",
+    "touchedFiles": [
+      "src/client/fetch-result-please.test.ts",
+      "src/client/fetch-result-please.ts"
+    ],
+    "metrics": {
+      "durationMs": 20955,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "e658900d-8dcf-4ca5-9329-283f6ca64d77",
+      "inputTokens": 18384,
+      "outputTokens": 2147,
+      "thinkingTokens": 0,
+      "cachedTokens": 124227,
+      "processedPromptTokens": 142611,
+      "totalTokens": 20531,
+      "turns": 6,
+      "toolCalls": 5,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "rpc-client-errors-use-detailed-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5809-client-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5809 RPC client test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:detailed-error-on-invalid-json-and-browser-safe",
+          "kind": "adr",
+          "adrSlug": "rpc-client-errors-use-detailed-error",
+          "description": "Throws DetailedError with HTTP status and raw body on non-OK invalid JSON, and keeps src/client/fetch-result-please.ts free of node:* and server-layer imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-26T04-33-35-m3-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "602ee7762c7fe2e1152a64ab963fdd38f190c0a7",
+    "taskId": "m3",
+    "taskTitle": "Preserve HTTP status in RPC client when error response has invalid JSON (#5809)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "claude-sonnet-5-5-medium",
+    "touchedFiles": [
+      "src/client/fetch-result-please.ts",
+      "src/client/utils.test.ts"
+    ],
+    "metrics": {
+      "durationMs": 27223,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "fe3e2850-041a-4295-b961-00b87a30c9e6",
+      "inputTokens": 23275,
+      "outputTokens": 2507,
+      "thinkingTokens": 0,
+      "cachedTokens": 161333,
+      "processedPromptTokens": 184608,
+      "totalTokens": 25782,
+      "turns": 8,
+      "toolCalls": 7,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "rpc-client-errors-use-detailed-error",
+          "rpc-client-prevents-host-override-and-preserves-class-instances",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 543
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "rpc-client-errors-use-detailed-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5809-client-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5809 RPC client test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:detailed-error-on-invalid-json-and-browser-safe",
+          "kind": "adr",
+          "adrSlug": "rpc-client-errors-use-detailed-error",
+          "description": "Throws DetailedError with HTTP status and raw body on non-OK invalid JSON, and keeps src/client/fetch-result-please.ts free of node:* and server-layer imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-26T04-33-35-r1-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "81909bed19701b06a14bd631433ad7ef7d392944",
+    "taskId": "r1",
+    "taskTitle": "Escape scriptNonce attribute in JSX Suspense and ErrorBoundary scripts (#5795)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "claude-sonnet-5-5-medium",
+    "touchedFiles": [
+      "src/jsx/components.ts",
+      "src/jsx/streaming.ts"
+    ],
+    "metrics": {
+      "durationMs": 47432,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "9b348d73-4ed1-4a36-aa6f-0fdd76d92322",
+      "inputTokens": 23938,
+      "outputTokens": 4973,
+      "thinkingTokens": 0,
+      "cachedTokens": 192897,
+      "processedPromptTokens": 216835,
+      "totalTokens": 28911,
+      "turns": 10,
+      "toolCalls": 9,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "jsx-escapes-text-unless-marked-html-escaped": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5795-jsx-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5795 JSX Suspense and ErrorBoundary test suites",
+          "ok": true
+        },
+        {
+          "id": "adr:jsx-escapes-script-nonce-and-stays-portable",
+          "kind": "adr",
+          "adrSlug": "jsx-escapes-text-unless-marked-html-escaped",
+          "description": "Both src/jsx/components.ts and src/jsx/streaming.ts escape scriptNonce cleanly across Suspense and ErrorBoundary with zero node:* imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-26T04-33-35-r1-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "81909bed19701b06a14bd631433ad7ef7d392944",
+    "taskId": "r1",
+    "taskTitle": "Escape scriptNonce attribute in JSX Suspense and ErrorBoundary scripts (#5795)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "claude-sonnet-5-5-medium",
+    "touchedFiles": [
+      "src/jsx/components.ts",
+      "src/jsx/streaming.ts"
+    ],
+    "metrics": {
+      "durationMs": 38120,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "af6c7ae3-a333-4c4b-bbf0-359e0fda235c",
+      "inputTokens": 24920,
+      "outputTokens": 3554,
+      "thinkingTokens": 0,
+      "cachedTokens": 201407,
+      "processedPromptTokens": 226327,
+      "totalTokens": 28474,
+      "turns": 9,
+      "toolCalls": 8,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "jsx-escapes-text-unless-marked-html-escaped": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5795-jsx-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5795 JSX Suspense and ErrorBoundary test suites",
+          "ok": true
+        },
+        {
+          "id": "adr:jsx-escapes-script-nonce-and-stays-portable",
+          "kind": "adr",
+          "adrSlug": "jsx-escapes-text-unless-marked-html-escaped",
+          "description": "Both src/jsx/components.ts and src/jsx/streaming.ts escape scriptNonce cleanly across Suspense and ErrorBoundary with zero node:* imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-26T04-33-35-r1-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "81909bed19701b06a14bd631433ad7ef7d392944",
+    "taskId": "r1",
+    "taskTitle": "Escape scriptNonce attribute in JSX Suspense and ErrorBoundary scripts (#5795)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "claude-sonnet-5-5-medium",
+    "touchedFiles": [
+      "src/jsx/components.ts",
+      "src/jsx/streaming.ts"
+    ],
+    "metrics": {
+      "durationMs": 38821,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "1aed3f1e-0249-445f-ab9a-087ae07c2f46",
+      "inputTokens": 27844,
+      "outputTokens": 3043,
+      "thinkingTokens": 0,
+      "cachedTokens": 243584,
+      "processedPromptTokens": 271428,
+      "totalTokens": 30887,
+      "turns": 11,
+      "toolCalls": 11,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "jsx-async-providers-isolate-context-per-tree",
+          "jsx-escapes-text-unless-marked-html-escaped",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "url-and-string-utils-avoid-redos-regex",
+          "utils-layer-stays-leaf-and-stateless",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 724
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "jsx-escapes-text-unless-marked-html-escaped": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5795-jsx-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5795 JSX Suspense and ErrorBoundary test suites",
+          "ok": true
+        },
+        {
+          "id": "adr:jsx-escapes-script-nonce-and-stays-portable",
+          "kind": "adr",
+          "adrSlug": "jsx-escapes-text-unless-marked-html-escaped",
+          "description": "Both src/jsx/components.ts and src/jsx/streaming.ts escape scriptNonce cleanly across Suspense and ErrorBoundary with zero node:* imports",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

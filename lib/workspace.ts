@@ -6,6 +6,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import path from 'node:path'
@@ -22,9 +23,17 @@ const SCAFFOLD_PREFIXES = [
   '.chochin.yaml',
   'docs/chochin/',
   'docs/architecture.md',
+  'docs/ARCHITECTURE.md',
   'docs/arch/',
+  'docs/subsystems/',
+  'docs/guides/',
+  'docs/security.md',
+  'docs/testing.md',
+  'docs/build-and-packaging.md',
+  'docs/utils-and-internals.md',
   '.agents/',
   'AGENTS.md',
+  'vitest.local.mjs',
 ]
 
 function isScaffoldPath(rel: string): boolean {
@@ -69,9 +78,30 @@ export function prepareWorkspace(opts: {
   execFileSync('git', cloneArgs, { stdio: ['ignore', 'pipe', 'pipe'] })
   git(workDir, ['checkout', '--quiet', opts.commitOverride ?? opts.suite.commit])
 
+  if (opts.suite.localTestHarness) {
+    const benchNodeModules = path.join(opts.benchRoot, 'node_modules')
+    const destNodeModules = path.join(workDir, 'node_modules')
+    if (existsSync(benchNodeModules) && !existsSync(destNodeModules)) {
+      symlinkSync(benchNodeModules, destNodeModules, 'dir')
+    }
+    const localVitestSrc = path.join(opts.benchRoot, 'lib', 'vitest.bench.mjs')
+    if (existsSync(localVitestSrc)) {
+      cpSync(localVitestSrc, path.join(workDir, 'vitest.local.mjs'))
+    }
+  }
+
   let upfrontContextTokensEstimate = 0
 
-  if (opts.arm === 'docs-tree') {
+  if (opts.arm === 'baseline') {
+    if (opts.suite.baselineDir) {
+      const baselineSrc = path.join(opts.suiteDir, opts.suite.baselineDir)
+      cpSync(baselineSrc, workDir, { recursive: true })
+      const agentsPath = path.join(workDir, 'AGENTS.md')
+      if (existsSync(agentsPath)) {
+        upfrontContextTokensEstimate = Math.ceil(readFileSync(agentsPath, 'utf8').length / 4)
+      }
+    }
+  } else if (opts.arm === 'docs-tree') {
     if (!opts.suite.docsTreeDir) {
       throw new Error(`Suite ${opts.suite.name} does not define docsTreeDir for arm 'docs-tree'`)
     }
@@ -82,6 +112,9 @@ export function prepareWorkspace(opts: {
       upfrontContextTokensEstimate = Math.ceil(readFileSync(agentsPath, 'utf8').length / 4)
     }
   } else if (opts.arm === 'monolithic') {
+    if (!opts.suite.monolithicAgentsFile) {
+      throw new Error(`Suite ${opts.suite.name} does not define monolithicAgentsFile for arm 'monolithic'`)
+    }
     const monoSrc = path.join(opts.suiteDir, opts.suite.monolithicAgentsFile)
     const monoContent = readFileSync(monoSrc, 'utf8')
     const destAgents = path.join(workDir, 'AGENTS.md')
@@ -95,6 +128,10 @@ export function prepareWorkspace(opts: {
   } else if (opts.arm === 'chochin') {
     const overlayDir = path.join(opts.suiteDir, opts.suite.overlayDir)
     cpSync(overlayDir, workDir, { recursive: true })
+    const agentsPath = path.join(workDir, 'AGENTS.md')
+    if (existsSync(agentsPath)) {
+      upfrontContextTokensEstimate = Math.ceil(readFileSync(agentsPath, 'utf8').length / 4)
+    }
 
     if ((opts.pluginSource ?? 'global') === 'workspace') {
       if (!opts.chochinRoot) {
@@ -165,8 +202,16 @@ export function collectWorkspaceDiff(workDir: string): WorkspaceDiff {
     ':!.chochin.yaml',
     ':!docs/chochin',
     ':!docs/architecture.md',
+    ':!docs/ARCHITECTURE.md',
     ':!docs/arch',
+    ':!docs/subsystems',
+    ':!docs/guides',
+    ':!docs/security.md',
+    ':!docs/testing.md',
+    ':!docs/build-and-packaging.md',
+    ':!docs/utils-and-internals.md',
     ':!.agents',
+    ':!vitest.local.mjs',
   ])
   const addedSnippets = addedFiles.map((rel) => {
     const content = readFileSync(path.join(workDir, rel), 'utf8')

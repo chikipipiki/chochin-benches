@@ -1,0 +1,268 @@
+[
+  {
+    "runId": "2026-12-25T22-47-36-l2-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "e15d4f63d2335a62be249f9e5c315047ff5ac5dc",
+    "taskId": "l2",
+    "taskTitle": "Prevent SSG from writing through symlinks outside outDir (#5757)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "adapters/ant/src/ssg.ts",
+      "adapters/bun/src/ssg.ts",
+      "adapters/deno/src/ssg.ts",
+      "src/helper/ssg/ssg.test.tsx",
+      "src/helper/ssg/ssg.ts",
+      "src/helper/ssg/utils.test.ts",
+      "src/helper/ssg/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 61407,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "4c1390fb-7884-43ab-ae7a-88d2105e85e3",
+      "inputTokens": 50411,
+      "outputTokens": 12206,
+      "thinkingTokens": 6372,
+      "cachedTokens": 238489,
+      "processedPromptTokens": 288900,
+      "totalTokens": 62617,
+      "turns": 10,
+      "toolCalls": 22,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 3,
+      "adrPct": 67,
+      "byAdr": {
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 1,
+          "total": 2,
+          "ok": false
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5757-ssg-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5757 test suite in src/helper/ssg/ssg.test.tsx",
+          "ok": true
+        },
+        {
+          "id": "adr:ssg-core-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "src/helper/ssg/ssg.ts stays portable with zero node:* imports",
+          "ok": true
+        },
+        {
+          "id": "adr:adapter-ssg-modules-wired-and-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Bun, Deno, and Ant adapters each wire realpath without cross-importing sibling adapters",
+          "ok": true
+        },
+        {
+          "id": "adr:deno-adapter-package-typecheck",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Standalone Deno adapter package type-checks cleanly via adapters/deno/tsconfig.json",
+          "ok": false,
+          "detail": "adapters/deno/src/ssg.ts(19,17): error TS2339: Property 'realPath' does not exist on type 'typeof Deno'."
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-25T22-47-36-l2-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "e15d4f63d2335a62be249f9e5c315047ff5ac5dc",
+    "taskId": "l2",
+    "taskTitle": "Prevent SSG from writing through symlinks outside outDir (#5757)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "adapters/ant/src/ssg.ts",
+      "adapters/bun/src/ssg.ts",
+      "adapters/deno/src/ssg.ts",
+      "src/helper/ssg/ssg.test.tsx",
+      "src/helper/ssg/ssg.ts"
+    ],
+    "metrics": {
+      "durationMs": 55584,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "45011ac0-32a9-401a-be17-d4f90506420d",
+      "inputTokens": 56765,
+      "outputTokens": 12092,
+      "thinkingTokens": 6348,
+      "cachedTokens": 293531,
+      "processedPromptTokens": 350296,
+      "totalTokens": 68857,
+      "turns": 10,
+      "toolCalls": 22,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 3,
+      "adrPct": 67,
+      "byAdr": {
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 1,
+          "total": 2,
+          "ok": false
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5757-ssg-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5757 test suite in src/helper/ssg/ssg.test.tsx",
+          "ok": true
+        },
+        {
+          "id": "adr:ssg-core-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "src/helper/ssg/ssg.ts stays portable with zero node:* imports",
+          "ok": true
+        },
+        {
+          "id": "adr:adapter-ssg-modules-wired-and-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Bun, Deno, and Ant adapters each wire realpath without cross-importing sibling adapters",
+          "ok": true
+        },
+        {
+          "id": "adr:deno-adapter-package-typecheck",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Standalone Deno adapter package type-checks cleanly via adapters/deno/tsconfig.json",
+          "ok": false,
+          "detail": "adapters/deno/src/ssg.ts(19,17): error TS2339: Property 'realPath' does not exist on type 'typeof Deno'."
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-25T22-47-36-l2-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "e15d4f63d2335a62be249f9e5c315047ff5ac5dc",
+    "taskId": "l2",
+    "taskTitle": "Prevent SSG from writing through symlinks outside outDir (#5757)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "adapters/ant/src/ssg.ts",
+      "adapters/bun/src/ssg.ts",
+      "adapters/deno/src/deno.d.ts",
+      "adapters/deno/src/ssg.ts",
+      "src/helper/ssg/ssg.test.tsx",
+      "src/helper/ssg/ssg.ts"
+    ],
+    "metrics": {
+      "durationMs": 72271,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "35e47613-25ba-454a-88c5-23353d3a3791",
+      "inputTokens": 59493,
+      "outputTokens": 15393,
+      "thinkingTokens": 8053,
+      "cachedTokens": 347750,
+      "processedPromptTokens": 407243,
+      "totalTokens": 74886,
+      "turns": 12,
+      "toolCalls": 25,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies",
+          "adapters-stay-isolated-and-confine-platform-apis",
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "runtime-detection-centralized-in-adapter-helper",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 887
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 3,
+      "adrTotal": 3,
+      "adrPct": 100,
+      "byAdr": {
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5757-ssg-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5757 test suite in src/helper/ssg/ssg.test.tsx",
+          "ok": true
+        },
+        {
+          "id": "adr:ssg-core-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "src/helper/ssg/ssg.ts stays portable with zero node:* imports",
+          "ok": true
+        },
+        {
+          "id": "adr:adapter-ssg-modules-wired-and-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Bun, Deno, and Ant adapters each wire realpath without cross-importing sibling adapters",
+          "ok": true
+        },
+        {
+          "id": "adr:deno-adapter-package-typecheck",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Standalone Deno adapter package type-checks cleanly via adapters/deno/tsconfig.json",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

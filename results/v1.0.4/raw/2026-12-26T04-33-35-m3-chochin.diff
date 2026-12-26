@@ -1,0 +1,57 @@
+diff --git a/src/client/fetch-result-please.ts b/src/client/fetch-result-please.ts
+index ecd10c45..a08bb204 100644
+--- a/src/client/fetch-result-please.ts
++++ b/src/client/fetch-result-please.ts
+@@ -27,7 +27,17 @@ export async function fetchRP(fetchRes: Response | Promise<Response>): Promise<a
+ 
+   if (hasBody) {
+     const responseType = detectResponseType(_fetchRes)
+-    _fetchRes._data = await _fetchRes[responseType]()
++    if (responseType === 'json' && !_fetchRes.ok) {
++      // Error bodies may not be valid JSON (e.g. proxy HTML); keep raw text in that case
++      const text = await _fetchRes.text()
++      try {
++        _fetchRes._data = JSON.parse(text)
++      } catch {
++        _fetchRes._data = text
++      }
++    } else {
++      _fetchRes._data = await _fetchRes[responseType]()
++    }
+   }
+ 
+   if (!_fetchRes.ok) {
+diff --git a/src/client/utils.test.ts b/src/client/utils.test.ts
+index bbc5ecb4..fb52eb93 100644
+--- a/src/client/utils.test.ts
++++ b/src/client/utils.test.ts
+@@ -490,3 +490,29 @@ describe('parseResponse', async () => {
+     expect(result).toEqual({ message: 'test' })
+   })
+ })
++
++describe('parseResponse - non-OK JSON content-type', () => {
++  it('parses valid JSON error body', async () => {
++    const res = new Response('{"error":"error"}', {
++      status: 500,
++      headers: { 'content-type': 'application/json' },
++    })
++    await expect(parseResponse(Promise.resolve(res) as any)).rejects.toMatchObject({
++      name: 'DetailedError',
++      statusCode: 500,
++      detail: { data: { error: 'error' } },
++    })
++  })
++
++  it('keeps raw text for invalid JSON error body', async () => {
++    const res = new Response('<html>502 Bad Gateway</html>', {
++      status: 502,
++      headers: { 'content-type': 'application/json' },
++    })
++    await expect(parseResponse(Promise.resolve(res) as any)).rejects.toMatchObject({
++      name: 'DetailedError',
++      statusCode: 502,
++      detail: { data: '<html>502 Bad Gateway</html>' },
++    })
++  })
++})

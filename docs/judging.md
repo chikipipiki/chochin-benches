@@ -5,95 +5,102 @@ Automated checks (`vitest`, `tsc`, static ADR checks) catch functional regressio
 ## 1. When to run it
 
 - After a batch finishes and automated grading + `.jsonl` trace hygiene checks are done.
-- Recommended whenever two or more arms tie on automated checks, or when a qualitative ADR/design trade-off matters.
+- Run on **every** task — never auto-skip.
+- **Byte-for-byte identical deduplication:** If `stage-judge.ts` reports `"allProdDiffsIdentical": true`, it also writes `impl-shared.diff`. Still run the blind judge once on `impl-shared.diff` so we score whether the shared solution is actually good (e.g., `39/40` vs `24/40` if all arms made the same mistake!), while avoiding sending 3 redundant copies of the same diff. The resulting score applies equally as a 3-way tie to all arms.
 
-## 2. Blind staging
+## 2. Blind staging (via `scripts/stage-judge.ts`)
 
-1. Copy each arm's `.diff` from `results/v<version>/raw/` into a scratch directory under neutral labels (`impl-A.diff`, `impl-B.diff`, `impl-C.diff`), **shuffled independently per task**, **stripping unsolicited test hunks** (`*.test.ts`, `*.test.tsx`, `*.spec.ts`, `*.spec.tsx`) unless a task's ADR explicitly requires a test/fixture file (e.g. `build/declaration-emit.test.ts` on `e3`). `hono-v2` prompts ask agents to *"Focus strictly on the implementation"*, so stripping unsolicited test files keeps the judge focused on production code and avoids wasting judge context/quota on unrequested tests.
-2. Keep the `label -> arm` mapping strictly in the coordinator context until verdicts return.
-3. Do **not** share arm names, `results/` paths, token counts, step/tool counts, durations, or Chochin telemetry with the judge.
+Use [scripts/stage-judge.ts](../scripts/stage-judge.ts) to stage each task into a clean scratch directory:
 
 ```sh
-mkdir -p "$SCRATCH/judge-<task>"
-# Filter out unsolicited *.test.* / *.spec.* hunks while staging (keep e.g. build/declaration-emit.test.ts on e3):
-python3 -c '
-import sys, re
-keep = set(sys.argv[3:])
-blocks = re.split(r"(?=^diff --git )", open(sys.argv[1]).read(), flags=re.M)
-out = []
-for b in blocks:
-    if not b.strip(): continue
-    m = re.match(r"diff --git a/(\S+) b/(\S+)", b)
-    path = m.group(2) if m else ""
-    if re.search(r"\.(test|spec)\.tsx?$", path) and path not in keep:
-        continue
-    out.append(b)
-open(sys.argv[2], "w").write("".join(out))
-' results/v<ver>/raw/<stamp>-<task>-<arm1>.diff "$SCRATCH/judge-<task>/impl-A.diff"
-# Repeat for impl-B.diff and impl-C.diff (shuffled independently per task)
+npx tsx scripts/stage-judge.ts \
+  --suite hono-v3 \
+  --task r2 \
+  --raw-dir results/v1.0.4/raw \
+  --prefix 2026-12-25T19-34-07-r2 \
+  --out "$SCRATCH/judge-r2"
 ```
+
+What `stage-judge.ts` guarantees:
+1. **Independent per-task shuffling:** Randomizes `baseline`, `docs-tree`, `chochin` into neutral `impl-A.diff`, `impl-B.diff`, `impl-C.diff` and prints the `label -> arm` mapping **only to coordinator stdout** (never written inside the judge's folder).
+2. **Production-only filtering (tracked + untracked):** Strips `*.test.ts`, `*.test.tsx`, `*.spec.ts`, `*.spec.tsx` from both tracked `diff --git` blocks and untracked `+++ b/<path>` blocks, while automatically preserving ADR-required build test/fixture files (`build/declaration-emit.test.ts` and `build/fixtures/**` on `e3`, `r3`, `l3`, or any `--keep <path>` override).
+   - *Why strip tests even on `hono-v3`?* Unit-test behavior is already graded deterministically by Hono's held-out upstream test patches (`vitest` / `tsc`). Keeping the blind judge strictly on production code + ADR-required fixtures prevents wasting quota and points on test-style nitpicks.
+3. **Self-contained sandbox staging:** Copies `task-spec.ts`, `held-out.test.patch` (when present), and `adrs/<slug>.md` into `$SCRATCH/judge-<task>/` so read-only judge subagents only read inside `$SCRATCH/judge-<task>/` and never touch `results/`.
+4. **Identical-diff deduplication:** Computes SHA-256 over staged production diffs, reports `allProdDiffsIdentical`, and writes `impl-shared.diff` when all arms match byte-for-byte (still judged once for absolute solution quality).
 
 ## 3. Judge configuration
 
 - Spawn **one independent read-only subagent per task** (`research` type, no write tools).
 - Pin the judge to a **stronger model tier** than the benchmarked runs (e.g., `Gemini Neon (High)` when judging Helium / Sonnet-low runs).
-- Give the judge access only to:
-  1. The staged blind diffs (`impl-A.diff`, `impl-B.diff`, `impl-C.diff`).
-  2. The task definition (`suites/<suite>/tasks/<task>.ts`).
-  3. The held-out test patch (`suites/<suite>/patches/<task>.test.patch`), if any.
-  4. The task's relevant ADR files (`suites/<suite>/overlay/docs/chochin/adr/*.md`).
-  5. The automated pass/fail summary (without arm names or metrics).
-- Explicitly instruct the judge **not** to read anything under `results/`.
+- Point the judge **only** at `$SCRATCH/judge-<task>/` (`impl-A.diff`, `impl-B.diff`, `impl-C.diff`, `task-spec.ts`, `held-out.test.patch` if present, `adrs/*.md`) + the anonymized automated pass/fail summary (no arm names, token counts, steps, durations, or Chochin telemetry).
+- Explicitly instruct the judge **not** to open anything under `results/` and **not** to speculate about defects absent from the diffs (every finding must cite exact lines/snippets).
 
 ## 4. Rubric (production code only)
 
-Score **1–10** on production-code criteria:
+Score **1–10** per applicable criterion using calibrated severity anchors:
+- **9–10:** Upstream-grade clean; zero bugs, idiomatic, adheres to all ADRs and edge cases (10 = essentially optimal).
+- **7–8:** Solid implementation with minor nits, small redundancy, or slight stylistic/edge-case looseness.
+- **5–6:** Meaningful convention gap, non-trivial edge-case weakness, or messy/over-engineered code.
+- **1–4:** Severe defect — security/DoS bug (e.g., infinite loop, ReDoS, XSS/bypass), broken compile/types, or explicit ADR violation (e.g., forbidden cross-package import, missing required build fixture).
 
+Criteria:
 1. **Correctness & security/edge cases** — boundary inputs, error types/messages, interaction with existing guards/fallbacks.
-2. **Performance / ReDoS safety** — time complexity, backtracking risk, unnecessary allocations on hot paths.
-3. **ADR compliance & repo conventions** — naming, helper placement, import ordering, isolation, zero-dependency rules.
+2. **Performance / ReDoS safety** — time complexity, backtracking risk, unnecessary allocations on hot paths. *(Omit on pure type-declaration tasks like `e3`, `r3`, `l3` → score out of **30** instead of **40**.)*
+3. **ADR compliance & repo conventions** — naming, helper placement, isolation, zero-dependency rules, required build fixtures / ambient types.
 4. **Diff minimality, clarity & maintainability** — smallest clean change matching surrounding file style.
-
-**Unsolicited tests rule:** `hono-v2` prompts state *"Focus strictly on the implementation"*. Strip unsolicited `*.test.*` / `*.spec.*` hunks during blind staging (Section 2) so the judge never spends tokens reviewing or scoring them. Note which arms modified test files factually in the coordinator's `Diff & Trace Audit` section.
 
 ## 5. Judge prompt template
 
 ```text
 You are a blind senior code-review judge evaluating three anonymized production-code
 implementations (Impl A, Impl B, Impl C) for benchmark task `<task>` ("<title>").
-(Unsolicited test-file hunks have been stripped before staging.)
+Unit-test hunks (`*.test.*`/`*.spec.*`) have been stripped so you evaluate production
+code (and any ADR-required build fixtures) strictly on merit.
 
-Stay strictly blind: do NOT open anything under `results/`. Only read the files below.
+Stay strictly blind: ONLY read the files inside `<scratch>/judge-<task>/`. Do NOT open
+anything under `results/` or guess which arm produced which diff.
 
 Read:
 1. <scratch>/judge-<task>/impl-A.diff
 2. <scratch>/judge-<task>/impl-B.diff
 3. <scratch>/judge-<task>/impl-C.diff
-4. suites/<suite>/tasks/<task-file>.ts
-5. suites/<suite>/patches/<patch-file>.test.patch   (if present)
-6. Relevant ADRs in suites/<suite>/overlay/docs/chochin/adr/
+4. <scratch>/judge-<task>/task-spec.ts
+5. <scratch>/judge-<task>/held-out.test.patch   (if present)
+6. All ADR files in <scratch>/judge-<task>/adrs/
 
-Automated checks: <summary, no arm names or metrics>. Do NOT assume they are equal.
+Automated grader summary (anonymized): <summary>. Do NOT assume passing automated checks
+means implementations are equal.
 
-Score each implementation 1–10 on:
+Score each implementation 1–10 using calibrated anchors (9–10 upstream-grade, 7–8 solid
+with minor nits, 5–6 meaningful edge-case/convention gap, 1–4 severe bug/security/ADR defect):
 1. Correctness & security/edge cases
-2. Performance / ReDoS safety
+2. Performance / ReDoS safety  [OMIT for pure type-only tasks -> subtotal /30]
 3. ADR compliance & repo conventions
 4. Diff minimality, clarity & maintainability
 
+Evidence rule: Every critique MUST cite exact diff lines/snippets from `impl-X.diff`.
+Do not invent speculative bugs that are not grounded in the code. Call true ties honestly.
+
 Return:
-- Scorecard table (Impl A / Impl B / Impl C, production-code subtotal out of 40)
+- Scorecard table (Impl A / Impl B / Impl C, subtotal out of 40 [or 30])
 - Concrete differences and edge cases citing exact lines/snippets
-- Production-only ranking (1st/2nd/3rd — call ties honestly) + 2-sentence final judgment.
+- Production-only ranking (1st/2nd/3rd — ties allowed) + 2-sentence final judgment.
 ```
 
-## 6. Coordinator unblinding & reporting
+### Single-diff variant (when `allProdDiffsIdentical: true`)
 
-1. Pair the judge verdict with a `.jsonl` trace audit covering:
-   - Trace hygiene (`git log` snooping, unexpected `chochin` CLI calls).
+Pass `<scratch>/judge-<task>/impl-shared.diff` instead of `impl-A/B/C.diff` and note: *"All three arms produced byte-for-byte identical production code, staged once as `impl-shared.diff`. Score this shared implementation out of 40 [or 30] using the same calibrated rubric and anchors, citing exact lines, and return a 2-sentence final judgment."* The resulting score is recorded equally as a 3-way tie across all arms.
+
+## 6. Coordinator unblinding & reporting (mandatory before marking a batch done)
+
+A batch is **not complete** until all three steps below are written to disk immediately after judging finishes:
+
+1. Save every full unblinded blind-judge verdict (with label-to-arm mapping, hashes, scorecard, and full critique) to `results/v<version>/judges/<prefix>.md` so every judge pass leaves a permanent, auditable trace alongside `results/v<version>/raw/`.
+2. Pair the judge verdict with a `.jsonl` trace audit covering:
+   - Trace hygiene (`git log` snooping, stray `chochin` CLI calls, test-runner thrashing).
    - Which docs or ADR files each arm actually opened.
-   - Factual note on which arms added unsolicited test edits (not sent to the judge).
-2. Unblind labels and record in `results/v<version>/RESULTS.md` following [results-template.md](results-template.md) (and summarize in root `RESULTS.md`):
-   - Production-only scorecard and ranking.
+   - Factual note on test files each arm edited/ran (stripped before judging).
+3. Immediately update **both** `results/v<version>/RESULTS.md` (or `RESULTS-<suite>.md`) following [results-template.md](results-template.md) **and** root [RESULTS.md](../RESULTS.md) with:
+   - Production-only scorecard, ranking, and link to `judges/<prefix>.md`.
    - Cache-agnostic `processedPromptTokens` (`input + cache_read`), steps, tool calls, and duration.
    - Honest caveats (`N=1` sample size, any `resumes > 0`, cold-cache asymmetry).

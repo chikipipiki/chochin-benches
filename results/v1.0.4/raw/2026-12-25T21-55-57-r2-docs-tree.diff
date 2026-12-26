@@ -1,0 +1,268 @@
+diff --git a/adapters/aws-lambda/src/handler.test.ts b/adapters/aws-lambda/src/handler.test.ts
+index 90f93a24..8eafe7d1 100644
+--- a/adapters/aws-lambda/src/handler.test.ts
++++ b/adapters/aws-lambda/src/handler.test.ts
+@@ -113,6 +113,23 @@ describe('isContentTypeBinary', () => {
+     ['APPLICATION/VND.APPLE.INSTALLER+XML', true],
+     ['APPLICATION/JSON', false],
+     ['TEXT/PLAIN', false],
++    ['text/plain; charset=utf8', false],
++    ['text/plain; charset="utf-8"', false],
++    ['text/plain; charset="UTF8"', false],
++    ['text/plain; charset=utf-8;', false],
++    ['text/plain; charset=shift_jis', true],
++    ['text/html; charset="Shift_JIS"', true],
++    ['application/json; charset=iso-8859-1', true],
++    ['application/ld+json; charset=iso-8859-1', true],
++    ['image/svg+xml; charset=shift_jis', true],
++    ['text/plain; CHARSET="Shift_JIS"', true],
++    ['text/plain; format=flowed; charset=shift_jis', true],
++    ['text/plain; charset=utf-8; charset=shift_jis', true],
++    ['text/plain; x-charset=shift_jis', false],
++    ['text/plain; foo="a; charset=shift_jis"', false],
++    ['image/png;', true],
++    ['text/plain;', false],
++    ['text/plain; charset=', true],
+   ])('Should determine whether %s it is binary', (mimeType: string, expected: boolean) => {
+     expect(defaultIsContentTypeBinary(mimeType)).toBe(expected)
+   })
+@@ -204,6 +221,19 @@ describe('EventProcessor.createResult with contentTypesAsBinary', () => {
+     expect(result.isBase64Encoded).toBe(false)
+     expect(result.body).toBe('\uFEFFname\r\nexample\r\n')
+   })
++
++  it('Should base64 encode a text response with a non-UTF-8 charset', async () => {
++    const processor = getProcessor(event)
++    const shiftJisBytes = new Uint8Array([0x82, 0xa0]) // "あ" in Shift_JIS
++    const response = new Response(shiftJisBytes, {
++      headers: { 'content-type': 'text/plain; charset=shift_jis' },
++    })
++
++    const result = await processor.createResult(event, response, { isContentTypeBinary: undefined })
++
++    expect(result.isBase64Encoded).toBe(true)
++    expect(result.body).toBe('gqA=')
++  })
+ })
+ 
+ describe('EventProcessor.createRequest', () => {
+diff --git a/adapters/aws-lambda/src/handler.ts b/adapters/aws-lambda/src/handler.ts
+index 2e8cfdf8..1529b133 100644
+--- a/adapters/aws-lambda/src/handler.ts
++++ b/adapters/aws-lambda/src/handler.ts
+@@ -663,6 +663,64 @@ const isLatticeEventV2 = (event: LambdaEvent): event is LatticeProxyEventV2 => {
+   return false
+ }
+ 
++const hasNonUtf8Charset = (contentType: string): boolean => {
++  let i = contentType.indexOf(';')
++  while (i !== -1) {
++    i++
++    while (i < contentType.length && contentType.charCodeAt(i) <= 32) {
++      i++
++    }
++    const nameStart = i
++    while (i < contentType.length) {
++      const ch = contentType.charCodeAt(i)
++      if (ch === 61 /* = */ || ch === 59 /* ; */ || ch <= 32) {
++        break
++      }
++      i++
++    }
++    const name = contentType.slice(nameStart, i)
++    while (i < contentType.length && contentType.charCodeAt(i) <= 32) {
++      i++
++    }
++    if (i < contentType.length && contentType.charCodeAt(i) === 61 /* = */) {
++      i++
++      while (i < contentType.length && contentType.charCodeAt(i) <= 32) {
++        i++
++      }
++      let value: string
++      if (i < contentType.length && contentType.charCodeAt(i) === 34 /* " */) {
++        i++
++        const valueStart = i
++        while (i < contentType.length && contentType.charCodeAt(i) !== 34 /* " */) {
++          if (contentType.charCodeAt(i) === 92 /* \ */ && i + 1 < contentType.length) {
++            i++
++          }
++          i++
++        }
++        value = contentType.slice(valueStart, i)
++        if (i < contentType.length) {
++          i++
++        }
++      } else {
++        const valueStart = i
++        while (i < contentType.length) {
++          const ch = contentType.charCodeAt(i)
++          if (ch === 59 /* ; */ || ch <= 32) {
++            break
++          }
++          i++
++        }
++        value = contentType.slice(valueStart, i)
++      }
++      if (name.toLowerCase() === 'charset' && !/^utf-?8$/i.test(value)) {
++        return true
++      }
++    }
++    i = contentType.indexOf(';', i)
++  }
++  return false
++}
++
+ /**
+  * Check if the given content type is binary.
+  * This is a default function and may be overwritten by the user via `isContentTypeBinary` option in handler().
+@@ -674,9 +732,13 @@ export const defaultIsContentTypeBinary = (contentType: string): boolean => {
+     return true
+   }
+ 
+-  return !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/i.test(
+-    contentType
+-  )
++  if (
++    !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/i.test(contentType)
++  ) {
++    return true
++  }
++
++  return hasNonUtf8Charset(contentType)
+ }
+ 
+ export const isContentEncodingBinary = (contentEncoding: string | null) => {
+diff --git a/adapters/lambda-edge/src/handler.test.ts b/adapters/lambda-edge/src/handler.test.ts
+index 4e77a91a..e1007ec7 100644
+--- a/adapters/lambda-edge/src/handler.test.ts
++++ b/adapters/lambda-edge/src/handler.test.ts
+@@ -30,6 +30,23 @@ describe('isContentTypeBinary', () => {
+     ['APPLICATION/VND.APPLE.INSTALLER+XML', true],
+     ['APPLICATION/JSON', false],
+     ['TEXT/PLAIN', false],
++    ['text/plain; charset=utf8', false],
++    ['text/plain; charset="utf-8"', false],
++    ['text/plain; charset="UTF8"', false],
++    ['text/plain; charset=utf-8;', false],
++    ['text/plain; charset=shift_jis', true],
++    ['text/html; charset="Shift_JIS"', true],
++    ['application/json; charset=iso-8859-1', true],
++    ['application/ld+json; charset=iso-8859-1', true],
++    ['image/svg+xml; charset=shift_jis', true],
++    ['text/plain; CHARSET="Shift_JIS"', true],
++    ['text/plain; format=flowed; charset=shift_jis', true],
++    ['text/plain; charset=utf-8; charset=shift_jis', true],
++    ['text/plain; x-charset=shift_jis', false],
++    ['text/plain; foo="a; charset=shift_jis"', false],
++    ['image/png;', true],
++    ['text/plain;', false],
++    ['text/plain; charset=', true],
+   ])('Should determine whether %s it is binary', (mimeType: string, expected: boolean) => {
+     expect(isContentTypeBinary(mimeType)).toBe(expected)
+   })
+@@ -115,6 +132,23 @@ describe('handle', () => {
+     expect(res.body).toBe('\uFEFFname\r\nexample\r\n')
+   })
+ 
++  it('Should base64 encode a text response with a non-UTF-8 charset', async () => {
++    const app = new Hono()
++    const shiftJisBytes = new Uint8Array([0x82, 0xa0]) // "あ" in Shift_JIS
++    app.get(
++      '/test-path',
++      () =>
++        new Response(shiftJisBytes, {
++          headers: { 'content-type': 'text/plain; charset=shift_jis' },
++        })
++    )
++    const handler = handle(app)
++
++    const res = await handler(cloudFrontEdgeEvent)
++
++    expect(res).toMatchObject({ bodyEncoding: 'base64', body: 'gqA=' })
++  })
++
+   it('Should omit body in a 204 result', async () => {
+     const app = new Hono()
+     app.get('/test-path', (c) => c.body(null, 204, { 'content-type': 'text/plain' }))
+diff --git a/adapters/lambda-edge/src/handler.ts b/adapters/lambda-edge/src/handler.ts
+index e4b667d6..a77f3546 100644
+--- a/adapters/lambda-edge/src/handler.ts
++++ b/adapters/lambda-edge/src/handler.ts
+@@ -235,12 +235,74 @@ export const createBody = (
+   return requestBody.data
+ }
+ 
++const hasNonUtf8Charset = (contentType: string): boolean => {
++  let i = contentType.indexOf(';')
++  while (i !== -1) {
++    i++
++    while (i < contentType.length && contentType.charCodeAt(i) <= 32) {
++      i++
++    }
++    const nameStart = i
++    while (i < contentType.length) {
++      const ch = contentType.charCodeAt(i)
++      if (ch === 61 /* = */ || ch === 59 /* ; */ || ch <= 32) {
++        break
++      }
++      i++
++    }
++    const name = contentType.slice(nameStart, i)
++    while (i < contentType.length && contentType.charCodeAt(i) <= 32) {
++      i++
++    }
++    if (i < contentType.length && contentType.charCodeAt(i) === 61 /* = */) {
++      i++
++      while (i < contentType.length && contentType.charCodeAt(i) <= 32) {
++        i++
++      }
++      let value: string
++      if (i < contentType.length && contentType.charCodeAt(i) === 34 /* " */) {
++        i++
++        const valueStart = i
++        while (i < contentType.length && contentType.charCodeAt(i) !== 34 /* " */) {
++          if (contentType.charCodeAt(i) === 92 /* \ */ && i + 1 < contentType.length) {
++            i++
++          }
++          i++
++        }
++        value = contentType.slice(valueStart, i)
++        if (i < contentType.length) {
++          i++
++        }
++      } else {
++        const valueStart = i
++        while (i < contentType.length) {
++          const ch = contentType.charCodeAt(i)
++          if (ch === 59 /* ; */ || ch <= 32) {
++            break
++          }
++          i++
++        }
++        value = contentType.slice(valueStart, i)
++      }
++      if (name.toLowerCase() === 'charset' && !/^utf-?8$/i.test(value)) {
++        return true
++      }
++    }
++    i = contentType.indexOf(';', i)
++  }
++  return false
++}
++
+ export const isContentTypeBinary = (contentType: string): boolean => {
+   if (/^application\/vnd\.(?:apple\.installer|mozilla\.xul)\+xml\s*(?:;|$)/i.test(contentType)) {
+     return true
+   }
+ 
+-  return !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/i.test(
+-    contentType
+-  )
++  if (
++    !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/i.test(contentType)
++  ) {
++    return true
++  }
++
++  return hasNonUtf8Charset(contentType)
+ }

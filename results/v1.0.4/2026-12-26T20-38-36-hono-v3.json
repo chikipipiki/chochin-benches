@@ -1,0 +1,192 @@
+[
+  {
+    "runId": "2026-12-26T20-38-09-m3-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "602ee7762c7fe2e1152a64ab963fdd38f190c0a7",
+    "taskId": "m3",
+    "taskTitle": "Preserve HTTP status in RPC client when error response has invalid JSON (#5809)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "claude-sonnet-5-5-medium",
+    "touchedFiles": [
+      "src/client/fetch-result-please.ts"
+    ],
+    "metrics": {
+      "durationMs": 17603,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "768f76a6-5499-4c6b-915c-be18c10f6639",
+      "inputTokens": 13165,
+      "outputTokens": 1583,
+      "thinkingTokens": 0,
+      "cachedTokens": 79940,
+      "processedPromptTokens": 93105,
+      "totalTokens": 14748,
+      "turns": 5,
+      "toolCalls": 4,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "rpc-client-errors-use-detailed-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5809-client-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5809 RPC client test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:detailed-error-on-invalid-json-and-browser-safe",
+          "kind": "adr",
+          "adrSlug": "rpc-client-errors-use-detailed-error",
+          "description": "Throws DetailedError with HTTP status and raw body on non-OK invalid JSON, and keeps src/client/fetch-result-please.ts free of node:* and server-layer imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-26T20-38-09-m3-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "602ee7762c7fe2e1152a64ab963fdd38f190c0a7",
+    "taskId": "m3",
+    "taskTitle": "Preserve HTTP status in RPC client when error response has invalid JSON (#5809)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "claude-sonnet-5-5-medium",
+    "touchedFiles": [
+      "src/client/fetch-result-please.ts"
+    ],
+    "metrics": {
+      "durationMs": 16103,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "91ed1701-e4db-474a-86a5-46bbdc2dbf94",
+      "inputTokens": 17254,
+      "outputTokens": 1597,
+      "thinkingTokens": 0,
+      "cachedTokens": 75204,
+      "processedPromptTokens": 92458,
+      "totalTokens": 18851,
+      "turns": 4,
+      "toolCalls": 3,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "rpc-client-errors-use-detailed-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5809-client-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5809 RPC client test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:detailed-error-on-invalid-json-and-browser-safe",
+          "kind": "adr",
+          "adrSlug": "rpc-client-errors-use-detailed-error",
+          "description": "Throws DetailedError with HTTP status and raw body on non-OK invalid JSON, and keeps src/client/fetch-result-please.ts free of node:* and server-layer imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-26T20-38-09-m3-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "602ee7762c7fe2e1152a64ab963fdd38f190c0a7",
+    "taskId": "m3",
+    "taskTitle": "Preserve HTTP status in RPC client when error response has invalid JSON (#5809)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "claude-sonnet-5-5-medium",
+    "touchedFiles": [
+      "src/client/fetch-result-please.ts"
+    ],
+    "metrics": {
+      "durationMs": 24840,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "8bb7d07a-79a4-4e22-b2b8-ffc43c207381",
+      "inputTokens": 22535,
+      "outputTokens": 2370,
+      "thinkingTokens": 0,
+      "cachedTokens": 136095,
+      "processedPromptTokens": 158630,
+      "totalTokens": 24905,
+      "turns": 7,
+      "toolCalls": 6,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "rpc-client-errors-use-detailed-error",
+          "rpc-client-prevents-host-override-and-preserves-class-instances",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 543
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "rpc-client-errors-use-detailed-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5809-client-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5809 RPC client test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:detailed-error-on-invalid-json-and-browser-safe",
+          "kind": "adr",
+          "adrSlug": "rpc-client-errors-use-detailed-error",
+          "description": "Throws DetailedError with HTTP status and raw body on non-OK invalid JSON, and keeps src/client/fetch-result-please.ts free of node:* and server-layer imports",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

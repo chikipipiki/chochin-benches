@@ -1,0 +1,30 @@
+diff --git a/src/utils/cookie.ts b/src/utils/cookie.ts
+index 4eb6b8d1..75f73efd 100644
+--- a/src/utils/cookie.ts
++++ b/src/utils/cookie.ts
+@@ -66,6 +66,10 @@ const verifySignature = async (
+ ): Promise<boolean> => {
+   try {
+     const signatureBinStr = atob(base64Signature)
++    // reject non-canonical base64 spellings of the same bytes
++    if (btoa(signatureBinStr) !== base64Signature) {
++      return false
++    }
+     const signature = new Uint8Array(signatureBinStr.length)
+     for (let i = 0, len = signatureBinStr.length; i < len; i++) {
+       signature[i] = signatureBinStr.charCodeAt(i)
+
++++ b/src/utils/nc.test.ts
+import { parseSigned, serializeSigned } from './cookie'
+it('rejects non-canonical base64 signatures', async () => {
+  const c = (await serializeSigned('session', 'admin', 'secret')).split(';')[0]
+  expect(await parseSigned(c, 'secret')).toEqual({ session: 'admin' })
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+  const pos = c.indexOf('.') + 1 + 42
+  const k = A.indexOf(c[pos])
+  for (const d of [1, 2, 3]) {
+    const alt = c.slice(0, pos) + A[k - (k % 4) + ((k + d) % 4)] + c.slice(pos + 1)
+    expect(await parseSigned(alt, 'secret')).toEqual({ session: false })
+    expect(await parseSigned(alt, 'secret', 'session')).toEqual({ session: false })
+  }
+})

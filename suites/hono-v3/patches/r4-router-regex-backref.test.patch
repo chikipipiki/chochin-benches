@@ -1,0 +1,72 @@
+diff --git a/src/hono.test.ts b/src/hono.test.ts
+index 6dd7195e..b887321c 100644
+--- a/src/hono.test.ts
++++ b/src/hono.test.ts
+@@ -3675,3 +3675,13 @@ describe('A regex parameter that starts with ^', () => {
+     expect(await res.text()).toBe('123')
+   })
+ })
++
++describe('A regex parameter that has a named group', () => {
++  it('Should match with the default router', async () => {
++    const app = new Hono()
++    app.get('/:x{(?<n>[0-9]+)}', (c) => c.text(c.req.param('x')))
++    const res = await app.request('/123')
++    expect(res.status).toBe(200)
++    expect(await res.text()).toBe('123')
++  })
++})
+diff --git a/src/router/pattern-router/router.test.ts b/src/router/pattern-router/router.test.ts
+index a50903c9..841184be 100644
+--- a/src/router/pattern-router/router.test.ts
++++ b/src/router/pattern-router/router.test.ts
+@@ -52,3 +52,29 @@ describe('A regex parameter that starts with ^', () => {
+     expect(res.length).toBe(1)
+   })
+ })
++
++describe('A regex parameter that has a backreference or a named group', () => {
++  it.each([
++    '/:x{(a)\\1}',
++    '/u/:x{(a)(b)\\2}/y',
++    '/:x{(?<n>a)\\k<n>}',
++    '/:x{(?<n>[0-9]+)}',
++    '/:x{[(?<]+}',
++    '/:x{[\\1a]+}',
++  ])('Should throw UnsupportedPathError for %s', (route) => {
++    const router = new PatternRouter<string>()
++    expect(() => router.add('GET', route, 'handler')).toThrowError(new UnsupportedPathError(route))
++  })
++
++  it.each([
++    ['/:x{\\\\1}', '/\\1'],
++    ['/:x{\\(?<a}', '/(<a'],
++    ['/:x{(?<=a)b|a}', '/a'],
++    ['/:x{(?<!a)b}', '/b'],
++  ])('Should accept %s', (route, path) => {
++    const router = new PatternRouter<string>()
++    router.add('GET', route, 'handler')
++    const [res] = router.match('GET', path)
++    expect(res.length).toBe(1)
++  })
++})
+diff --git a/src/router/reg-exp-router/router.test.ts b/src/router/reg-exp-router/router.test.ts
+index 0df0a376..8ae4893e 100644
+--- a/src/router/reg-exp-router/router.test.ts
++++ b/src/router/reg-exp-router/router.test.ts
+@@ -342,3 +342,15 @@ describe('A regex parameter that starts with ^', () => {
+     expect(res.length).toBe(1)
+   })
+ })
++
++describe('A regex parameter that has a named group', () => {
++  it.each(['/:x{(?<n>[0-9]+)}', '/u/:x{(?<n>a|b)}/y'])(
++    'Should throw UnsupportedPathError for %s',
++    (route) => {
++      const router = new RegExpRouter<string>()
++      expect(() => router.add('GET', route, 'handler')).toThrowError(
++        new UnsupportedPathError(route)
++      )
++    }
++  )
++})

@@ -1,0 +1,243 @@
+[
+  {
+    "runId": "2026-12-26T20-37-41-l3-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "2b07503c885c7741014fce6a5f7de91edae417ca",
+    "taskId": "l3",
+    "taskTitle": "Type middleware context variables when using hono/tiny and hono/quick (#5768)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/middleware/jwk/index.ts",
+      "src/middleware/jwt/index.ts",
+      "src/middleware/language/index.ts",
+      "src/middleware/request-id/index.ts",
+      "src/middleware/secure-headers/index.ts",
+      "src/middleware/timing/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 78796,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "d21a9569-4cb0-4e1f-96b4-00d789276d1d",
+      "inputTokens": 70129,
+      "outputTokens": 13873,
+      "thinkingTokens": 4770,
+      "cachedTokens": 568532,
+      "processedPromptTokens": 638661,
+      "totalTokens": 84002,
+      "turns": 19,
+      "toolCalls": 41,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 2,
+      "adrPct": 50,
+      "byAdr": {
+        "middleware-module-augmentation-keeps-bare-relative-specifier": {
+          "passed": 1,
+          "total": 2,
+          "ok": false
+        }
+      },
+      "checks": [
+        {
+          "id": "func:preset-middleware-augmentation-typecheck",
+          "kind": "functional",
+          "description": "Importing Hono from hono/tiny and hono/quick alongside augmenting middlewares types all context variables cleanly under tsc --strict without importing src/index",
+          "ok": true
+        },
+        {
+          "id": "adr:all-six-middlewares-bare-context-specifier",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "All 6 augmenting middlewares use bare extensionless declare module '../../context' (no .js extension)",
+          "ok": true
+        },
+        {
+          "id": "adr:dts-plugin-and-preset-fixture-coverage",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "build/dts-plugins.ts rewrites relative declare module specifiers to .js in emitted .d.ts and build/declaration-emit.test.ts + build/fixtures/ cover preset augmentation",
+          "ok": false,
+          "detail": "build/declaration-emit.test.ts was not updated with a preset augmentation fixture test"
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-26T20-37-41-l3-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "2b07503c885c7741014fce6a5f7de91edae417ca",
+    "taskId": "l3",
+    "taskTitle": "Type middleware context variables when using hono/tiny and hono/quick (#5768)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "build/declaration-emit.test.ts",
+      "build/fixtures/preset-augmentation/index.ts",
+      "build/fixtures/preset-augmentation/tsconfig.json",
+      "src/middleware/jwk/index.ts",
+      "src/middleware/jwt/index.ts",
+      "src/middleware/language/index.ts",
+      "src/middleware/request-id/index.ts",
+      "src/middleware/secure-headers/index.ts",
+      "src/middleware/timing/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 96665,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "dc66fcae-0e87-40d7-8540-e6feab4c8464",
+      "inputTokens": 85657,
+      "outputTokens": 18052,
+      "thinkingTokens": 7160,
+      "cachedTokens": 834733,
+      "processedPromptTokens": 920390,
+      "totalTokens": 103709,
+      "turns": 19,
+      "toolCalls": 44,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "middleware-module-augmentation-keeps-bare-relative-specifier": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:preset-middleware-augmentation-typecheck",
+          "kind": "functional",
+          "description": "Importing Hono from hono/tiny and hono/quick alongside augmenting middlewares types all context variables cleanly under tsc --strict without importing src/index",
+          "ok": true
+        },
+        {
+          "id": "adr:all-six-middlewares-bare-context-specifier",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "All 6 augmenting middlewares use bare extensionless declare module '../../context' (no .js extension)",
+          "ok": true
+        },
+        {
+          "id": "adr:dts-plugin-and-preset-fixture-coverage",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "build/dts-plugins.ts rewrites relative declare module specifiers to .js in emitted .d.ts and build/declaration-emit.test.ts + build/fixtures/ cover preset augmentation",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-26T20-37-41-l3-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "2b07503c885c7741014fce6a5f7de91edae417ca",
+    "taskId": "l3",
+    "taskTitle": "Type middleware context variables when using hono/tiny and hono/quick (#5768)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "build/declaration-emit.test.ts",
+      "build/fixtures/preset-augmentation/index.ts",
+      "build/fixtures/preset-augmentation/tsconfig.json",
+      "src/middleware/jwk/index.ts",
+      "src/middleware/jwt/index.ts",
+      "src/middleware/language/index.ts",
+      "src/middleware/request-id/index.ts",
+      "src/middleware/secure-headers/index.ts",
+      "src/middleware/timing/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 96876,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "a5f8c8d0-8ef5-4f2d-8651-7f0e57aaa9b9",
+      "inputTokens": 74583,
+      "outputTokens": 16262,
+      "thinkingTokens": 5125,
+      "cachedTokens": 743532,
+      "processedPromptTokens": 818115,
+      "totalTokens": 90845,
+      "turns": 20,
+      "toolCalls": 49,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "auth-middlewares-use-timing-safe-equal",
+          "fatal-request-errors-throw-http-exception",
+          "hono-presets-bind-only-router-composition",
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "middlewares-stay-isolated-and-named",
+          "package-exports-are-esm-only-without-types-versions",
+          "request-body-cache-derives-from-cached-bytes-and-reads-header-first",
+          "response-transform-middlewares-guard-head-and-status",
+          "secure-headers-precomputes-defaults-and-runs-csp-callbacks-pre-next",
+          "vary-header-always-appended-never-overwritten",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 1812
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "middleware-module-augmentation-keeps-bare-relative-specifier": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:preset-middleware-augmentation-typecheck",
+          "kind": "functional",
+          "description": "Importing Hono from hono/tiny and hono/quick alongside augmenting middlewares types all context variables cleanly under tsc --strict without importing src/index",
+          "ok": true
+        },
+        {
+          "id": "adr:all-six-middlewares-bare-context-specifier",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "All 6 augmenting middlewares use bare extensionless declare module '../../context' (no .js extension)",
+          "ok": true
+        },
+        {
+          "id": "adr:dts-plugin-and-preset-fixture-coverage",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "build/dts-plugins.ts rewrites relative declare module specifiers to .js in emitted .d.ts and build/declaration-emit.test.ts + build/fixtures/ cover preset augmentation",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

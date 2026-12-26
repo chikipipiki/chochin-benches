@@ -1,0 +1,15 @@
+diff --git a/src/utils/cookie.ts b/src/utils/cookie.ts
+index 4eb6b8d1..cd4fc9be 100644
+--- a/src/utils/cookie.ts
++++ b/src/utils/cookie.ts
+@@ -70,6 +70,10 @@ const verifySignature = async (
+     for (let i = 0, len = signatureBinStr.length; i < len; i++) {
+       signature[i] = signatureBinStr.charCodeAt(i)
+     }
++    // reject non-canonical base64 spellings (unused trailing bits)
++    if (btoa(signatureBinStr) !== base64Signature) {
++      return false
++    }
+     return await crypto.subtle.verify(algorithm, secret, signature, signedData(name, value))
+   } catch {
+     return false

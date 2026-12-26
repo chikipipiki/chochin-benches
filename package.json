@@ -23,6 +23,8 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "chochin": "^1.0.3",
+    "jsdom": "^31.3.0",
+    "msw": "^2.15.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^4.1.11",

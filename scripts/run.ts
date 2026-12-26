@@ -31,6 +31,7 @@ import {
 } from '../lib/workspace.ts'
 import { HONO_TASKS } from '../suites/hono/tasks/index.ts'
 import { HONO_V2_TASKS } from '../suites/hono-v2/tasks/index.ts'
+import { HONO_V3_TASKS } from '../suites/hono-v3/tasks/index.ts'
 
 const DRIVERS: Record<string, () => AgentDriver> = {
   agy: () => new AgyDriver(),
@@ -39,6 +40,7 @@ const DRIVERS: Record<string, () => AgentDriver> = {
 const SUITE_TASKS: Record<string, TaskSpec[]> = {
   hono: HONO_TASKS,
   'hono-v2': HONO_V2_TASKS,
+  'hono-v3': HONO_V3_TASKS,
 }
 
 const ARM_ORDER: Record<Arm, number> = { baseline: 0, 'docs-tree': 1, monolithic: 2, chochin: 3 }

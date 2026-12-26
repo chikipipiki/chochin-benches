@@ -1,0 +1,312 @@
+diff --git a/adapters/ant/src/ssg.ts b/adapters/ant/src/ssg.ts
+index 5ab32b10..0ce09b6e 100644
+--- a/adapters/ant/src/ssg.ts
++++ b/adapters/ant/src/ssg.ts
+@@ -1,4 +1,4 @@
+-import { mkdir, writeFile } from 'node:fs/promises'
++import { mkdir, realpath, writeFile } from 'node:fs/promises'
+ import { toSSG as baseToSSG } from 'hono/ssg'
+ import type { FileSystemModule, ToSSGAdaptorInterface } from 'hono/ssg'
+ 
+@@ -14,6 +14,9 @@ export const antFileSystemModule: FileSystemModule = {
+   mkdir: async (path, options) => {
+     await mkdir(path, { recursive: options?.recursive ?? false })
+   },
++  realpath: async (path) => {
++    return realpath(path)
++  },
+ }
+ 
+ /**
+diff --git a/adapters/bun/src/ssg.ts b/adapters/bun/src/ssg.ts
+index d917ed1c..cd29dea2 100644
+--- a/adapters/bun/src/ssg.ts
++++ b/adapters/bun/src/ssg.ts
+@@ -1,4 +1,5 @@
+ /* eslint-disable @typescript-eslint/ban-ts-comment */
++import { realpath } from 'node:fs/promises'
+ import { toSSG as baseToSSG } from 'hono/ssg'
+ import type { FileSystemModule, ToSSGAdaptorInterface } from 'hono/ssg'
+ 
+@@ -15,6 +16,9 @@ export const bunFileSystemModule: FileSystemModule = {
+     await write(path, data)
+   },
+   mkdir: async () => {},
++  realpath: async (path) => {
++    return realpath(path)
++  },
+ }
+ 
+ /**
+diff --git a/adapters/deno/src/ssg.ts b/adapters/deno/src/ssg.ts
+index 6d86a183..97b32379 100644
+--- a/adapters/deno/src/ssg.ts
++++ b/adapters/deno/src/ssg.ts
+@@ -15,6 +15,9 @@ export const denoFileSystemModule: FileSystemModule = {
+   mkdir: async (path, options) => {
+     return Deno.mkdir(path, { recursive: options?.recursive ?? false })
+   },
++  realpath: async (path) => {
++    return Deno.realPath(path)
++  },
+ }
+ 
+ /**
+diff --git a/src/helper/ssg/ssg.test.tsx b/src/helper/ssg/ssg.test.tsx
+index 96b6ffec..2104e114 100644
+--- a/src/helper/ssg/ssg.test.tsx
++++ b/src/helper/ssg/ssg.test.tsx
+@@ -1,5 +1,8 @@
+ /* eslint-disable @typescript-eslint/no-unused-vars */
+ /** @jsxImportSource ../../jsx */
++import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
+ import { Hono } from '../../hono'
+ import { poweredBy } from '../../middleware/powered-by'
+ import {
+@@ -782,6 +785,151 @@ describe('saveContentToFile function', () => {
+     expect(fsMock.mkdir).not.toHaveBeenCalled()
+     expect(fsMock.writeFile).not.toHaveBeenCalled()
+   })
++
++  describe('symlink traversal protection', () => {
++    let baseDir: string
++    let outDir: string
++    let outsideDir: string
++    let realFs: FileSystemModule
++
++    beforeEach(async () => {
++      baseDir = await mkdtemp(join(tmpdir(), 'hono-ssg-symlink-'))
++      outDir = join(baseDir, 'out')
++      outsideDir = join(baseDir, 'outside')
++      await mkdir(outDir, { recursive: true })
++      await mkdir(outsideDir, { recursive: true })
++      realFs = {
++        writeFile: async (path, data) => {
++          await writeFile(path, data)
++        },
++        mkdir: async (path, options) => {
++          await mkdir(path, { recursive: options.recursive })
++        },
++        realpath: (path) => realpath(path),
++      }
++    })
++
++    afterEach(async () => {
++      await rm(baseDir, { recursive: true, force: true })
++    })
++
++    it('should reject writing through a symlink pointing outside outDir', async () => {
++      await symlink(outsideDir, join(outDir, 'link'))
++
++      await expect(
++        saveContentToFile(
++          Promise.resolve({
++            routePath: '/link/pwned',
++            content: 'owned',
++            mimeType: 'text/html',
++          }),
++          realFs,
++          outDir
++        )
++      ).rejects.toThrow('Path traversal detected')
++
++      await expect(readFile(join(outsideDir, 'pwned.html'), 'utf8')).rejects.toMatchObject({
++        code: 'ENOENT',
++      })
++    })
++
++    it('should reject creating nested subdirectories through a symlink pointing outside outDir', async () => {
++      await symlink(outsideDir, join(outDir, 'link'))
++
++      await expect(
++        saveContentToFile(
++          Promise.resolve({
++            routePath: '/link/nested/pwned',
++            content: 'owned',
++            mimeType: 'text/html',
++          }),
++          realFs,
++          outDir
++        )
++      ).rejects.toThrow('Path traversal detected')
++
++      await expect(readFile(join(outsideDir, 'nested', 'pwned.html'), 'utf8')).rejects.toMatchObject(
++        { code: 'ENOENT' }
++      )
++    })
++
++    it('should reject overwriting a symlinked file pointing outside outDir', async () => {
++      const secretFile = join(outsideDir, 'secret.html')
++      await writeFile(secretFile, 'original')
++      await symlink(secretFile, join(outDir, 'secret.html'))
++
++      await expect(
++        saveContentToFile(
++          Promise.resolve({
++            routePath: '/secret',
++            content: 'overwritten',
++            mimeType: 'text/html',
++          }),
++          realFs,
++          outDir
++        )
++      ).rejects.toThrow('Path traversal detected')
++
++      expect(await readFile(secretFile, 'utf8')).toBe('original')
++    })
++
++    it('should allow writing when outDir itself is a symlink', async () => {
++      const outLink = join(baseDir, 'out-link')
++      await symlink(outDir, outLink)
++
++      const filePath = await saveContentToFile(
++        Promise.resolve({
++          routePath: '/hello/world',
++          content: 'ok',
++          mimeType: 'text/html',
++        }),
++        realFs,
++        outLink
++      )
++
++      expect(filePath).toBeDefined()
++      expect(await readFile(join(outDir, 'hello', 'world.html'), 'utf8')).toBe('ok')
++    })
++
++    it('should allow writing through a symlink resolving inside outDir', async () => {
++      const insideDir = join(outDir, 'inside')
++      await mkdir(insideDir, { recursive: true })
++      await symlink(insideDir, join(outDir, 'alias'))
++
++      const filePath = await saveContentToFile(
++        Promise.resolve({
++          routePath: '/alias/page',
++          content: 'inside-ok',
++          mimeType: 'text/html',
++        }),
++        realFs,
++        outDir
++      )
++
++      expect(filePath).toBeDefined()
++      expect(await readFile(join(insideDir, 'page.html'), 'utf8')).toBe('inside-ok')
++    })
++
++    it('should propagate non-ENOENT errors from realpath', async () => {
++      const failingFs: FileSystemModule = {
++        ...realFs,
++        realpath: () =>
++          Promise.reject(Object.assign(new Error('Permission denied'), { code: 'EACCES' })),
++      }
++
++      await expect(
++        saveContentToFile(
++          Promise.resolve({
++            routePath: '/page',
++            content: 'body',
++            mimeType: 'text/html',
++          }),
++          failingFs,
++          outDir
++        )
++      ).rejects.toThrow('Permission denied')
++    })
++  })
+ })
+ 
+ describe('Dynamic route handling', () => {
+diff --git a/src/helper/ssg/ssg.ts b/src/helper/ssg/ssg.ts
+index 2069968d..9b8abb51 100644
+--- a/src/helper/ssg/ssg.ts
++++ b/src/helper/ssg/ssg.ts
+@@ -34,6 +34,7 @@ export const DEFAULT_OUTPUT_DIR = './static'
+ export interface FileSystemModule {
+   writeFile(path: string, data: string | Uint8Array): Promise<void>
+   mkdir(path: string, options: { recursive: boolean }): Promise<void | string>
++  realpath?(path: string): Promise<string>
+ }
+ 
+ /**
+@@ -293,6 +294,56 @@ export const fetchRoutesContent = function* <
+   }
+ }
+ 
++const isNotFoundError = (error: unknown): boolean => {
++  if (typeof error === 'object' && error !== null && 'code' in error) {
++    const code = (error as { code?: unknown }).code
++    return code === 'ENOENT' || code === 'NotFound'
++  }
++  if (error instanceof Error) {
++    return error.name === 'NotFound'
++  }
++  return false
++}
++
++const splitParentAndBase = (path: string): [parent: string, base: string] => {
++  const normalized = path.replace(/\\/g, '/').replace(/\/+$/, '')
++  if (normalized === '') {
++    return ['', '']
++  }
++  const lastSlash = normalized.lastIndexOf('/')
++  if (lastSlash === -1) {
++    return ['', normalized]
++  }
++  if (lastSlash === 0) {
++    return ['/', normalized.slice(1)]
++  }
++  return [normalized.slice(0, lastSlash), normalized.slice(lastSlash + 1)]
++}
++
++const resolveRealpath = async (
++  targetPath: string,
++  realpath: (path: string) => Promise<string>
++): Promise<string> => {
++  let current = targetPath === '' ? '.' : targetPath
++  const suffix: string[] = []
++  while (true) {
++    try {
++      const resolved = await realpath(current)
++      return suffix.length > 0 ? joinPaths(resolved, ...suffix) : resolved
++    } catch (error) {
++      if (!isNotFoundError(error)) {
++        throw error
++      }
++      const [parent, base] = splitParentAndBase(current)
++      if (parent === '' && (base === '' || base === '.' || /^[A-Za-z]:$/.test(base))) {
++        throw error
++      }
++      suffix.unshift(base)
++      current = parent === '' ? '.' : parent
++    }
++  }
++}
++
+ /**
+  * @experimental
+  * `saveContentToFile` is an experimental feature.
+@@ -314,12 +365,23 @@ export const saveContentToFile = async (
+   const { routePath, content, mimeType } = awaitedData
+   const filePath = generateFilePath(routePath, outDir, mimeType, extensionMap)
+   const dirPath = dirname(filePath)
++  const realpath = fsModule.realpath
++  const resolvedOutDir = realpath ? await resolveRealpath(outDir, realpath) : undefined
+ 
+   // `dirPath` is empty when outDir itself is the current directory
+   if (dirPath !== '' && !createdDirs.has(dirPath)) {
++    if (realpath && resolvedOutDir !== undefined) {
++      const resolvedDirPath = await resolveRealpath(dirPath, realpath)
++      const fileName = filePath.slice(dirPath.length + 1)
++      ensureWithinOutDir(resolvedOutDir, joinPaths(resolvedDirPath, fileName))
++    }
+     await fsModule.mkdir(dirPath, { recursive: true })
+     createdDirs.add(dirPath)
+   }
++  if (realpath && resolvedOutDir !== undefined) {
++    const resolvedFilePath = await resolveRealpath(filePath, realpath)
++    ensureWithinOutDir(resolvedOutDir, resolvedFilePath)
++  }
+   if (typeof content === 'string') {
+     await fsModule.writeFile(filePath, content)
+   } else if (content instanceof ArrayBuffer) {

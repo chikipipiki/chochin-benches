@@ -1,0 +1,109 @@
+# Closed tag vocabulary for honojs/hono benchmark suite.
+adapter:
+  covers: runtime adapters under adapters/** (AWS Lambda, Cloudflare, Bun, Deno, Ant, Vercel, Netlify)
+  keywords:
+    - adapter
+    - ant
+    - aws-lambda
+    - bom
+    - bun
+    - charset
+    - cloudflare
+    - deno
+    - lambda-edge
+    - runtime
+    - ssg
+architecture:
+  covers: repository-wide Web Standards portability, zero runtime dependencies, ESM-only exports, and build emit rules
+  keywords:
+    - augmentation
+    - build
+    - dependencies
+    - dts
+    - esm
+    - exports
+    - package
+    - portability
+    - subpath
+    - web-standards
+client:
+  covers: typed RPC client (src/client/**) and request validation middleware (src/validator/**)
+  keywords:
+    - client
+    - deep-merge
+    - detailed-error
+    - form-data
+    - hc
+    - rpc
+    - validator
+helper:
+  covers: developer helpers under src/helper/** (streaming, SSE, adapter env, proxy, cookie, websocket)
+  keywords:
+    - cookie
+    - env
+    - helper
+    - proxy
+    - runtime-key
+    - sse
+    - streaming
+    - websocket
+http:
+  covers: HTTP status codes, headers (Vary, ETag, WWW-Authenticate), HTTPException, and HEAD/304/204 semantics
+  keywords:
+    - etag
+    - head
+    - header
+    - http-exception
+    - not-modified
+    - status
+    - vary
+jsx:
+  covers: JSX SSR and DOM rendering, HTML escaping, raw sentinel, and async context providers under src/jsx/**
+  keywords:
+    - context
+    - dom
+    - escape
+    - html
+    - jsx
+    - provider
+    - raw
+    - ssr
+middleware:
+  covers: built-in middlewares under src/middleware/**, isolation, factory conventions, and response transforms
+  keywords:
+    - auth
+    - compress
+    - cors
+    - factory
+    - middleware
+    - options
+router:
+  covers: routing engines under src/router/**, Router interface, SmartRouter fallback, and match result tuples
+  keywords:
+    - match
+    - regexp
+    - route
+    - router
+    - smart-router
+    - trie
+    - unsupported-path
+security:
+  covers: constant-time comparison, prototype pollution guards, JWT verification, ReDoS avoidance, and injection defense
+  keywords:
+    - auth
+    - crypto
+    - injection
+    - jwt
+    - prototype-pollution
+    - redos
+    - timing-safe
+utils:
+  covers: leaf stateless utilities under src/utils/** (buffer, crypto, mime, body, encode, html, url, stream)
+  keywords:
+    - body
+    - buffer
+    - leaf
+    - mime
+    - stateless
+    - url
+    - utils

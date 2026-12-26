@@ -1,0 +1,51 @@
+diff --git a/src/client/fetch-result-please.ts b/src/client/fetch-result-please.ts
+index ecd10c45..9e258f50 100644
+--- a/src/client/fetch-result-please.ts
++++ b/src/client/fetch-result-please.ts
+@@ -27,7 +27,16 @@ export async function fetchRP(fetchRes: Response | Promise<Response>): Promise<a
+ 
+   if (hasBody) {
+     const responseType = detectResponseType(_fetchRes)
+-    _fetchRes._data = await _fetchRes[responseType]()
++    if (responseType === 'json' && !_fetchRes.ok) {
++      const text = await _fetchRes.text()
++      try {
++        _fetchRes._data = JSON.parse(text)
++      } catch {
++        _fetchRes._data = text
++      }
++    } else {
++      _fetchRes._data = await _fetchRes[responseType]()
++    }
+   }
+ 
+   if (!_fetchRes.ok) {
+
++++ b/src/client/fetch-result-please.test.ts
+import { DetailedError, fetchRP } from './fetch-result-please'
+
+const json = { 'Content-Type': 'application/json' }
+
+describe('fetchRP non-OK JSON responses', () => {
+  it('parses valid JSON error body', async () => {
+    const err = await fetchRP(
+      new Response('{"error":"error"}', { status: 500, headers: json })
+    ).catch((e) => e)
+    expect(err).toBeInstanceOf(DetailedError)
+    expect(err.statusCode).toBe(500)
+    expect(err.detail.data).toEqual({ error: 'error' })
+  })
+
+  it('falls back to raw text for invalid JSON error body', async () => {
+    const err = await fetchRP(
+      new Response('<html>502 Bad Gateway</html>', { status: 502, headers: json })
+    ).catch((e) => e)
+    expect(err).toBeInstanceOf(DetailedError)
+    expect(err.statusCode).toBe(502)
+    expect(err.detail.data).toBe('<html>502 Bad Gateway</html>')
+  })
+
+  it('still parses OK JSON', async () => {
+    expect(await fetchRP(new Response('{"a":1}', { headers: json }))).toEqual({ a: 1 })
+  })
+})

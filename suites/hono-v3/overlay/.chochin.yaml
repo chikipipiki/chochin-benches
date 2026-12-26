@@ -1,0 +1,9 @@
+# chochin: architecture decision records kept in this repo.
+# Every setting is optional. Defaults: records=docs/chochin/adr, tags=docs/chochin/tags.yaml, marker=ADR.
+
+skip:
+  - runtime-tests/
+  - benchmarks/
+  - perf-measures/
+  - build/
+  - dist/

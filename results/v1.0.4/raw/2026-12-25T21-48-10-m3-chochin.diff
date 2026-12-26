@@ -1,0 +1,91 @@
+diff --git a/src/client/fetch-result-please.ts b/src/client/fetch-result-please.ts
+index ecd10c45..9e258f50 100644
+--- a/src/client/fetch-result-please.ts
++++ b/src/client/fetch-result-please.ts
+@@ -27,7 +27,16 @@ export async function fetchRP(fetchRes: Response | Promise<Response>): Promise<a
+ 
+   if (hasBody) {
+     const responseType = detectResponseType(_fetchRes)
+-    _fetchRes._data = await _fetchRes[responseType]()
++    if (responseType === 'json' && !_fetchRes.ok) {
++      const text = await _fetchRes.text()
++      try {
++        _fetchRes._data = JSON.parse(text)
++      } catch {
++        _fetchRes._data = text
++      }
++    } else {
++      _fetchRes._data = await _fetchRes[responseType]()
++    }
+   }
+ 
+   if (!_fetchRes.ok) {
+diff --git a/src/client/utils.test.ts b/src/client/utils.test.ts
+index bbc5ecb4..0e275e5b 100644
+--- a/src/client/utils.test.ts
++++ b/src/client/utils.test.ts
+@@ -4,6 +4,7 @@ import { Hono } from '../hono'
+ import type { Expect, Equal } from '../utils/types'
+ import { hc } from './client'
+ import {
++  DetailedError,
+   buildSearchParams,
+   deepMerge,
+   parseResponse,
+@@ -306,6 +307,10 @@ describe('parseResponse', async () => {
+     .get('/200-explicit', (c) => c.text('OK', 200))
+     .get('/404', (c) => c.text('404 Not Found', 404))
+     .get('/500', (c) => c.text('500 Internal Server Error', 500))
++    .get('/500-json', (c) => c.json({ error: 'error' }, 500))
++    .get('/502-invalid-json', (c) =>
++      c.body('<html>502 Bad Gateway</html>', 502, { 'Content-Type': 'application/json' })
++    )
+     .get('/raw', (c) => {
+       c.header('content-type', '')
+       return c.body('hello')
+@@ -355,6 +360,18 @@ describe('parseResponse', async () => {
+     http.get('http://localhost/500', () => {
+       return HttpResponse.text('500 Internal Server Error', { status: 500 })
+     }),
++    http.get('http://localhost/500-json', () => {
++      return HttpResponse.json({ error: 'error' }, { status: 500 })
++    }),
++    http.get('http://localhost/502-invalid-json', () => {
++      return new HttpResponse('<html>502 Bad Gateway</html>', {
++        status: 502,
++        statusText: 'Bad Gateway',
++        headers: {
++          'content-type': 'application/json',
++        },
++      })
++    }),
+     http.get('http://localhost/raw', () => {
+       return HttpResponse.text('hello', {
+         headers: {
+@@ -416,6 +433,26 @@ describe('parseResponse', async () => {
+     it('should throw error when the response is not ok', async () => {
+       await expect(parseResponse(client['404'].$get())).rejects.toThrowError('404 Not Found')
+     }),
++    it('should throw DetailedError with parsed json data for non-ok json response', async () => {
++      await expect(parseResponse(client['500-json'].$get())).rejects.toSatisfy((err: unknown) => {
++        expect(err).toBeInstanceOf(DetailedError)
++        const detailed = err as DetailedError
++        expect(detailed.statusCode).toBe(500)
++        expect(detailed.detail?.data).toEqual({ error: 'error' })
++        return true
++      })
++    }),
++    it('should throw DetailedError with raw text data for non-ok response with invalid json body', async () => {
++      await expect(parseResponse(client['502-invalid-json'].$get())).rejects.toSatisfy(
++        (err: unknown) => {
++          expect(err).toBeInstanceOf(DetailedError)
++          const detailed = err as DetailedError
++          expect(detailed.statusCode).toBe(502)
++          expect(detailed.detail?.data).toBe('<html>502 Bad Gateway</html>')
++          return true
++        }
++      )
++    }),
+     it('should parse as text for raw responses without content-type header', async () => {
+       const result = await parseResponse(client.raw.$get())
+       expect(result).toBe('hello')
