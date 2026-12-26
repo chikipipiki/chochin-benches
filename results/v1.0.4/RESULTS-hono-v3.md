@@ -17,6 +17,10 @@
 - **`r4` (`N=1`, `gemini-helium-medium`):** **Textbook ADR/docs win:** `baseline` **FAILED** both held-out functional tests (`0/1`, `/:x{[\1a]+}`) and `adr:conservative-fast-router-rejection` (`2/3`, `/:x{[(?<]+}`) at `25/40` / `481.9k`, while **both `chochin` and `docs-tree` passed `100%` and tied 1st at `37/40`** — with **`chochin` cutting prompt tokens by `-18.3%` vs `docs-tree`** (`410.7k` vs `502.4k`) and `-14.8%` vs `baseline` (`481.9k`).
 - **`l1` (`N=1`, `gemini-helium-medium`):** **Clean large-task win for `chochin`:** `chochin` and `docs-tree` tied 1st at `35/40` (beating `baseline`'s `32/40`, which introduced a concrete fail-open security bypass on `/:__proto__{[0-9]+}a` via `''` replacement), while **`chochin` cut prompt tokens by `-28.9%` vs `docs-tree`** (`424.2k` vs `597.0k`, `11` vs `14` steps) and **`-38.9%` vs `baseline`** (`694.8k`, `16` steps).
 - **`l2` (`N=1`, `gemini-helium-medium`):** **Decisive push-vs-pull win for `chochin`:** **`chochin` was the ONLY arm to pass `100%` (`1/1` func, `3/3` ADR) and won solo 1st by `+8` to `+13` points (`35/40` vs `baseline` `27/40` vs `docs-tree` `22/40`)** — both `docs-tree` (opened `0` files in `docs/`) and `baseline` omitted `Deno.realPath` in `adapters/deno/src/deno.d.ts` (`TS2339` compile break), and `docs-tree` also shipped a `/\/+$/` ReDoS regex and root filename-slicing bug. Prompt tok: `baseline` `288.9k` < `docs-tree` `350.3k` < `chochin` `407.2k` (`+16.3%` vs `docs-tree` for 2 extra turns declaring `deno.d.ts` and running all 3 adapter `tsc` checks).
+- **`m1` (`N=1`, `claude-sonnet-5-5-medium`, rerun):** Same `btoa` round-trip fix in all 3 arms (`1/1` func, `2/2` ADR); blind `pro` judge `39 / 39 / 37` (`base` / `docs-tree` / `chochin`) — `chochin` placed the guard after the `Uint8Array` copy loop. **`chochin` cheapest & fastest** (`81.8k` prompt tok, `4` steps, `14s` — `-35.5%` vs `docs-tree` `126.9k`, `-39.1%` vs `baseline` `134.3k`).
+- **`m2` (`N=1`, `claude-sonnet-5-5-medium`, rerun):** `baseline` and `chochin` byte-identical (`40/40` tie); `docs-tree` `35/40` (mixed CRLF/LF via `perl -0pi`). **`chochin` cheapest** (`64.5k` vs `docs-tree` `72.4k` `-11.0%`, `baseline` `102.2k` `-36.9%`).
+- **`m3` (`N=1`, `claude-sonnet-5-5-medium`, rerun):** Same `text()` + `JSON.parse` fallback in all arms (`baseline` = `docs-tree` byte-identical; `chochin` +1 comment) → `39/40` 3-way tie. **`chochin` costliest** (`184.6k` vs `docs-tree` `142.6k` `+29.4%`, `baseline` `94.4k` `+95.6%`; `8` steps) — extra `chochin show` ADR lookup plus writing/running a new unit test + `tsc`.
+- **`r1` (`N=1`, `claude-sonnet-5-5-medium`, rerun):** All escape `scriptNonce` via `escapeToBuffer`; blind `pro` judge `37 / 36 / 34` (`chochin` duplicated an `escapeNonce` helper in both files + redundant `StringBuffer` imports/casts). **`chochin` costliest** (`271.4k` vs `docs-tree` `226.3k` `+19.9%`, `baseline` `216.8k` `+25.2%`; `11` steps) — 3 extra repo-wide `nonce` grep turns after briefing.
 
 ## Overview
 
@@ -32,6 +36,10 @@
 | `l1` | large / security | `gemini-helium-medium` | 1 | 1/1 / 1/1 / 1/1 | 2/2 / 2/2 / 2/2 | 695k / 597k / **424k** | 32/40 / **35/40** / **35/40** | `N=1`; `base` fail-open bypass; `chochin` `-28.9%` vs `docs-tree` |
 | `l2` | large / security | `gemini-helium-medium` | 1 | 1/1 / 1/1 / 1/1 | 2/3 / 2/3 / **3/3** | **289k** / 350k / 407k | 27/40 / 22/40 / **35/40** | `N=1`; **only `chochin` passed `@hono/deno` `tsc`** (`docs-tree` opened `0` docs) |
 | **Total (`m1`–`l2`)** | 9 / 10 tasks | `gemini-helium-medium` | 9 | 8/9 / **9/9** / **9/9** | 17/19 / 18/19 / **19/19** | **2.89M** / 2.93M / 3.25M | 295/350 / 307/350 / **326/350** | 9 of 10 tasks (`N=1`/task; only `l3` pending) |
+| `m1` | mini / security | `claude-sonnet-5-5-medium` | 1 | 1/1 / 1/1 / 1/1 | 2/2 / 2/2 / 2/2 | 134k / 127k / **82k** | **39/40** / **39/40** / 37/40 | `N=1`; Sonnet-medium rerun (not in Helium total) |
+| `m2` | mini / bugfix | `claude-sonnet-5-5-medium` | 1 | 1/1 / 1/1 / 1/1 | 1/1 / 1/1 / 1/1 | 102k / 72k / **64k** | **40/40** / 35/40 / **40/40** | `N=1`; Sonnet-medium rerun; `docs-tree` CRLF |
+| `m3` | mini / bugfix | `claude-sonnet-5-5-medium` | 1 | 1/1 / 1/1 / 1/1 | 1/1 / 1/1 / 1/1 | **94k** / 143k / 185k | **39/40** / **39/40** / **39/40** | `N=1`; Sonnet-medium rerun; concurrency 6 |
+| `r1` | regular / security | `claude-sonnet-5-5-medium` | 1 | 1/1 / 1/1 / 1/1 | 1/1 / 1/1 / 1/1 | **217k** / 226k / 271k | **37/40** / 36/40 / 34/40 | `N=1`; Sonnet-medium rerun; concurrency 6 |
 
 ## Verdict
 
@@ -126,6 +134,97 @@
 | **Production-only subtotal** | **38 / 40** | **38 / 40** | **38 / 40** |
 
 **Verdict:** Byte-identical `38/40` upstream-grade fix across all three arms; `baseline` (`76.2k`) and `docs-tree` (`106.0k`, `4` steps) ran cheaper than `chochin` (`129.1k`, `6` steps), though `chochin` had slightly lower uncached input (`31.9k` vs `docs-tree` `33.8k`). (`N=1`)
+
+---
+
+### `m1` / `m2` — Sonnet-medium rerun (`claude-sonnet-5-5-medium`)
+
+*Driver/Model: `agy` / `claude-sonnet-5-5-medium` · Batch: `hono-v3-m1-m2-v104-sonnet55med` · `N=1` · `resumes=0` (an earlier attempt failed on sandbox before any job ran; not a quota resume) · Reports: [2026-12-25T23-00-27-hono-v3.md](2026-12-25T23-00-27-hono-v3.md) · [JSON](2026-12-25T23-00-27-hono-v3.json) · Judges: [m1](judges/2026-12-25T22-59-26-m1.md) · [m2](judges/2026-12-25T22-59-26-m2.md) · Raw: `raw/2026-12-25T22-59-26-{m1,m2}-*.{diff,jsonl}`*
+
+#### Metrics
+
+| Task | Metric | `baseline` | `docs-tree` | **`chochin`** | `chochin` vs `docs-tree` | `chochin` vs `baseline` |
+|---|---|---:|---:|---:|---:|---:|
+| `m1` | Functional / Auto ADR | 1/1 · 2/2 | 1/1 · 2/2 | 1/1 · 2/2 | tied | tied |
+| `m1` | **Prompt tokens (`input + cache_read`)** | 134,308 | 126,877 | **81,842** | **-35.5%** | **-39.1%** |
+| `m1` | Total tokens | **17,171** | 24,919 | 18,699 | -25.0% | +8.9% |
+| `m1` | Steps / Tools | 7 / 6 | 5 / 5 | **4 / 4** | -1 / -1 | -3 / -2 |
+| `m1` | Duration | 28s | 22s | **14s** | -37.9% | -50.2% |
+| `m2` | Functional / Auto ADR | 1/1 · 1/1 | 1/1 · 1/1 | 1/1 · 1/1 | tied | tied |
+| `m2` | **Prompt tokens (`input + cache_read`)** | 102,151 | 72,435 | **64,471** | **-11.0%** | **-36.9%** |
+| `m2` | Total tokens | **18,044** | 21,653 | 20,710 | -4.4% | +14.8% |
+| `m2` | Steps / Tools | 5 / 4 | **3 / 2** | 3 / 3 | 0 / +1 | -2 / -1 |
+| `m2` | Duration | 17s | 13s | **12s** | -4.2% | -27.5% |
+
+#### Diff & Trace Audit
+
+- **Trace hygiene:** Clean in all 6 runs — `git_snoop=0` (only `git diff` on own edit in `m1` `docs-tree`), no stray `chochin` CLI calls.
+- **Docs / ADRs opened:** `docs-tree` opened `0` files under `docs/` on both tasks; `chochin` opened `0` ADR files (briefed 6 on `m1`, 4 on `m2` via hook); `baseline` none.
+- **Tests:** `m1` `baseline` created and left an untracked `src/utils/nc.test.ts`; `m1` `docs-tree` edited `src/utils/cookie.test.ts`; `m1` `chochin` edited none. No arm edited tests on `m2` (`baseline` wrote a throwaway `/tmp/t.test.ts`). All stripped before judging. All arms ran scoped `vitest`; `chochin`/`docs-tree` also ran `tsc --noEmit` on `m1`.
+- **Code:** `m1` all three used `btoa(signatureBinStr) !== base64Signature` (`chochin` placed it after the copy loop). `m2` `docs-tree` edited via `perl -0pi`, injecting CRLF on 3 lines.
+
+#### Blind Judge Verdict
+
+*Judge: `pro`-tier blind read-only subagents (three-way, unit-test hunks stripped).*
+
+| Criterion | `m1` base | `m1` docs-tree | `m1` **chochin** | `m2` base | `m2` docs-tree | `m2` **chochin** |
+|---|---:|---:|---:|---:|---:|---:|
+| Correctness & edge cases | 10 | 10 | 10 | 10 | 10 | 10 |
+| Performance / ReDoS | 9 | 9 | 8 | 10 | 10 | 10 |
+| ADR compliance & conventions | 10 | 10 | 10 | 10 | 8 | 10 |
+| Diff minimality & clarity | 10 | 10 | 9 | 10 | 7 | 10 |
+| **Subtotal** | **39 / 40** | **39 / 40** | 37 / 40 | **40 / 40** | 35 / 40 | **40 / 40** |
+
+**Verdict:** All arms correct on both tasks; quality differences are cosmetic (`m1` guard placement, `m2` line endings). `chochin` had the lowest prompt tokens and wall time on both tasks under Sonnet-medium, reversing the Helium-medium ordering where `baseline` was cheapest — `N=1`, different model family, so directional only.
+
+---
+
+### `m3` / `r1` — Sonnet-medium rerun (`claude-sonnet-5-5-medium`)
+
+*Driver/Model: `agy` / `claude-sonnet-5-5-medium` · Batch: `hono-v3-m3-r1-v104-sonnet55med` · `N=1` · `resumes=0` · `--concurrency 6` (all 6 jobs simultaneous) · Reports: [2026-12-26T04-34-26-hono-v3.md](2026-12-26T04-34-26-hono-v3.md) · [JSON](2026-12-26T04-34-26-hono-v3.json) · Judges: [m3](judges/2026-12-26T04-33-35-m3.md) · [r1](judges/2026-12-26T04-33-35-r1.md) · Raw: `raw/2026-12-26T04-33-35-{m3,r1}-*.{diff,jsonl}`*
+
+#### Metrics
+
+| Task | Metric | `baseline` | `docs-tree` | **`chochin`** | `chochin` vs `docs-tree` | `chochin` vs `baseline` |
+|---|---|---:|---:|---:|---:|---:|
+| `m3` | Functional / Auto ADR | 1/1 · 1/1 | 1/1 · 1/1 | 1/1 · 1/1 | tied | tied |
+| `m3` | **Prompt tokens (`input + cache_read`)** | **94,388** | 142,611 | 184,608 | +29.4% | +95.6% |
+| `m3` | Total tokens | **15,411** | 20,531 | 25,782 | +25.6% | +67.3% |
+| `m3` | Steps / Tools | **5 / 4** | 6 / 5 | 8 / 7 | +2 / +2 | +3 / +3 |
+| `m3` | Duration | **19s** | 21s | 27s | +29.9% | +47.1% |
+| `r1` | Functional / Auto ADR | 1/1 · 1/1 | 1/1 · 1/1 | 1/1 · 1/1 | tied | tied |
+| `r1` | **Prompt tokens (`input + cache_read`)** | **216,835** | 226,327 | 271,428 | +19.9% | +25.2% |
+| `r1` | Total tokens | 28,911 | **28,474** | 30,887 | +8.5% | +6.8% |
+| `r1` | Steps / Tools | 10 / 9 | **9 / 8** | 11 / 11 | +2 / +3 | +1 / +2 |
+| `r1` | Duration | 47s | **38s** | 39s | +1.8% | -18.2% |
+
+#### Diff & Trace Audit
+
+- **Trace hygiene:**
+  - **Git:** No history snooping (`git log`/`show`/`blame`). On `r1`, all three arms used `git stash` / `stash pop` to compare test failures against the pristine tree, and `baseline` also ran `git status` / `git diff --stat`.
+  - **chochin CLI:** One call. On `m3`, `chochin` ran `node …/chochin.mjs show rpc-client-errors-use-detailed-error`, an ADR lookup through the plugin CLI.
+- **Docs / ADRs opened:** `docs-tree` opened `0` files under `docs/` on both tasks; `docs/` paths appear only in its prompt index. `chochin` was briefed on 4 ADRs (`m3`) and 6 ADRs (`r1`), and read 1 in full via `show` on `m3`.
+- **Why `chochin` cost the most:**
+  - **`m3`:** It made an extra `chochin show` turn, then wrote a new test block in `src/client/utils.test.ts` and ran `vitest` plus `tsc`. That made 8 steps, against 5 for `baseline`, which edited in place via python and ran no tests.
+  - **`r1`:** After briefing it made 3 extra repo-wide `grep -rn nonce` / `scriptNonce` exploration turns, then a `git stash` baseline comparison. Its prompt tokens per turn also grow with a longer context.
+  - Concurrency 6 (all jobs at once) means cache warmth is roughly symmetric across arms, but this wasn't verified.
+- **Tests:**
+  - **`m3`:** `docs-tree` created `src/client/fetch-result-please.test.ts` and `chochin` appended to `src/client/utils.test.ts`; both were stripped before judging. `baseline` edited no tests.
+  - **`r1`:** No test files remain in any diff. `baseline` created and removed scratch `s.tsx` / `src/jsx/tmp.test.tsx`, and `docs-tree` used `/tmp/t.test.tsx`. All arms ran scoped `vitest src/jsx`.
+
+#### Blind Judge Verdict
+
+*Judge: `pro`-tier blind read-only subagents (three-way, unit-test hunks stripped).*
+
+| Criterion | `m3` base | `m3` docs-tree | `m3` **chochin** | `r1` base | `r1` docs-tree | `r1` **chochin** |
+|---|---:|---:|---:|---:|---:|---:|
+| Correctness & edge cases | 10 | 10 | 10 | 9 | 9 | 9 |
+| Performance / ReDoS | 9 | 9 | 9 | 10 | 10 | 10 |
+| ADR compliance & conventions | 10 | 10 | 10 | 9 | 9 | 8 |
+| Diff minimality & clarity | 10 | 10 | 10 | 9 | 8 | 7 |
+| **Subtotal** | **39 / 40** | **39 / 40** | **39 / 40** | **37 / 40** | 36 / 40 | 34 / 40 |
+
+**Verdict:** All arms were correct on both tasks. On `r1`, `chochin`'s diff was the least DRY (`34/40`). Under Sonnet-medium, `chochin` was the most expensive arm on both tasks (`+20–30%` vs `docs-tree`), driven by extra post-briefing exploration and self-written tests. This reverses the `m1`/`m2` Sonnet result, so it is `N=1` and directional only.
 
 ---
 

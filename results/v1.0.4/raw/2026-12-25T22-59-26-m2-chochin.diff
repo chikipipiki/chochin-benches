@@ -1,0 +1,13 @@
+diff --git a/src/helper/proxy/index.ts b/src/helper/proxy/index.ts
+index 9c48bda3..59a89ce5 100644
+--- a/src/helper/proxy/index.ts
++++ b/src/helper/proxy/index.ts
+@@ -173,6 +173,8 @@ export const proxy: ProxyFetch = async (input, proxyInit) => {
+   req.headers.delete('transfer-encoding')
+   req.headers.delete('keep-alive')
+   req.headers.delete('accept-encoding')
++  req.headers.delete('expect')
++  req.headers.delete('connection')
+ 
+   const res = await (customFetch || fetch)(req)
+   const resHeaders = new Headers(res.headers)

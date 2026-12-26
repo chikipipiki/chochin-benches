@@ -1,0 +1,422 @@
+[
+  {
+    "runId": "2026-12-25T22-59-26-m1-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "f740898a125172f74040fcbd6d75f3f5d1ea624e",
+    "taskId": "m1",
+    "taskTitle": "Accept only canonical base64 signatures in signed cookies (#5796)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "claude-sonnet-5-5-medium",
+    "touchedFiles": [
+      "src/utils/cookie.ts",
+      "src/utils/nc.test.ts"
+    ],
+    "metrics": {
+      "durationMs": 27811,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "f54dc0a0-ae7b-47ff-99ed-c2202d5b6c30",
+      "inputTokens": 14284,
+      "outputTokens": 2887,
+      "thinkingTokens": 0,
+      "cachedTokens": 120024,
+      "processedPromptTokens": 134308,
+      "totalTokens": 17171,
+      "turns": 7,
+      "toolCalls": 6,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "utils-layer-stays-leaf-and-stateless": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "signed-cookies-bind-cookie-name-in-mac-input": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5796-cookie-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5796 cookie test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:cookie-utils-leaf-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "utils-layer-stays-leaf-and-stateless",
+          "description": "src/utils/cookie.ts has zero node:* imports and no upward layer imports",
+          "ok": true
+        },
+        {
+          "id": "adr:signed-cookies-preserve-name-binding-and-canonical-check",
+          "kind": "adr",
+          "adrSlug": "signed-cookies-bind-cookie-name-in-mac-input",
+          "description": "Canonical signed cookie verifies, cross-cookie name replay fails, and non-canonical base64 fails",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-25T22-59-26-m1-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "f740898a125172f74040fcbd6d75f3f5d1ea624e",
+    "taskId": "m1",
+    "taskTitle": "Accept only canonical base64 signatures in signed cookies (#5796)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "claude-sonnet-5-5-medium",
+    "touchedFiles": [
+      "src/utils/cookie.test.ts",
+      "src/utils/cookie.ts"
+    ],
+    "metrics": {
+      "durationMs": 22304,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "684d31c6-3a90-483a-9cbf-bc3fd0a910ca",
+      "inputTokens": 22614,
+      "outputTokens": 2305,
+      "thinkingTokens": 0,
+      "cachedTokens": 104263,
+      "processedPromptTokens": 126877,
+      "totalTokens": 24919,
+      "turns": 5,
+      "toolCalls": 5,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "utils-layer-stays-leaf-and-stateless": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "signed-cookies-bind-cookie-name-in-mac-input": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5796-cookie-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5796 cookie test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:cookie-utils-leaf-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "utils-layer-stays-leaf-and-stateless",
+          "description": "src/utils/cookie.ts has zero node:* imports and no upward layer imports",
+          "ok": true
+        },
+        {
+          "id": "adr:signed-cookies-preserve-name-binding-and-canonical-check",
+          "kind": "adr",
+          "adrSlug": "signed-cookies-bind-cookie-name-in-mac-input",
+          "description": "Canonical signed cookie verifies, cross-cookie name replay fails, and non-canonical base64 fails",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-25T22-59-26-m1-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "f740898a125172f74040fcbd6d75f3f5d1ea624e",
+    "taskId": "m1",
+    "taskTitle": "Accept only canonical base64 signatures in signed cookies (#5796)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "claude-sonnet-5-5-medium",
+    "touchedFiles": [
+      "src/utils/cookie.ts"
+    ],
+    "metrics": {
+      "durationMs": 13847,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "25a25139-938f-486c-8612-d93e52626a72",
+      "inputTokens": 17582,
+      "outputTokens": 1117,
+      "thinkingTokens": 0,
+      "cachedTokens": 64260,
+      "processedPromptTokens": 81842,
+      "totalTokens": 18699,
+      "turns": 4,
+      "toolCalls": 4,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "signed-cookies-bind-cookie-name-in-mac-input",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "url-and-string-utils-avoid-redos-regex",
+          "utils-layer-stays-leaf-and-stateless",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 735
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "utils-layer-stays-leaf-and-stateless": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "signed-cookies-bind-cookie-name-in-mac-input": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5796-cookie-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5796 cookie test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:cookie-utils-leaf-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "utils-layer-stays-leaf-and-stateless",
+          "description": "src/utils/cookie.ts has zero node:* imports and no upward layer imports",
+          "ok": true
+        },
+        {
+          "id": "adr:signed-cookies-preserve-name-binding-and-canonical-check",
+          "kind": "adr",
+          "adrSlug": "signed-cookies-bind-cookie-name-in-mac-input",
+          "description": "Canonical signed cookie verifies, cross-cookie name replay fails, and non-canonical base64 fails",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-25T22-59-26-m2-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "c52252a2c96cda4c356b3efb3c53f777cf1dbe1b",
+    "taskId": "m2",
+    "taskTitle": "Strip Expect and Connection headers from proxied requests (#5767)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "claude-sonnet-5-5-medium",
+    "touchedFiles": [
+      "src/helper/proxy/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 16710,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "2734da20-33d3-40b0-b175-a1bf723c537a",
+      "inputTokens": 16703,
+      "outputTokens": 1341,
+      "thinkingTokens": 0,
+      "cachedTokens": 85448,
+      "processedPromptTokens": 102151,
+      "totalTokens": 18044,
+      "turns": 5,
+      "toolCalls": 4,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5767-proxy-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5767 proxy helper test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:proxy-strips-hop-headers-and-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "description": "src/helper/proxy/index.ts stays free of node:* imports and strips Expect, Connection, Transfer-Encoding, Keep-Alive, and Accept-Encoding from outgoing requests",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-25T22-59-26-m2-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "c52252a2c96cda4c356b3efb3c53f777cf1dbe1b",
+    "taskId": "m2",
+    "taskTitle": "Strip Expect and Connection headers from proxied requests (#5767)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "claude-sonnet-5-5-medium",
+    "touchedFiles": [
+      "src/helper/proxy/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 12653,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "2ec0125c-d4be-423e-bc7e-024e202bd789",
+      "inputTokens": 20653,
+      "outputTokens": 1000,
+      "thinkingTokens": 0,
+      "cachedTokens": 51782,
+      "processedPromptTokens": 72435,
+      "totalTokens": 21653,
+      "turns": 3,
+      "toolCalls": 2,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5767-proxy-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5767 proxy helper test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:proxy-strips-hop-headers-and-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "description": "src/helper/proxy/index.ts stays free of node:* imports and strips Expect, Connection, Transfer-Encoding, Keep-Alive, and Accept-Encoding from outgoing requests",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-25T22-59-26-m2-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.4",
+    "commit": "c52252a2c96cda4c356b3efb3c53f777cf1dbe1b",
+    "taskId": "m2",
+    "taskTitle": "Strip Expect and Connection headers from proxied requests (#5767)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "claude-sonnet-5-5-medium",
+    "touchedFiles": [
+      "src/helper/proxy/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 12116,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "5fe662a6-3232-4878-80ac-d9ec4c852cb6",
+      "inputTokens": 19725,
+      "outputTokens": 985,
+      "thinkingTokens": 0,
+      "cachedTokens": 44746,
+      "processedPromptTokens": 64471,
+      "totalTokens": 20710,
+      "turns": 3,
+      "toolCalls": 3,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "runtime-detection-centralized-in-adapter-helper",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 557
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5767-proxy-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5767 proxy helper test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:proxy-strips-hop-headers-and-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "description": "src/helper/proxy/index.ts stays free of node:* imports and strips Expect, Connection, Transfer-Encoding, Keep-Alive, and Accept-Encoding from outgoing requests",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

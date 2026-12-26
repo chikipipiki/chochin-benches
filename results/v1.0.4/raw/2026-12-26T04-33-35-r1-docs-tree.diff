@@ -1,0 +1,55 @@
+diff --git a/src/jsx/components.ts b/src/jsx/components.ts
+index 2f4524da..79bcc2d7 100644
+--- a/src/jsx/components.ts
++++ b/src/jsx/components.ts
+@@ -1,6 +1,6 @@
+ import { raw } from '../helper/html'
+ import type { HtmlEscapedCallback, HtmlEscapedString } from '../utils/html'
+-import { HtmlEscapedCallbackPhase, resolveCallback } from '../utils/html'
++import { HtmlEscapedCallbackPhase, escapeToBuffer, resolveCallback } from '../utils/html'
+ import type { Child, FC, PropsWithChildren } from './'
+ import { jsx, Fragment, isUntrustedObject, renderChildren, renderUntrustedObject } from './base'
+ import { DOM_RENDERER } from './constants'
+@@ -63,7 +63,13 @@ export const ErrorBoundary: FC<
+     children = [children]
+   }
+ 
+-  const nonce = useContext(StreamingContext)?.scriptNonce
++  const rawNonce = useContext(StreamingContext)?.scriptNonce
++  let nonce: string | undefined
++  if (rawNonce) {
++    const buf = ['']
++    escapeToBuffer(String(rawNonce), buf)
++    nonce = buf[0]
++  }
+ 
+   let resume: ReturnType<typeof captureRenderContext> | undefined
+   const getResume = () => (resume ||= captureRenderContext())
+diff --git a/src/jsx/streaming.ts b/src/jsx/streaming.ts
+index 84d4f0a6..d169a030 100644
+--- a/src/jsx/streaming.ts
++++ b/src/jsx/streaming.ts
+@@ -4,7 +4,7 @@
+  */
+ 
+ import { raw } from '../helper/html'
+-import { HtmlEscapedCallbackPhase, resolveCallback } from '../utils/html'
++import { HtmlEscapedCallbackPhase, escapeToBuffer, resolveCallback } from '../utils/html'
+ import type { HtmlEscapedString } from '../utils/html'
+ import type { Child, FC, PropsWithChildren, Context as JSXContext } from './'
+ import { isUntrustedObject, JSXNode, renderChildren, renderUntrustedObject } from './base'
+@@ -56,7 +56,13 @@ export const Suspense: FC<PropsWithChildren<{ fallback: any }>> = async ({
+     children = [children]
+   }
+ 
+-  const nonce = useContext(StreamingContext)?.scriptNonce
++  const rawNonce = useContext(StreamingContext)?.scriptNonce
++  let nonce: string | undefined
++  if (rawNonce) {
++    const buf = ['']
++    escapeToBuffer(String(rawNonce), buf)
++    nonce = buf[0]
++  }
+ 
+   let resArray: HtmlEscapedString[] | Promise<HtmlEscapedString[]>[] = []
+ 
