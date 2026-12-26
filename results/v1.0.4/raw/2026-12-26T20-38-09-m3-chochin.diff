@@ -1,0 +1,23 @@
+diff --git a/src/client/fetch-result-please.ts b/src/client/fetch-result-please.ts
+index ecd10c45..a832722b 100644
+--- a/src/client/fetch-result-please.ts
++++ b/src/client/fetch-result-please.ts
+@@ -27,7 +27,17 @@ export async function fetchRP(fetchRes: Response | Promise<Response>): Promise<a
+ 
+   if (hasBody) {
+     const responseType = detectResponseType(_fetchRes)
+-    _fetchRes._data = await _fetchRes[responseType]()
++    if (responseType === 'json' && !_fetchRes.ok) {
++      // Error bodies may be mislabeled (e.g. proxy HTML); keep the raw text if not valid JSON
++      const text = await _fetchRes.text()
++      try {
++        _fetchRes._data = JSON.parse(text)
++      } catch {
++        _fetchRes._data = text
++      }
++    } else {
++      _fetchRes._data = await _fetchRes[responseType]()
++    }
+   }
+ 
+   if (!_fetchRes.ok) {
