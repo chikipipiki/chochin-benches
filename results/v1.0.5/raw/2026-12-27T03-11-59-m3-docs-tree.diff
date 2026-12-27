@@ -1,0 +1,68 @@
+diff --git a/src/client/fetch-result-please.ts b/src/client/fetch-result-please.ts
+index ecd10c45..85fe8c94 100644
+--- a/src/client/fetch-result-please.ts
++++ b/src/client/fetch-result-please.ts
+@@ -27,7 +27,16 @@ export async function fetchRP(fetchRes: Response | Promise<Response>): Promise<a
+ 
+   if (hasBody) {
+     const responseType = detectResponseType(_fetchRes)
+-    _fetchRes._data = await _fetchRes[responseType]()
++    if (!_fetchRes.ok && responseType === 'json') {
++      const text = await _fetchRes.text()
++      try {
++        _fetchRes._data = JSON.parse(text)
++      } catch {
++        _fetchRes._data = text
++      }
++    } else {
++      _fetchRes._data = await _fetchRes[responseType]()
++    }
+   }
+ 
+   if (!_fetchRes.ok) {
+diff --git a/src/client/utils.test.ts b/src/client/utils.test.ts
+index bbc5ecb4..a90efb3e 100644
+--- a/src/client/utils.test.ts
++++ b/src/client/utils.test.ts
+@@ -489,4 +489,41 @@ describe('parseResponse', async () => {
+     const result = await parseResponse(mockClientResponse.$get())
+     expect(result).toEqual({ message: 'test' })
+   })
++
++  it('should reject with DetailedError and parsed JSON data for non-ok JSON response', async () => {
++    const res = new Response(JSON.stringify({ error: 'error' }), {
++      status: 500,
++      statusText: 'Internal Server Error',
++      headers: { 'content-type': 'application/json' },
++    })
++
++    await expect(parseResponse(res as any)).rejects.toMatchObject({
++      name: 'DetailedError',
++      message: '500 Internal Server Error',
++      statusCode: 500,
++      detail: {
++        data: { error: 'error' },
++        statusText: 'Internal Server Error',
++      },
++    })
++  })
++
++  it('should reject with DetailedError and raw text data for non-ok invalid JSON response', async () => {
++    const body = '<html>502 Bad Gateway</html>'
++    const res = new Response(body, {
++      status: 502,
++      statusText: 'Bad Gateway',
++      headers: { 'content-type': 'application/json' },
++    })
++
++    await expect(parseResponse(res as any)).rejects.toMatchObject({
++      name: 'DetailedError',
++      message: '502 Bad Gateway',
++      statusCode: 502,
++      detail: {
++        data: body,
++        statusText: 'Bad Gateway',
++      },
++    })
++  })
+ })

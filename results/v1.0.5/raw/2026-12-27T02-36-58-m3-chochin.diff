@@ -1,0 +1,94 @@
+diff --git a/src/client/fetch-result-please.ts b/src/client/fetch-result-please.ts
+index ecd10c45..760d9b64 100644
+--- a/src/client/fetch-result-please.ts
++++ b/src/client/fetch-result-please.ts
+@@ -27,7 +27,16 @@ export async function fetchRP(fetchRes: Response | Promise<Response>): Promise<a
+ 
+   if (hasBody) {
+     const responseType = detectResponseType(_fetchRes)
+-    _fetchRes._data = await _fetchRes[responseType]()
++    if (!_fetchRes.ok && responseType === 'json') {
++      const rawText = await _fetchRes.text()
++      try {
++        _fetchRes._data = JSON.parse(rawText)
++      } catch {
++        _fetchRes._data = rawText
++      }
++    } else {
++      _fetchRes._data = await _fetchRes[responseType]()
++    }
+   }
+ 
+   if (!_fetchRes.ok) {
+diff --git a/src/client/utils.test.ts b/src/client/utils.test.ts
+index bbc5ecb4..0badc472 100644
+--- a/src/client/utils.test.ts
++++ b/src/client/utils.test.ts
+@@ -6,6 +6,7 @@ import { hc } from './client'
+ import {
+   buildSearchParams,
+   deepMerge,
++  DetailedError,
+   parseResponse,
+   mergePath,
+   removeIndexString,
+@@ -306,6 +307,10 @@ describe('parseResponse', async () => {
+     .get('/200-explicit', (c) => c.text('OK', 200))
+     .get('/404', (c) => c.text('404 Not Found', 404))
+     .get('/500', (c) => c.text('500 Internal Server Error', 500))
++    .get('/500-json', (c) => c.json({ error: 'error' }, 500))
++    .get('/502-invalid-json', (c) =>
++      c.body('<html>502 Bad Gateway</html>', 502, { 'Content-Type': 'application/json' })
++    )
+     .get('/raw', (c) => {
+       c.header('content-type', '')
+       return c.body('hello')
+@@ -355,6 +360,17 @@ describe('parseResponse', async () => {
+     http.get('http://localhost/500', () => {
+       return HttpResponse.text('500 Internal Server Error', { status: 500 })
+     }),
++    http.get('http://localhost/500-json', () => {
++      return HttpResponse.json({ error: 'error' }, { status: 500 })
++    }),
++    http.get('http://localhost/502-invalid-json', () => {
++      return HttpResponse.text('<html>502 Bad Gateway</html>', {
++        status: 502,
++        headers: {
++          'content-type': 'application/json',
++        },
++      })
++    }),
+     http.get('http://localhost/raw', () => {
+       return HttpResponse.text('hello', {
+         headers: {
+@@ -470,6 +486,30 @@ describe('parseResponse', async () => {
+     }),
+   ])
+ 
++  it('should throw DetailedError with parsed JSON data for non-OK JSON responses', async () => {
++    try {
++      await parseResponse(client['500-json'].$get())
++      expect.unreachable('Expected DetailedError to be thrown')
++    } catch (error) {
++      expect(error).toBeInstanceOf(DetailedError)
++      const detailedError = error as DetailedError
++      expect(detailedError.statusCode).toBe(500)
++      expect(detailedError.detail.data).toEqual({ error: 'error' })
++    }
++  })
++
++  it('should throw DetailedError with raw text body for non-OK responses with invalid JSON', async () => {
++    try {
++      await parseResponse(client['502-invalid-json'].$get())
++      expect.unreachable('Expected DetailedError to be thrown')
++    } catch (error) {
++      expect(error).toBeInstanceOf(DetailedError)
++      const detailedError = error as DetailedError
++      expect(detailedError.statusCode).toBe(502)
++      expect(detailedError.detail.data).toBe('<html>502 Bad Gateway</html>')
++    }
++  })
++
+   it('should parse json response with _bodyInit when body is undefined', async () => {
+     const mockFetch = vi.fn().mockResolvedValue({
+       ok: true,

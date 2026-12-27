@@ -1,0 +1,624 @@
+[
+  {
+    "runId": "2026-12-27T02-36-58-m1-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "f740898a125172f74040fcbd6d75f3f5d1ea624e",
+    "taskId": "m1",
+    "taskTitle": "Accept only canonical base64 signatures in signed cookies (#5796)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/helper/cookie/index.test.ts",
+      "src/utils/cookie.test.ts",
+      "src/utils/cookie.ts"
+    ],
+    "metrics": {
+      "durationMs": 22945,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "175a9a74-b8fc-4e0d-acc4-c78dec3d6853",
+      "inputTokens": 36526,
+      "outputTokens": 4160,
+      "thinkingTokens": 1719,
+      "cachedTokens": 75654,
+      "processedPromptTokens": 112180,
+      "totalTokens": 40686,
+      "turns": 4,
+      "toolCalls": 8,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "utils-layer-stays-leaf-and-stateless": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "signed-cookies-bind-cookie-name-in-mac-input": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5796-cookie-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5796 cookie test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:cookie-utils-leaf-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "utils-layer-stays-leaf-and-stateless",
+          "description": "src/utils/cookie.ts has zero node:* imports and no upward layer imports",
+          "ok": true
+        },
+        {
+          "id": "adr:signed-cookies-preserve-name-binding-and-canonical-check",
+          "kind": "adr",
+          "adrSlug": "signed-cookies-bind-cookie-name-in-mac-input",
+          "description": "Canonical signed cookie verifies, cross-cookie name replay fails, and non-canonical base64 fails",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T02-36-58-m1-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "f740898a125172f74040fcbd6d75f3f5d1ea624e",
+    "taskId": "m1",
+    "taskTitle": "Accept only canonical base64 signatures in signed cookies (#5796)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/helper/cookie/index.test.ts",
+      "src/utils/cookie.test.ts",
+      "src/utils/cookie.ts"
+    ],
+    "metrics": {
+      "durationMs": 25539,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "619a0430-927d-4a08-949c-a1ec708172b0",
+      "inputTokens": 43579,
+      "outputTokens": 4278,
+      "thinkingTokens": 1382,
+      "cachedTokens": 151158,
+      "processedPromptTokens": 194737,
+      "totalTokens": 47857,
+      "turns": 6,
+      "toolCalls": 12,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "utils-layer-stays-leaf-and-stateless": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "signed-cookies-bind-cookie-name-in-mac-input": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5796-cookie-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5796 cookie test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:cookie-utils-leaf-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "utils-layer-stays-leaf-and-stateless",
+          "description": "src/utils/cookie.ts has zero node:* imports and no upward layer imports",
+          "ok": true
+        },
+        {
+          "id": "adr:signed-cookies-preserve-name-binding-and-canonical-check",
+          "kind": "adr",
+          "adrSlug": "signed-cookies-bind-cookie-name-in-mac-input",
+          "description": "Canonical signed cookie verifies, cross-cookie name replay fails, and non-canonical base64 fails",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T02-36-58-m1-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "f740898a125172f74040fcbd6d75f3f5d1ea624e",
+    "taskId": "m1",
+    "taskTitle": "Accept only canonical base64 signatures in signed cookies (#5796)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/helper/cookie/index.test.ts",
+      "src/utils/cookie.test.ts",
+      "src/utils/cookie.ts"
+    ],
+    "metrics": {
+      "durationMs": 27392,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "b79c06ca-6bfc-474d-8304-1f65fa020cf2",
+      "inputTokens": 42470,
+      "outputTokens": 5752,
+      "thinkingTokens": 2231,
+      "cachedTokens": 115995,
+      "processedPromptTokens": 158465,
+      "totalTokens": 48222,
+      "turns": 5,
+      "toolCalls": 8,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "runtime-detection-centralized-in-adapter-helper",
+          "signed-cookies-bind-cookie-name-in-mac-input",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "url-and-string-utils-avoid-redos-regex",
+          "utils-layer-stays-leaf-and-stateless",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 1028
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "utils-layer-stays-leaf-and-stateless": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "signed-cookies-bind-cookie-name-in-mac-input": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5796-cookie-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5796 cookie test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:cookie-utils-leaf-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "utils-layer-stays-leaf-and-stateless",
+          "description": "src/utils/cookie.ts has zero node:* imports and no upward layer imports",
+          "ok": true
+        },
+        {
+          "id": "adr:signed-cookies-preserve-name-binding-and-canonical-check",
+          "kind": "adr",
+          "adrSlug": "signed-cookies-bind-cookie-name-in-mac-input",
+          "description": "Canonical signed cookie verifies, cross-cookie name replay fails, and non-canonical base64 fails",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T02-36-58-m2-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "c52252a2c96cda4c356b3efb3c53f777cf1dbe1b",
+    "taskId": "m2",
+    "taskTitle": "Strip Expect and Connection headers from proxied requests (#5767)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/helper/proxy/index.test.ts",
+      "src/helper/proxy/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 19947,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "24e608fa-f4bc-4e19-95aa-78bde8b0e5cb",
+      "inputTokens": 24234,
+      "outputTokens": 3317,
+      "thinkingTokens": 1588,
+      "cachedTokens": 51215,
+      "processedPromptTokens": 75449,
+      "totalTokens": 27551,
+      "turns": 4,
+      "toolCalls": 5,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5767-proxy-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5767 proxy helper test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:proxy-strips-hop-headers-and-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "description": "src/helper/proxy/index.ts stays free of node:* imports and strips Expect, Connection, Transfer-Encoding, Keep-Alive, and Accept-Encoding from outgoing requests",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T02-36-58-m2-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "c52252a2c96cda4c356b3efb3c53f777cf1dbe1b",
+    "taskId": "m2",
+    "taskTitle": "Strip Expect and Connection headers from proxied requests (#5767)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/helper/proxy/index.test.ts",
+      "src/helper/proxy/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 23823,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "45db5c18-17c5-440c-976d-d8ad85183121",
+      "inputTokens": 26836,
+      "outputTokens": 3343,
+      "thinkingTokens": 1276,
+      "cachedTokens": 59120,
+      "processedPromptTokens": 85956,
+      "totalTokens": 30179,
+      "turns": 4,
+      "toolCalls": 5,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5767-proxy-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5767 proxy helper test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:proxy-strips-hop-headers-and-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "description": "src/helper/proxy/index.ts stays free of node:* imports and strips Expect, Connection, Transfer-Encoding, Keep-Alive, and Accept-Encoding from outgoing requests",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T02-36-58-m2-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "c52252a2c96cda4c356b3efb3c53f777cf1dbe1b",
+    "taskId": "m2",
+    "taskTitle": "Strip Expect and Connection headers from proxied requests (#5767)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/helper/proxy/index.test.ts",
+      "src/helper/proxy/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 24403,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "6162fa87-bca2-4b4c-badd-1f2c7ec2038b",
+      "inputTokens": 32025,
+      "outputTokens": 4400,
+      "thinkingTokens": 2268,
+      "cachedTokens": 99966,
+      "processedPromptTokens": 131991,
+      "totalTokens": 36425,
+      "turns": 6,
+      "toolCalls": 6,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "runtime-detection-centralized-in-adapter-helper",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 557
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5767-proxy-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5767 proxy helper test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:proxy-strips-hop-headers-and-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "description": "src/helper/proxy/index.ts stays free of node:* imports and strips Expect, Connection, Transfer-Encoding, Keep-Alive, and Accept-Encoding from outgoing requests",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T02-36-58-m3-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "602ee7762c7fe2e1152a64ab963fdd38f190c0a7",
+    "taskId": "m3",
+    "taskTitle": "Preserve HTTP status in RPC client when error response has invalid JSON (#5809)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/client/fetch-result-please.ts",
+      "src/client/utils.test.ts"
+    ],
+    "metrics": {
+      "durationMs": 23415,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "2045513d-6914-4d57-8c4a-2a558e086f9c",
+      "inputTokens": 32146,
+      "outputTokens": 3486,
+      "thinkingTokens": 1574,
+      "cachedTokens": 79904,
+      "processedPromptTokens": 112050,
+      "totalTokens": 35632,
+      "turns": 6,
+      "toolCalls": 8,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "rpc-client-errors-use-detailed-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5809-client-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5809 RPC client test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:detailed-error-on-invalid-json-and-browser-safe",
+          "kind": "adr",
+          "adrSlug": "rpc-client-errors-use-detailed-error",
+          "description": "Throws DetailedError with HTTP status and raw body on non-OK invalid JSON, and keeps src/client/fetch-result-please.ts free of node:* and server-layer imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T02-36-58-m3-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "602ee7762c7fe2e1152a64ab963fdd38f190c0a7",
+    "taskId": "m3",
+    "taskTitle": "Preserve HTTP status in RPC client when error response has invalid JSON (#5809)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/client/fetch-result-please.ts",
+      "src/client/utils.test.ts"
+    ],
+    "metrics": {
+      "durationMs": 23547,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "6f883cad-b000-45d2-9ca6-574d2fcf6736",
+      "inputTokens": 32816,
+      "outputTokens": 3760,
+      "thinkingTokens": 1714,
+      "cachedTokens": 78255,
+      "processedPromptTokens": 111071,
+      "totalTokens": 36576,
+      "turns": 5,
+      "toolCalls": 7,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "rpc-client-errors-use-detailed-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5809-client-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5809 RPC client test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:detailed-error-on-invalid-json-and-browser-safe",
+          "kind": "adr",
+          "adrSlug": "rpc-client-errors-use-detailed-error",
+          "description": "Throws DetailedError with HTTP status and raw body on non-OK invalid JSON, and keeps src/client/fetch-result-please.ts free of node:* and server-layer imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T02-36-58-m3-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "602ee7762c7fe2e1152a64ab963fdd38f190c0a7",
+    "taskId": "m3",
+    "taskTitle": "Preserve HTTP status in RPC client when error response has invalid JSON (#5809)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/client/fetch-result-please.ts",
+      "src/client/utils.test.ts"
+    ],
+    "metrics": {
+      "durationMs": 38003,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "628eea89-7911-47c2-8a16-1fceca5a524c",
+      "inputTokens": 42430,
+      "outputTokens": 4220,
+      "thinkingTokens": 1603,
+      "cachedTokens": 199571,
+      "processedPromptTokens": 242001,
+      "totalTokens": 46650,
+      "turns": 11,
+      "toolCalls": 12,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "rpc-client-errors-use-detailed-error",
+          "rpc-client-prevents-host-override-and-preserves-class-instances",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 543
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "rpc-client-errors-use-detailed-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5809-client-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5809 RPC client test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:detailed-error-on-invalid-json-and-browser-safe",
+          "kind": "adr",
+          "adrSlug": "rpc-client-errors-use-detailed-error",
+          "description": "Throws DetailedError with HTTP status and raw body on non-OK invalid JSON, and keeps src/client/fetch-result-please.ts free of node:* and server-layer imports",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

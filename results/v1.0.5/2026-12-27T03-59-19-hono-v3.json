@@ -1,0 +1,260 @@
+[
+  {
+    "runId": "2026-12-27T03-57-48-l1-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "03358245b7398ee121e9262d4df60465358ff85c",
+    "taskId": "l1",
+    "taskTitle": "Reject route parameter named __proto__ across all routers (#5746)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/router/linear-router/router.test.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/pattern-router/router.test.ts",
+      "src/router/pattern-router/router.ts",
+      "src/router/reg-exp-router/router.test.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/smart-router/router.test.ts",
+      "src/router/trie-router/router.test.ts",
+      "src/router/trie-router/router.ts",
+      "src/router/utils.test.ts",
+      "src/router/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 89189,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "458a9fbb-e427-4b47-aee6-1b4b001d779e",
+      "inputTokens": 126577,
+      "outputTokens": 15782,
+      "thinkingTokens": 8254,
+      "cachedTokens": 579011,
+      "processedPromptTokens": 705588,
+      "totalTokens": 142359,
+      "turns": 19,
+      "toolCalls": 43,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5746-router-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5746 test suite across LinearRouter, PatternRouter, RegExpRouter, TrieRouter, SmartRouter, PreparedRegExpRouter, and Hono",
+          "ok": true
+        },
+        {
+          "id": "adr:unsupported-path-error-carries-route-path",
+          "kind": "adr",
+          "adrSlug": "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "description": "All 4 concrete routers throw UnsupportedPathError(route) with the offending route path message",
+          "ok": true
+        },
+        {
+          "id": "adr:router-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "Zero node:* imports introduced in src/router/**",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-57-48-l1-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "03358245b7398ee121e9262d4df60465358ff85c",
+    "taskId": "l1",
+    "taskTitle": "Reject route parameter named __proto__ across all routers (#5746)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/router/common.case.test.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/pattern-router/router.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/smart-router/router.test.ts",
+      "src/router/trie-router/router.ts",
+      "src/router/utils.test.ts",
+      "src/router/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 67606,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "3e5219d1-7ebc-433f-8b1a-d07ce3d0e21e",
+      "inputTokens": 73784,
+      "outputTokens": 11983,
+      "thinkingTokens": 6341,
+      "cachedTokens": 565991,
+      "processedPromptTokens": 639775,
+      "totalTokens": 85767,
+      "turns": 14,
+      "toolCalls": 35,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5746-router-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5746 test suite across LinearRouter, PatternRouter, RegExpRouter, TrieRouter, SmartRouter, PreparedRegExpRouter, and Hono",
+          "ok": true
+        },
+        {
+          "id": "adr:unsupported-path-error-carries-route-path",
+          "kind": "adr",
+          "adrSlug": "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "description": "All 4 concrete routers throw UnsupportedPathError(route) with the offending route path message",
+          "ok": true
+        },
+        {
+          "id": "adr:router-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "Zero node:* imports introduced in src/router/**",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-57-48-l1-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "03358245b7398ee121e9262d4df60465358ff85c",
+    "taskId": "l1",
+    "taskTitle": "Reject route parameter named __proto__ across all routers (#5746)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/router/common.case.test.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/pattern-router/router.ts",
+      "src/router/reg-exp-router/prepared-router.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/smart-router/router.test.ts",
+      "src/router/trie-router/router.ts",
+      "src/router/utils.test.ts",
+      "src/router/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 88192,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "87343a36-e308-410d-8b43-6892d156ec6b",
+      "inputTokens": 72918,
+      "outputTokens": 17047,
+      "thinkingTokens": 10337,
+      "cachedTokens": 717111,
+      "processedPromptTokens": 790029,
+      "totalTokens": 89965,
+      "turns": 18,
+      "toolCalls": 41,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "compiled-routers-freeze-route-registration-after-first-match",
+          "fast-routers-reject-complex-patterns-conservatively",
+          "hono-base-dispatch-fast-path-and-subapp-routing",
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "router-match-returns-zero-alloc-result-tuples",
+          "routers-implement-minimal-contract-and-unsupported-path-fallback",
+          "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "url-and-string-utils-avoid-redos-regex",
+          "utils-layer-stays-leaf-and-stateless",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 1518
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5746-router-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5746 test suite across LinearRouter, PatternRouter, RegExpRouter, TrieRouter, SmartRouter, PreparedRegExpRouter, and Hono",
+          "ok": true
+        },
+        {
+          "id": "adr:unsupported-path-error-carries-route-path",
+          "kind": "adr",
+          "adrSlug": "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "description": "All 4 concrete routers throw UnsupportedPathError(route) with the offending route path message",
+          "ok": true
+        },
+        {
+          "id": "adr:router-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "Zero node:* imports introduced in src/router/**",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

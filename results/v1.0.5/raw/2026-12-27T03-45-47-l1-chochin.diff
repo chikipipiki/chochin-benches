@@ -1,0 +1,333 @@
+diff --git a/src/hono.test.ts b/src/hono.test.ts
+index b887321c..535ddc64 100644
+--- a/src/hono.test.ts
++++ b/src/hono.test.ts
+@@ -3685,3 +3685,19 @@ describe('A regex parameter that has a named group', () => {
+     expect(await res.text()).toBe('123')
+   })
+ })
++
++describe('Reserved __proto__ route parameter', () => {
++  it.each([
++    ['/:__proto__', '/value'],
++    ['/:a/:__proto__', '/foo/bar'],
++    ['/:__proto__{[0-9]+}', '/123'],
++    ['/a/:__proto__?', '/a/value'],
++    ['/:__proto__.json', '/value.json'],
++  ])('Should fail dispatching %s without invoking the handler', async (route, path) => {
++    const app = new Hono()
++    const handler = vi.fn((c) => c.text('ok'))
++    app.get(route, handler)
++    expect(() => app.request(path)).toThrowError()
++    expect(handler).not.toHaveBeenCalled()
++  })
++})
+diff --git a/src/router/common.case.test.ts b/src/router/common.case.test.ts
+index f45be8df..396bbab3 100644
+--- a/src/router/common.case.test.ts
++++ b/src/router/common.case.test.ts
+@@ -1,5 +1,6 @@
+ import type { RunnerTestSuite } from 'vitest'
+ import type { ParamIndexMap, Params, Router } from '../router'
++import { UnsupportedPathError } from '../router'
+ 
+ const getSuiteHierarchy = (suite?: RunnerTestSuite) => {
+   const res: RunnerTestSuite[] = []
+@@ -1660,5 +1661,29 @@ export const runTest = ({
+         expect(res[0].handler).toBe('all')
+       })
+     })
++
++    describe('Reserved __proto__ parameter', () => {
++      it.each([
++        '/:__proto__',
++        '/:a/:__proto__',
++        '/:__proto__{[0-9]+}',
++        '/a/:__proto__?',
++        '/:__proto__.json',
++      ])('Should reject %s with UnsupportedPathError', (route) => {
++        expect(() => router.add('GET', route, 'handler')).toThrowError(
++          new UnsupportedPathError(route)
++        )
++      })
++
++      it.each([
++        ['/__proto__', '/__proto__'],
++        ['/:__proto__foo', '/bar'],
++      ])('Should still match non-__proto__ route %s', (route, path) => {
++        router.add('GET', route, 'ok')
++        const res = match('GET', path)
++        expect(res.length).toBe(1)
++        expect(res[0].handler).toBe('ok')
++      })
++    })
+   })
+ }
+diff --git a/src/router/linear-router/router.ts b/src/router/linear-router/router.ts
+index 37c766ca..d1f5681b 100644
+--- a/src/router/linear-router/router.ts
++++ b/src/router/linear-router/router.ts
+@@ -1,6 +1,6 @@
+ import type { Params, Result, Router } from '../../router'
+ import { METHOD_NAME_ALL, UnsupportedPathError } from '../../router'
+-import { checkOptionalParameter } from '../utils'
++import { checkOptionalParameter, hasProtoParam } from '../utils'
+ 
+ type RegExpMatchArrayWithIndices = RegExpMatchArray & { indices: [number, number][] }
+ 
+@@ -13,6 +13,9 @@ export class LinearRouter<T> implements Router<T> {
+   #routes: [string, string, T][] = []
+ 
+   add(method: string, path: string, handler: T) {
++    if (hasProtoParam(path)) {
++      throw new UnsupportedPathError(path)
++    }
+     const starIndex = path.indexOf('*')
+     if (
+       starIndex !== -1 &&
+diff --git a/src/router/pattern-router/router.ts b/src/router/pattern-router/router.ts
+index d259f535..51cfdd61 100644
+--- a/src/router/pattern-router/router.ts
++++ b/src/router/pattern-router/router.ts
+@@ -1,5 +1,6 @@
+ import type { Params, Result, Router } from '../../router'
+ import { METHOD_NAME_ALL, UnsupportedPathError } from '../../router'
++import { hasProtoParam } from '../utils'
+ 
+ type Route<T> = [RegExp, string, T] // [pattern, method, handler]
+ 
+@@ -10,6 +11,9 @@ export class PatternRouter<T> implements Router<T> {
+   #routes: Route<T>[] = []
+ 
+   add(method: string, path: string, handler: T) {
++    if (hasProtoParam(path)) {
++      throw new UnsupportedPathError(path)
++    }
+     const routePath = path
+     const suffix = path.endsWith('/*')
+       ? '(?:$|/)'
+diff --git a/src/router/reg-exp-router/prepared-router.test.ts b/src/router/reg-exp-router/prepared-router.test.ts
+index b3453b00..d6056000 100644
+--- a/src/router/reg-exp-router/prepared-router.test.ts
++++ b/src/router/reg-exp-router/prepared-router.test.ts
+@@ -1,4 +1,4 @@
+-import { METHOD_NAME_ALL } from '../../router'
++import { METHOD_NAME_ALL, UnsupportedPathError } from '../../router'
+ import { runTest } from '../common.case.test'
+ import { buildInitParams, serializeInitParams, PreparedRegExpRouter } from './prepared-router'
+ 
+@@ -21,6 +21,16 @@ describe('PreparedRegExpRouter', async () => {
+           'This route can not be added with `:label` to PreparedRegExpRouter. This is ambiguous',
+         tests: ['Including slashes > GET /js/main.js'],
+       },
++      {
++        reason: 'PreparedRegExpRouterBuilder defers buildInitParams() until match()',
++        tests: [
++          'Reserved __proto__ parameter > Should reject /:__proto__ with UnsupportedPathError',
++          'Reserved __proto__ parameter > Should reject /:a/:__proto__ with UnsupportedPathError',
++          'Reserved __proto__ parameter > Should reject /:__proto__{[0-9]+} with UnsupportedPathError',
++          'Reserved __proto__ parameter > Should reject /a/:__proto__? with UnsupportedPathError',
++          'Reserved __proto__ parameter > Should reject /:__proto__.json with UnsupportedPathError',
++        ],
++      },
+     ],
+     newRouter: <T>() => {
+       let router: PreparedRegExpRouter<T>
+@@ -84,6 +94,18 @@ describe('PreparedRegExpRouter', async () => {
+       const router = new PreparedRegExpRouter(...params)
+       expect(() => router.add('GET', '/unknown', 'get hello')).toThrowError()
+     })
++
++    it.each([
++      '/:__proto__',
++      '/:a/:__proto__',
++      '/:__proto__{[0-9]+}',
++      '/a/:__proto__?',
++      '/:__proto__.json',
++    ])('should reject %s in buildInitParams with UnsupportedPathError', (route) => {
++      expect(() => buildInitParams({ paths: [route] })).toThrowError(
++        new UnsupportedPathError(route)
++      )
++    })
+   })
+ })
+ 
+diff --git a/src/router/reg-exp-router/router.ts b/src/router/reg-exp-router/router.ts
+index fc86759b..8cbf2be0 100644
+--- a/src/router/reg-exp-router/router.ts
++++ b/src/router/reg-exp-router/router.ts
+@@ -4,7 +4,7 @@ import {
+   METHOD_NAME_ALL,
+   UnsupportedPathError,
+ } from '../../router'
+-import { checkOptionalParameter, createNullObject } from '../utils'
++import { checkOptionalParameter, createNullObject, hasProtoParam } from '../utils'
+ import type { HandlerData, StaticMap, Matcher, MatcherMap } from './matcher'
+ import { match, emptyParam } from './matcher'
+ import {
+@@ -61,6 +61,9 @@ export class RegExpRouter<T> implements Router<T> {
+     if (!handlers) {
+       throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT)
+     }
++    if (hasProtoParam(path)) {
++      throw new UnsupportedPathError(path)
++    }
+ 
+     const tries = this.#tries!
+     if (!handlers[method]) {
+diff --git a/src/router/smart-router/router.test.ts b/src/router/smart-router/router.test.ts
+index ef7885ec..6f62a781 100644
+--- a/src/router/smart-router/router.test.ts
++++ b/src/router/smart-router/router.test.ts
+@@ -5,9 +5,35 @@ import { SmartRouter } from './router'
+ 
+ describe('SmartRouter', () => {
+   runTest({
++    skip: [
++      {
++        reason: 'SmartRouter defers route registration errors until match()',
++        tests: [
++          'Reserved __proto__ parameter > Should reject /:a/:__proto__ with UnsupportedPathError',
++          'Reserved __proto__ parameter > Should reject /:__proto__ with UnsupportedPathError',
++          'Reserved __proto__ parameter > Should reject /:__proto__{[0-9]+} with UnsupportedPathError',
++          'Reserved __proto__ parameter > Should reject /a/:__proto__? with UnsupportedPathError',
++          'Reserved __proto__ parameter > Should reject /:__proto__.json with UnsupportedPathError',
++        ],
++      },
++    ],
+     newRouter: () =>
+       new SmartRouter({
+         routers: [new RegExpRouter(), new TrieRouter()],
+       }),
+   })
++
++  it.each([
++    '/:__proto__',
++    '/:a/:__proto__',
++    '/:__proto__{[0-9]+}',
++    '/a/:__proto__?',
++    '/:__proto__.json',
++  ])('Should fail matching when %s is registered', (route) => {
++    const router = new SmartRouter<string>({
++      routers: [new RegExpRouter(), new TrieRouter()],
++    })
++    router.add('GET', route, 'handler')
++    expect(() => router.match('GET', '/test')).toThrowError('Fatal error')
++  })
+ })
+diff --git a/src/router/trie-router/router.ts b/src/router/trie-router/router.ts
+index ab752886..b3a36f48 100644
+--- a/src/router/trie-router/router.ts
++++ b/src/router/trie-router/router.ts
+@@ -1,5 +1,6 @@
+ import type { Result, Router } from '../../router'
+-import { checkOptionalParameter } from '../utils'
++import { UnsupportedPathError } from '../../router'
++import { checkOptionalParameter, hasProtoParam } from '../utils'
+ import { Node } from './node'
+ 
+ export class TrieRouter<T> implements Router<T> {
+@@ -7,6 +8,9 @@ export class TrieRouter<T> implements Router<T> {
+   #node: Node<T> = new Node()
+ 
+   add(method: string, path: string, handler: T) {
++    if (hasProtoParam(path)) {
++      throw new UnsupportedPathError(path)
++    }
+     for (const result of checkOptionalParameter(path) || [path]) {
+       this.#node.insert(method, result, handler)
+     }
+diff --git a/src/router/utils.test.ts b/src/router/utils.test.ts
+index 566d493d..286d3d1a 100644
+--- a/src/router/utils.test.ts
++++ b/src/router/utils.test.ts
+@@ -1,5 +1,5 @@
+ import { UnsupportedPathError } from '../router'
+-import { checkOptionalParameter } from './utils'
++import { checkOptionalParameter, hasProtoParam } from './utils'
+ 
+ describe('checkOptionalParameter', () => {
+   it('Should throw an error for an optional parameter right after a wildcard', () => {
+@@ -42,3 +42,33 @@ describe('checkOptionalParameter', () => {
+     expect(checkOptionalParameter('/api/:id{[0-9]?}?')).toEqual(['/api', '/api/:id{[0-9]?}'])
+   })
+ })
++
++describe('hasProtoParam', () => {
++  it.each([
++    '/:__proto__',
++    '/:a/:__proto__',
++    '/:__proto__{[0-9]+}',
++    '/a/:__proto__?',
++    '/:__proto__.json',
++    '/:__proto__/*',
++    '/:__proto__/',
++    '/:__proto__-id',
++    ':__proto__',
++    '/a/:b{x}/c/:__proto__.json',
++    '/api/:__proto__?/:id?',
++  ])('Should return true for %s', (path) => {
++    expect(hasProtoParam(path)).toBe(true)
++  })
++
++  it.each([
++    '/__proto__',
++    '/__proto__/:id',
++    '/:__proto__foo',
++    '/:foo__proto__',
++    '/a/:id{foo:__proto__}',
++    '/a/:id{:__proto__}',
++    '/users/:id',
++  ])('Should return false for %s', (path) => {
++    expect(hasProtoParam(path)).toBe(false)
++  })
++})
+diff --git a/src/router/utils.ts b/src/router/utils.ts
+index f3b441f7..def6e37f 100644
+--- a/src/router/utils.ts
++++ b/src/router/utils.ts
+@@ -2,6 +2,44 @@ import { UnsupportedPathError } from '../router'
+ 
+ export const createNullObject = () => Object.create(null)
+ 
++/**
++ * Returns true if the route path contains a parameter named `__proto__`
++ * (outside regex `{...}` constraints), including when followed by a regex
++ * pattern, optional marker, or non-word suffix such as `.json`.
++ */
++export const hasProtoParam = (path: string): boolean => {
++  let i = path.indexOf(':__proto__')
++  while (i !== -1) {
++    const next = path.charCodeAt(i + 10)
++    const isBoundary =
++      Number.isNaN(next) ||
++      !(
++        (next >= 48 && next <= 57) || // 0-9
++        (next >= 65 && next <= 90) || // A-Z
++        (next >= 97 && next <= 122) || // a-z
++        next === 95 // _
++      )
++    if (isBoundary && (i === 0 || path.charCodeAt(i - 1) === 47)) {
++      let braceDepth = 0
++      for (let j = 0; j < i; j++) {
++        const c = path.charCodeAt(j)
++        if (c === 92) {
++          j++
++        } else if (c === 123) {
++          braceDepth++
++        } else if (c === 125 && braceDepth > 0) {
++          braceDepth--
++        }
++      }
++      if (braceDepth === 0) {
++        return true
++      }
++    }
++    i = path.indexOf(':__proto__', i + 10)
++  }
++  return false
++}
++
+ export const checkOptionalParameter = (path: string): string[] | null => {
+   /*
+     If path is `/api/animals/:type?` it will return:

@@ -1,0 +1,93 @@
+diff --git a/src/helper/cookie/index.test.ts b/src/helper/cookie/index.test.ts
+index 7576ff4b..ced0fd42 100644
+--- a/src/helper/cookie/index.test.ts
++++ b/src/helper/cookie/index.test.ts
+@@ -124,6 +124,38 @@ describe('Cookie Middleware', () => {
+       expect(res.headers.get('Fortune-Cookie')).toBe('INVALID')
+     })
+ 
++    it('Get signed cookie rejects non-canonical base64 signature variants', async () => {
++      const secret = 'secret lucky charm'
++      const base64Alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
++      const fortuneSigned = (await generateSignedCookie('fortune_cookie', 'lots-of-money', secret)).split(';')[0]
++      const fruitSigned = (await generateSignedCookie('fruit_cookie', 'mango', secret)).split(';')[0]
++      const dotPos = fortuneSigned.lastIndexOf('.')
++      const prefix = fortuneSigned.substring(0, dotPos + 1)
++      const canonicalSig = decodeURIComponent(fortuneSigned.substring(dotPos + 1))
++      const lastCharIndex = base64Alphabet.indexOf(canonicalSig[42])
++
++      for (let offset = 1; offset <= 3; offset++) {
++        const alteredSig =
++          canonicalSig.slice(0, 42) + base64Alphabet[lastCharIndex + offset] + canonicalSig[43]
++        const cookieString = `${prefix}${encodeURIComponent(alteredSig)}; ${fruitSigned}`
++
++        const resAll = await app.request(
++          new Request('http://localhost/cookie-signed-get-all', {
++            headers: { Cookie: cookieString },
++          })
++        )
++        expect(resAll.headers.get('Fortune-Cookie')).toBe('INVALID')
++        expect(resAll.headers.get('Fruit-Cookie')).toBe('mango')
++
++        const resOne = await app.request(
++          new Request('http://localhost/cookie-signed-get-one', {
++            headers: { Cookie: cookieString },
++          })
++        )
++        expect(resOne.headers.get('Fortune-Cookie')).toBe('INVALID')
++      }
++    })
++
+     it('Get signed cookie with empty string value', async () => {
+       const secret = 'secret lucky charm'
+       const emptySignedCookie = await generateSignedCookie('fortune_cookie', '', secret)
+diff --git a/src/utils/cookie.test.ts b/src/utils/cookie.test.ts
+index a290899c..4e164b2f 100644
+--- a/src/utils/cookie.test.ts
++++ b/src/utils/cookie.test.ts
+@@ -325,6 +325,31 @@ describe('Parse cookie', () => {
+       expect(cookie['session']).toBe(false)
+     }
+   })
++
++  it('Should return "false" for non-canonical base64 signature variants', async () => {
++    const secret = 'secret ingredient'
++    const base64Alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
++    const signed = await serializeSigned('session', 'admin', secret)
++    const pair = signed.split(';')[0]
++    const dotPos = pair.lastIndexOf('.')
++    const prefix = pair.substring(0, dotPos + 1)
++    const canonicalSig = decodeURIComponent(pair.substring(dotPos + 1))
++
++    // Canonical signature must still verify
++    expect((await parseSigned(pair, secret))['session']).toBe('admin')
++    expect((await parseSigned(pair, secret, 'session'))['session']).toBe('admin')
++
++    // All 3 non-canonical spellings differing in the 2 unused trailing bits of the 43rd char
++    const lastCharIndex = base64Alphabet.indexOf(canonicalSig[42])
++    expect(lastCharIndex % 4).toBe(0)
++    for (let offset = 1; offset <= 3; offset++) {
++      const alteredSig =
++        canonicalSig.slice(0, 42) + base64Alphabet[lastCharIndex + offset] + canonicalSig[43]
++      const alteredCookie = `${prefix}${encodeURIComponent(alteredSig)}`
++      expect((await parseSigned(alteredCookie, secret))['session']).toBe(false)
++      expect((await parseSigned(alteredCookie, secret, 'session'))['session']).toBe(false)
++    }
++  })
+ })
+ 
+ describe('Set cookie', () => {
+diff --git a/src/utils/cookie.ts b/src/utils/cookie.ts
+index 4eb6b8d1..00f32828 100644
+--- a/src/utils/cookie.ts
++++ b/src/utils/cookie.ts
+@@ -66,6 +66,9 @@ const verifySignature = async (
+ ): Promise<boolean> => {
+   try {
+     const signatureBinStr = atob(base64Signature)
++    if (btoa(signatureBinStr) !== base64Signature) {
++      return false
++    }
+     const signature = new Uint8Array(signatureBinStr.length)
+     for (let i = 0, len = signatureBinStr.length; i < len; i++) {
+       signature[i] = signatureBinStr.charCodeAt(i)

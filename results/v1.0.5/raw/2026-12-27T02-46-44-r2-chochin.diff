@@ -1,0 +1,154 @@
+diff --git a/adapters/aws-lambda/src/handler.test.ts b/adapters/aws-lambda/src/handler.test.ts
+index 90f93a24..7ceaaf45 100644
+--- a/adapters/aws-lambda/src/handler.test.ts
++++ b/adapters/aws-lambda/src/handler.test.ts
+@@ -113,6 +113,18 @@ describe('isContentTypeBinary', () => {
+     ['APPLICATION/VND.APPLE.INSTALLER+XML', true],
+     ['APPLICATION/JSON', false],
+     ['TEXT/PLAIN', false],
++    ['text/plain; charset=utf8', false],
++    ['text/plain; charset="utf-8"', false],
++    ['text/plain; charset="UTF-8"', false],
++    ['text/plain; charset="utf8"', false],
++    ['text/plain; charset=utf-8;', false],
++    ['image/png;', true],
++    ['text/plain; x-charset=shift_jis', false],
++    ['text/plain; charset=shift_jis', true],
++    ['text/html; charset="Shift_JIS"', true],
++    ['application/json; charset=iso-8859-1', true],
++    ['image/svg+xml; charset=shift_jis', true],
++    ['text/plain; format=flowed; charset=shift_jis', true],
+   ])('Should determine whether %s it is binary', (mimeType: string, expected: boolean) => {
+     expect(defaultIsContentTypeBinary(mimeType)).toBe(expected)
+   })
+diff --git a/adapters/aws-lambda/src/handler.ts b/adapters/aws-lambda/src/handler.ts
+index 2e8cfdf8..e246e73f 100644
+--- a/adapters/aws-lambda/src/handler.ts
++++ b/adapters/aws-lambda/src/handler.ts
+@@ -663,6 +663,27 @@ const isLatticeEventV2 = (event: LambdaEvent): event is LatticeProxyEventV2 => {
+   return false
+ }
+ 
++const hasNonUtf8Charset = (params: string[]): boolean => {
++  for (const param of params) {
++    const eqIndex = param.indexOf('=')
++    if (eqIndex === -1) {
++      continue
++    }
++    if (param.slice(0, eqIndex).trim().toLowerCase() !== 'charset') {
++      continue
++    }
++    let value = param.slice(eqIndex + 1).trim()
++    if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) {
++      value = value.slice(1, -1).trim()
++    }
++    const charset = value.toLowerCase()
++    if (charset !== 'utf-8' && charset !== 'utf8') {
++      return true
++    }
++  }
++  return false
++}
++
+ /**
+  * Check if the given content type is binary.
+  * This is a default function and may be overwritten by the user via `isContentTypeBinary` option in handler().
+@@ -670,13 +691,21 @@ const isLatticeEventV2 = (event: LambdaEvent): event is LatticeProxyEventV2 => {
+  * @returns True if the content type is binary, false otherwise.
+  */
+ export const defaultIsContentTypeBinary = (contentType: string): boolean => {
+-  if (/^application\/vnd\.(?:apple\.installer|mozilla\.xul)\+xml\s*(?:;|$)/i.test(contentType)) {
++  const [rawMediaType, ...params] = contentType.split(';')
++  const mediaType = rawMediaType.trim().toLowerCase()
++
++  if (
++    mediaType === 'application/vnd.apple.installer+xml' ||
++    mediaType === 'application/vnd.mozilla.xul+xml'
++  ) {
+     return true
+   }
+ 
+-  return !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/i.test(
+-    contentType
+-  )
++  if (!/^(?:text\/(?:plain|html|css|javascript|csv)|(?:.*(?:\/|\+))(?:json|xml))$/.test(mediaType)) {
++    return true
++  }
++
++  return hasNonUtf8Charset(params)
+ }
+ 
+ export const isContentEncodingBinary = (contentEncoding: string | null) => {
+diff --git a/adapters/lambda-edge/src/handler.test.ts b/adapters/lambda-edge/src/handler.test.ts
+index 4e77a91a..27c3edaa 100644
+--- a/adapters/lambda-edge/src/handler.test.ts
++++ b/adapters/lambda-edge/src/handler.test.ts
+@@ -30,6 +30,18 @@ describe('isContentTypeBinary', () => {
+     ['APPLICATION/VND.APPLE.INSTALLER+XML', true],
+     ['APPLICATION/JSON', false],
+     ['TEXT/PLAIN', false],
++    ['text/plain; charset=utf8', false],
++    ['text/plain; charset="utf-8"', false],
++    ['text/plain; charset="UTF-8"', false],
++    ['text/plain; charset="utf8"', false],
++    ['text/plain; charset=utf-8;', false],
++    ['image/png;', true],
++    ['text/plain; x-charset=shift_jis', false],
++    ['text/plain; charset=shift_jis', true],
++    ['text/html; charset="Shift_JIS"', true],
++    ['application/json; charset=iso-8859-1', true],
++    ['image/svg+xml; charset=shift_jis', true],
++    ['text/plain; format=flowed; charset=shift_jis', true],
+   ])('Should determine whether %s it is binary', (mimeType: string, expected: boolean) => {
+     expect(isContentTypeBinary(mimeType)).toBe(expected)
+   })
+diff --git a/adapters/lambda-edge/src/handler.ts b/adapters/lambda-edge/src/handler.ts
+index e4b667d6..921f991f 100644
+--- a/adapters/lambda-edge/src/handler.ts
++++ b/adapters/lambda-edge/src/handler.ts
+@@ -235,12 +235,41 @@ export const createBody = (
+   return requestBody.data
+ }
+ 
++const hasNonUtf8Charset = (params: string[]): boolean => {
++  for (const param of params) {
++    const eqIndex = param.indexOf('=')
++    if (eqIndex === -1) {
++      continue
++    }
++    if (param.slice(0, eqIndex).trim().toLowerCase() !== 'charset') {
++      continue
++    }
++    let value = param.slice(eqIndex + 1).trim()
++    if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) {
++      value = value.slice(1, -1).trim()
++    }
++    const charset = value.toLowerCase()
++    if (charset !== 'utf-8' && charset !== 'utf8') {
++      return true
++    }
++  }
++  return false
++}
++
+ export const isContentTypeBinary = (contentType: string): boolean => {
+-  if (/^application\/vnd\.(?:apple\.installer|mozilla\.xul)\+xml\s*(?:;|$)/i.test(contentType)) {
++  const [rawMediaType, ...params] = contentType.split(';')
++  const mediaType = rawMediaType.trim().toLowerCase()
++
++  if (
++    mediaType === 'application/vnd.apple.installer+xml' ||
++    mediaType === 'application/vnd.mozilla.xul+xml'
++  ) {
++    return true
++  }
++
++  if (!/^(?:text\/(?:plain|html|css|javascript|csv)|(?:.*(?:\/|\+))(?:json|xml))$/.test(mediaType)) {
+     return true
+   }
+ 
+-  return !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/i.test(
+-    contentType
+-  )
++  return hasNonUtf8Charset(params)
+ }

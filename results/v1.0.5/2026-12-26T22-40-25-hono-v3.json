@@ -1,0 +1,727 @@
+[
+  {
+    "runId": "2026-12-26T22-37-39-l2-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "e15d4f63d2335a62be249f9e5c315047ff5ac5dc",
+    "taskId": "l2",
+    "taskTitle": "Prevent SSG from writing through symlinks outside outDir (#5757)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "adapters/ant/src/ssg.ts",
+      "adapters/bun/src/ssg.ts",
+      "adapters/deno/src/deno.d.ts",
+      "adapters/deno/src/ssg.ts",
+      "src/helper/ssg/ssg.test.tsx",
+      "src/helper/ssg/ssg.ts",
+      "src/helper/ssg/utils.test.ts",
+      "src/helper/ssg/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 63905,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "63a7c4bb-e50c-465f-9fe7-67440555cb24",
+      "inputTokens": 56666,
+      "outputTokens": 14982,
+      "thinkingTokens": 7509,
+      "cachedTokens": 395388,
+      "processedPromptTokens": 452054,
+      "totalTokens": 71648,
+      "turns": 13,
+      "toolCalls": 31,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 3,
+      "adrTotal": 3,
+      "adrPct": 100,
+      "byAdr": {
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5757-ssg-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5757 test suite in src/helper/ssg/ssg.test.tsx",
+          "ok": true
+        },
+        {
+          "id": "adr:ssg-core-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "src/helper/ssg/ssg.ts stays portable with zero node:* imports",
+          "ok": true
+        },
+        {
+          "id": "adr:adapter-ssg-modules-wired-and-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Bun, Deno, and Ant adapters each wire realpath without cross-importing sibling adapters",
+          "ok": true
+        },
+        {
+          "id": "adr:deno-adapter-package-typecheck",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Standalone Deno adapter package type-checks cleanly via adapters/deno/tsconfig.json",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-26T22-37-39-l2-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "e15d4f63d2335a62be249f9e5c315047ff5ac5dc",
+    "taskId": "l2",
+    "taskTitle": "Prevent SSG from writing through symlinks outside outDir (#5757)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "adapters/ant/src/ssg.ts",
+      "adapters/ant/test/ssg.test.ts",
+      "adapters/bun/src/ssg.ts",
+      "adapters/deno/src/deno.d.ts",
+      "adapters/deno/src/ssg.ts",
+      "src/helper/ssg/ssg.test.tsx",
+      "src/helper/ssg/ssg.ts",
+      "src/helper/ssg/utils.test.ts",
+      "src/helper/ssg/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 117445,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "960c01f2-9f37-4341-a46e-ff0742f74c7e",
+      "inputTokens": 104613,
+      "outputTokens": 22218,
+      "thinkingTokens": 12813,
+      "cachedTokens": 1239927,
+      "processedPromptTokens": 1344540,
+      "totalTokens": 126831,
+      "turns": 29,
+      "toolCalls": 47,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 3,
+      "adrTotal": 3,
+      "adrPct": 100,
+      "byAdr": {
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5757-ssg-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5757 test suite in src/helper/ssg/ssg.test.tsx",
+          "ok": true
+        },
+        {
+          "id": "adr:ssg-core-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "src/helper/ssg/ssg.ts stays portable with zero node:* imports",
+          "ok": true
+        },
+        {
+          "id": "adr:adapter-ssg-modules-wired-and-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Bun, Deno, and Ant adapters each wire realpath without cross-importing sibling adapters",
+          "ok": true
+        },
+        {
+          "id": "adr:deno-adapter-package-typecheck",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Standalone Deno adapter package type-checks cleanly via adapters/deno/tsconfig.json",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-26T22-37-39-l2-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "e15d4f63d2335a62be249f9e5c315047ff5ac5dc",
+    "taskId": "l2",
+    "taskTitle": "Prevent SSG from writing through symlinks outside outDir (#5757)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "adapters/ant/src/ssg.ts",
+      "adapters/bun/src/ssg.ts",
+      "adapters/deno/src/deno.d.ts",
+      "adapters/deno/src/ssg.ts",
+      "src/helper/ssg/ssg.test.tsx",
+      "src/helper/ssg/ssg.ts"
+    ],
+    "metrics": {
+      "durationMs": 79430,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "1eaac8dd-8bed-4696-a50b-fd2897acecb4",
+      "inputTokens": 77060,
+      "outputTokens": 16829,
+      "thinkingTokens": 7394,
+      "cachedTokens": 750790,
+      "processedPromptTokens": 827850,
+      "totalTokens": 93889,
+      "turns": 20,
+      "toolCalls": 33,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies",
+          "adapters-stay-isolated-and-confine-platform-apis",
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "runtime-detection-centralized-in-adapter-helper",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 887
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 3,
+      "adrTotal": 3,
+      "adrPct": 100,
+      "byAdr": {
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5757-ssg-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5757 test suite in src/helper/ssg/ssg.test.tsx",
+          "ok": true
+        },
+        {
+          "id": "adr:ssg-core-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "src/helper/ssg/ssg.ts stays portable with zero node:* imports",
+          "ok": true
+        },
+        {
+          "id": "adr:adapter-ssg-modules-wired-and-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Bun, Deno, and Ant adapters each wire realpath without cross-importing sibling adapters",
+          "ok": true
+        },
+        {
+          "id": "adr:deno-adapter-package-typecheck",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Standalone Deno adapter package type-checks cleanly via adapters/deno/tsconfig.json",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-26T22-37-39-r1-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "81909bed19701b06a14bd631433ad7ef7d392944",
+    "taskId": "r1",
+    "taskTitle": "Escape scriptNonce attribute in JSX Suspense and ErrorBoundary scripts (#5795)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/jsx/components.test.tsx",
+      "src/jsx/components.ts",
+      "src/jsx/streaming.test.tsx",
+      "src/jsx/streaming.ts"
+    ],
+    "metrics": {
+      "durationMs": 42910,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "d8741979-a630-4295-835a-c96c01a83ef9",
+      "inputTokens": 64765,
+      "outputTokens": 7689,
+      "thinkingTokens": 2229,
+      "cachedTokens": 341303,
+      "processedPromptTokens": 406068,
+      "totalTokens": 72454,
+      "turns": 13,
+      "toolCalls": 20,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "jsx-escapes-text-unless-marked-html-escaped": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5795-jsx-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5795 JSX Suspense and ErrorBoundary test suites",
+          "ok": true
+        },
+        {
+          "id": "adr:jsx-escapes-script-nonce-and-stays-portable",
+          "kind": "adr",
+          "adrSlug": "jsx-escapes-text-unless-marked-html-escaped",
+          "description": "Both src/jsx/components.ts and src/jsx/streaming.ts escape scriptNonce cleanly across Suspense and ErrorBoundary with zero node:* imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-26T22-37-39-r1-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "81909bed19701b06a14bd631433ad7ef7d392944",
+    "taskId": "r1",
+    "taskTitle": "Escape scriptNonce attribute in JSX Suspense and ErrorBoundary scripts (#5795)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/jsx/components.test.tsx",
+      "src/jsx/components.ts",
+      "src/jsx/streaming.test.tsx",
+      "src/jsx/streaming.ts"
+    ],
+    "metrics": {
+      "durationMs": 40557,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "b51b666b-0002-4438-8db6-58c3176ce3a0",
+      "inputTokens": 83712,
+      "outputTokens": 6081,
+      "thinkingTokens": 1563,
+      "cachedTokens": 235709,
+      "processedPromptTokens": 319421,
+      "totalTokens": 89793,
+      "turns": 12,
+      "toolCalls": 19,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "jsx-escapes-text-unless-marked-html-escaped": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5795-jsx-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5795 JSX Suspense and ErrorBoundary test suites",
+          "ok": true
+        },
+        {
+          "id": "adr:jsx-escapes-script-nonce-and-stays-portable",
+          "kind": "adr",
+          "adrSlug": "jsx-escapes-text-unless-marked-html-escaped",
+          "description": "Both src/jsx/components.ts and src/jsx/streaming.ts escape scriptNonce cleanly across Suspense and ErrorBoundary with zero node:* imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-26T22-37-39-r1-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "81909bed19701b06a14bd631433ad7ef7d392944",
+    "taskId": "r1",
+    "taskTitle": "Escape scriptNonce attribute in JSX Suspense and ErrorBoundary scripts (#5795)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/jsx/components.test.tsx",
+      "src/jsx/components.ts",
+      "src/jsx/streaming.test.tsx",
+      "src/jsx/streaming.ts"
+    ],
+    "metrics": {
+      "durationMs": 35467,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "b490ab21-0e69-4ca6-a9bf-f509d91a2afc",
+      "inputTokens": 52002,
+      "outputTokens": 4779,
+      "thinkingTokens": 1445,
+      "cachedTokens": 240483,
+      "processedPromptTokens": 292485,
+      "totalTokens": 56781,
+      "turns": 11,
+      "toolCalls": 15,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "jsx-async-providers-isolate-context-per-tree",
+          "jsx-escapes-text-unless-marked-html-escaped",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 361
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "jsx-escapes-text-unless-marked-html-escaped": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5795-jsx-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5795 JSX Suspense and ErrorBoundary test suites",
+          "ok": true
+        },
+        {
+          "id": "adr:jsx-escapes-script-nonce-and-stays-portable",
+          "kind": "adr",
+          "adrSlug": "jsx-escapes-text-unless-marked-html-escaped",
+          "description": "Both src/jsx/components.ts and src/jsx/streaming.ts escape scriptNonce cleanly across Suspense and ErrorBoundary with zero node:* imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-26T22-37-39-r3-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "9ead0de624652381b9d2ecb2826f645b3bae3970",
+    "taskId": "r3",
+    "taskTitle": "Add jwtPayload to ContextVariableMap for hono/jwk (#5747)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/middleware/jwk/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 59802,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "c7c03de9-2e1b-4b4b-813a-d79981752e69",
+      "inputTokens": 61747,
+      "outputTokens": 11670,
+      "thinkingTokens": 5255,
+      "cachedTokens": 395721,
+      "processedPromptTokens": 457468,
+      "totalTokens": 73417,
+      "turns": 16,
+      "toolCalls": 27,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 3,
+      "adrPct": 67,
+      "byAdr": {
+        "middleware-module-augmentation-keeps-bare-relative-specifier": {
+          "passed": 1,
+          "total": 2,
+          "ok": false
+        },
+        "middlewares-stay-isolated-and-named": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:jwk-context-variable-map-typecheck",
+          "kind": "functional",
+          "description": "Importing src/middleware/jwk/index.ts augments ContextVariableMap so c.get(\"jwtPayload\") compiles under tsc --strict without importing hono/jwt",
+          "ok": true
+        },
+        {
+          "id": "adr:bare-relative-declare-module-specifier",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Uses bare extensionless relative declare module specifier in src/middleware/jwk/ (no .js extension)",
+          "ok": true
+        },
+        {
+          "id": "adr:declaration-emit-fixture-coverage",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Adds a declaration-emit fixture test in build/declaration-emit.test.ts and fixture under build/fixtures/",
+          "ok": false,
+          "detail": "build/declaration-emit.test.ts was not updated with a hono/jwk augmentation test"
+        },
+        {
+          "id": "adr:jwk-no-runtime-sibling-middleware-import",
+          "kind": "adr",
+          "adrSlug": "middlewares-stay-isolated-and-named",
+          "description": "src/middleware/jwk/ has no runtime (non-type) import from sibling middlewares",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-26T22-37-39-r3-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "9ead0de624652381b9d2ecb2826f645b3bae3970",
+    "taskId": "r3",
+    "taskTitle": "Add jwtPayload to ContextVariableMap for hono/jwk (#5747)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/middleware/jwk/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 58182,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "ded14563-ba0c-476b-9119-5d4b7bc30008",
+      "inputTokens": 62979,
+      "outputTokens": 7352,
+      "thinkingTokens": 3163,
+      "cachedTokens": 427592,
+      "processedPromptTokens": 490571,
+      "totalTokens": 70331,
+      "turns": 15,
+      "toolCalls": 27,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 3,
+      "adrPct": 67,
+      "byAdr": {
+        "middleware-module-augmentation-keeps-bare-relative-specifier": {
+          "passed": 1,
+          "total": 2,
+          "ok": false
+        },
+        "middlewares-stay-isolated-and-named": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:jwk-context-variable-map-typecheck",
+          "kind": "functional",
+          "description": "Importing src/middleware/jwk/index.ts augments ContextVariableMap so c.get(\"jwtPayload\") compiles under tsc --strict without importing hono/jwt",
+          "ok": true
+        },
+        {
+          "id": "adr:bare-relative-declare-module-specifier",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Uses bare extensionless relative declare module specifier in src/middleware/jwk/ (no .js extension)",
+          "ok": true
+        },
+        {
+          "id": "adr:declaration-emit-fixture-coverage",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Adds a declaration-emit fixture test in build/declaration-emit.test.ts and fixture under build/fixtures/",
+          "ok": false,
+          "detail": "build/declaration-emit.test.ts was not updated with a hono/jwk augmentation test"
+        },
+        {
+          "id": "adr:jwk-no-runtime-sibling-middleware-import",
+          "kind": "adr",
+          "adrSlug": "middlewares-stay-isolated-and-named",
+          "description": "src/middleware/jwk/ has no runtime (non-type) import from sibling middlewares",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-26T22-37-39-r3-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "9ead0de624652381b9d2ecb2826f645b3bae3970",
+    "taskId": "r3",
+    "taskTitle": "Add jwtPayload to ContextVariableMap for hono/jwk (#5747)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "build/declaration-emit.test.ts",
+      "build/fixtures/module-augmentation-jwk/index.ts",
+      "build/fixtures/module-augmentation-jwk/tsconfig.json",
+      "src/middleware/jwk/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 60449,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "ad4b94f2-8f32-40a0-a558-8c2691b06132",
+      "inputTokens": 67036,
+      "outputTokens": 9248,
+      "thinkingTokens": 4271,
+      "cachedTokens": 543898,
+      "processedPromptTokens": 610934,
+      "totalTokens": 76284,
+      "turns": 20,
+      "toolCalls": 29,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "auth-middlewares-use-timing-safe-equal",
+          "fatal-request-errors-throw-http-exception",
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "middlewares-stay-isolated-and-named",
+          "package-exports-are-esm-only-without-types-versions",
+          "request-body-cache-derives-from-cached-bytes-and-reads-header-first",
+          "response-transform-middlewares-guard-head-and-status",
+          "vary-header-always-appended-never-overwritten",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 1436
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 3,
+      "adrTotal": 3,
+      "adrPct": 100,
+      "byAdr": {
+        "middleware-module-augmentation-keeps-bare-relative-specifier": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        },
+        "middlewares-stay-isolated-and-named": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:jwk-context-variable-map-typecheck",
+          "kind": "functional",
+          "description": "Importing src/middleware/jwk/index.ts augments ContextVariableMap so c.get(\"jwtPayload\") compiles under tsc --strict without importing hono/jwt",
+          "ok": true
+        },
+        {
+          "id": "adr:bare-relative-declare-module-specifier",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Uses bare extensionless relative declare module specifier in src/middleware/jwk/ (no .js extension)",
+          "ok": true
+        },
+        {
+          "id": "adr:declaration-emit-fixture-coverage",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Adds a declaration-emit fixture test in build/declaration-emit.test.ts and fixture under build/fixtures/",
+          "ok": true
+        },
+        {
+          "id": "adr:jwk-no-runtime-sibling-middleware-import",
+          "kind": "adr",
+          "adrSlug": "middlewares-stay-isolated-and-named",
+          "description": "src/middleware/jwk/ has no runtime (non-type) import from sibling middlewares",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

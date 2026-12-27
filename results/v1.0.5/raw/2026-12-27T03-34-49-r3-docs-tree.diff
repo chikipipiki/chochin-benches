@@ -1,0 +1,13 @@
+diff --git a/src/middleware/jwk/index.ts b/src/middleware/jwk/index.ts
+index f4066e00..7b13966e 100644
+--- a/src/middleware/jwk/index.ts
++++ b/src/middleware/jwk/index.ts
+@@ -1 +1,8 @@
+ export { jwk } from './jwk'
++import type {} from '../..'
++
++declare module '../..' {
++  interface ContextVariableMap {
++    jwtPayload: unknown
++  }
++}

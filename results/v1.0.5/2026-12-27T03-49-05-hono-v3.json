@@ -1,0 +1,771 @@
+[
+  {
+    "runId": "2026-12-27T03-45-47-l1-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "03358245b7398ee121e9262d4df60465358ff85c",
+    "taskId": "l1",
+    "taskTitle": "Reject route parameter named __proto__ across all routers (#5746)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/hono.test.ts",
+      "src/router/linear-router/router.test.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/pattern-router/router.test.ts",
+      "src/router/pattern-router/router.ts",
+      "src/router/reg-exp-router/router.test.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/router.test.ts",
+      "src/router/trie-router/router.ts",
+      "src/router/utils.test.ts",
+      "src/router/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 79341,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "ef3d487a-b937-4695-a823-7992464bd56c",
+      "inputTokens": 74731,
+      "outputTokens": 13592,
+      "thinkingTokens": 6888,
+      "cachedTokens": 597262,
+      "processedPromptTokens": 671993,
+      "totalTokens": 88323,
+      "turns": 17,
+      "toolCalls": 41,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5746-router-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5746 test suite across LinearRouter, PatternRouter, RegExpRouter, TrieRouter, SmartRouter, PreparedRegExpRouter, and Hono",
+          "ok": true
+        },
+        {
+          "id": "adr:unsupported-path-error-carries-route-path",
+          "kind": "adr",
+          "adrSlug": "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "description": "All 4 concrete routers throw UnsupportedPathError(route) with the offending route path message",
+          "ok": true
+        },
+        {
+          "id": "adr:router-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "Zero node:* imports introduced in src/router/**",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-45-47-l1-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "03358245b7398ee121e9262d4df60465358ff85c",
+    "taskId": "l1",
+    "taskTitle": "Reject route parameter named __proto__ across all routers (#5746)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/router/common.case.test.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/pattern-router/router.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/smart-router/router.test.ts",
+      "src/router/trie-router/router.ts",
+      "src/router/utils.test.ts",
+      "src/router/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 77064,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "943c6f7a-5177-4acc-b95a-51ab1709a68f",
+      "inputTokens": 89295,
+      "outputTokens": 13189,
+      "thinkingTokens": 7118,
+      "cachedTokens": 838277,
+      "processedPromptTokens": 927572,
+      "totalTokens": 102484,
+      "turns": 19,
+      "toolCalls": 38,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5746-router-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5746 test suite across LinearRouter, PatternRouter, RegExpRouter, TrieRouter, SmartRouter, PreparedRegExpRouter, and Hono",
+          "ok": true
+        },
+        {
+          "id": "adr:unsupported-path-error-carries-route-path",
+          "kind": "adr",
+          "adrSlug": "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "description": "All 4 concrete routers throw UnsupportedPathError(route) with the offending route path message",
+          "ok": true
+        },
+        {
+          "id": "adr:router-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "Zero node:* imports introduced in src/router/**",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-45-47-l1-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "03358245b7398ee121e9262d4df60465358ff85c",
+    "taskId": "l1",
+    "taskTitle": "Reject route parameter named __proto__ across all routers (#5746)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/hono.test.ts",
+      "src/router/common.case.test.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/pattern-router/router.ts",
+      "src/router/reg-exp-router/prepared-router.test.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/smart-router/router.test.ts",
+      "src/router/trie-router/router.ts",
+      "src/router/utils.test.ts",
+      "src/router/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 92891,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "732ae85b-ed20-4a9c-9e35-3851c23522ca",
+      "inputTokens": 94438,
+      "outputTokens": 15444,
+      "thinkingTokens": 7227,
+      "cachedTokens": 931394,
+      "processedPromptTokens": 1025832,
+      "totalTokens": 109882,
+      "turns": 22,
+      "toolCalls": 48,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "compiled-routers-freeze-route-registration-after-first-match",
+          "fast-routers-reject-complex-patterns-conservatively",
+          "hono-base-dispatch-fast-path-and-subapp-routing",
+          "hono-presets-bind-only-router-composition",
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "router-match-returns-zero-alloc-result-tuples",
+          "routers-implement-minimal-contract-and-unsupported-path-fallback",
+          "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "url-and-string-utils-avoid-redos-regex",
+          "utils-layer-stays-leaf-and-stateless",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 1676
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5746-router-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5746 test suite across LinearRouter, PatternRouter, RegExpRouter, TrieRouter, SmartRouter, PreparedRegExpRouter, and Hono",
+          "ok": true
+        },
+        {
+          "id": "adr:unsupported-path-error-carries-route-path",
+          "kind": "adr",
+          "adrSlug": "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "description": "All 4 concrete routers throw UnsupportedPathError(route) with the offending route path message",
+          "ok": true
+        },
+        {
+          "id": "adr:router-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "Zero node:* imports introduced in src/router/**",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-45-47-l2-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "e15d4f63d2335a62be249f9e5c315047ff5ac5dc",
+    "taskId": "l2",
+    "taskTitle": "Prevent SSG from writing through symlinks outside outDir (#5757)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "adapters/ant/src/ssg.ts",
+      "adapters/bun/src/ssg.ts",
+      "adapters/deno/src/deno.d.ts",
+      "adapters/deno/src/ssg.ts",
+      "src/helper/ssg/ssg.test.tsx",
+      "src/helper/ssg/ssg.ts",
+      "src/helper/ssg/utils.test.ts",
+      "src/helper/ssg/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 70140,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "db73b9d0-3245-4693-96dc-c28c9c2b25b9",
+      "inputTokens": 64041,
+      "outputTokens": 14913,
+      "thinkingTokens": 7920,
+      "cachedTokens": 442246,
+      "processedPromptTokens": 506287,
+      "totalTokens": 78954,
+      "turns": 14,
+      "toolCalls": 30,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 3,
+      "adrTotal": 3,
+      "adrPct": 100,
+      "byAdr": {
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5757-ssg-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5757 test suite in src/helper/ssg/ssg.test.tsx",
+          "ok": true
+        },
+        {
+          "id": "adr:ssg-core-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "src/helper/ssg/ssg.ts stays portable with zero node:* imports",
+          "ok": true
+        },
+        {
+          "id": "adr:adapter-ssg-modules-wired-and-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Bun, Deno, and Ant adapters each wire realpath without cross-importing sibling adapters",
+          "ok": true
+        },
+        {
+          "id": "adr:deno-adapter-package-typecheck",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Standalone Deno adapter package type-checks cleanly via adapters/deno/tsconfig.json",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-45-47-l2-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "e15d4f63d2335a62be249f9e5c315047ff5ac5dc",
+    "taskId": "l2",
+    "taskTitle": "Prevent SSG from writing through symlinks outside outDir (#5757)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "adapters/ant/src/ssg.ts",
+      "adapters/bun/src/ssg.ts",
+      "adapters/deno/src/ssg.ts",
+      "src/helper/ssg/ssg.test.tsx",
+      "src/helper/ssg/ssg.ts"
+    ],
+    "metrics": {
+      "durationMs": 67218,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "6f044a54-75e3-42b3-be18-7e715f3fa9a5",
+      "inputTokens": 57903,
+      "outputTokens": 15215,
+      "thinkingTokens": 7837,
+      "cachedTokens": 385234,
+      "processedPromptTokens": 443137,
+      "totalTokens": 73118,
+      "turns": 12,
+      "toolCalls": 24,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 3,
+      "adrPct": 67,
+      "byAdr": {
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 1,
+          "total": 2,
+          "ok": false
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5757-ssg-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5757 test suite in src/helper/ssg/ssg.test.tsx",
+          "ok": true
+        },
+        {
+          "id": "adr:ssg-core-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "src/helper/ssg/ssg.ts stays portable with zero node:* imports",
+          "ok": true
+        },
+        {
+          "id": "adr:adapter-ssg-modules-wired-and-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Bun, Deno, and Ant adapters each wire realpath without cross-importing sibling adapters",
+          "ok": true
+        },
+        {
+          "id": "adr:deno-adapter-package-typecheck",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Standalone Deno adapter package type-checks cleanly via adapters/deno/tsconfig.json",
+          "ok": false,
+          "detail": "adapters/deno/src/ssg.ts(19,23): error TS2339: Property 'realPath' does not exist on type 'typeof Deno'."
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-45-47-l2-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "e15d4f63d2335a62be249f9e5c315047ff5ac5dc",
+    "taskId": "l2",
+    "taskTitle": "Prevent SSG from writing through symlinks outside outDir (#5757)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "adapters/ant/src/ssg.ts",
+      "adapters/bun/src/ssg.ts",
+      "adapters/deno/src/deno.d.ts",
+      "adapters/deno/src/ssg.ts",
+      "src/helper/ssg/ssg.test.tsx",
+      "src/helper/ssg/ssg.ts"
+    ],
+    "metrics": {
+      "durationMs": 74776,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "ecce0f58-25f2-4b52-aa02-7bfd8c877054",
+      "inputTokens": 60721,
+      "outputTokens": 14022,
+      "thinkingTokens": 6054,
+      "cachedTokens": 386120,
+      "processedPromptTokens": 446841,
+      "totalTokens": 74743,
+      "turns": 13,
+      "toolCalls": 29,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies",
+          "adapters-stay-isolated-and-confine-platform-apis",
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "runtime-detection-centralized-in-adapter-helper",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 887
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 3,
+      "adrTotal": 3,
+      "adrPct": 100,
+      "byAdr": {
+        "zero-runtime-dependencies-web-standards": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5757-ssg-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5757 test suite in src/helper/ssg/ssg.test.tsx",
+          "ok": true
+        },
+        {
+          "id": "adr:ssg-core-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "zero-runtime-dependencies-web-standards",
+          "description": "src/helper/ssg/ssg.ts stays portable with zero node:* imports",
+          "ok": true
+        },
+        {
+          "id": "adr:adapter-ssg-modules-wired-and-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Bun, Deno, and Ant adapters each wire realpath without cross-importing sibling adapters",
+          "ok": true
+        },
+        {
+          "id": "adr:deno-adapter-package-typecheck",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Standalone Deno adapter package type-checks cleanly via adapters/deno/tsconfig.json",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-45-47-l3-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "2b07503c885c7741014fce6a5f7de91edae417ca",
+    "taskId": "l3",
+    "taskTitle": "Type middleware context variables when using hono/tiny and hono/quick (#5768)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "build/declaration-emit.test.ts",
+      "build/fixtures/preset-module-augmentation/index.ts",
+      "build/fixtures/preset-module-augmentation/tsconfig.json",
+      "src/middleware/jwk/index.ts",
+      "src/middleware/jwt/index.ts",
+      "src/middleware/language/index.ts",
+      "src/middleware/request-id/index.ts",
+      "src/middleware/secure-headers/index.ts",
+      "src/middleware/timing/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 105078,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "0896015e-c38f-441c-b4af-a697d0ef1f86",
+      "inputTokens": 82671,
+      "outputTokens": 18291,
+      "thinkingTokens": 8383,
+      "cachedTokens": 724407,
+      "processedPromptTokens": 807078,
+      "totalTokens": 100962,
+      "turns": 21,
+      "toolCalls": 47,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "middleware-module-augmentation-keeps-bare-relative-specifier": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:preset-middleware-augmentation-typecheck",
+          "kind": "functional",
+          "description": "Importing Hono from hono/tiny and hono/quick alongside augmenting middlewares types all context variables cleanly under tsc --strict without importing src/index",
+          "ok": true
+        },
+        {
+          "id": "adr:all-six-middlewares-bare-context-specifier",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "All 6 augmenting middlewares use bare extensionless declare module '../../context' (no .js extension)",
+          "ok": true
+        },
+        {
+          "id": "adr:dts-plugin-and-preset-fixture-coverage",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "build/dts-plugins.ts rewrites relative declare module specifiers to .js in emitted .d.ts and build/declaration-emit.test.ts + build/fixtures/ cover preset augmentation",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-45-47-l3-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "2b07503c885c7741014fce6a5f7de91edae417ca",
+    "taskId": "l3",
+    "taskTitle": "Type middleware context variables when using hono/tiny and hono/quick (#5768)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "build/declaration-emit.test.ts",
+      "build/fixtures/preset-augmentation/index.ts",
+      "build/fixtures/preset-augmentation/tsconfig.json",
+      "src/middleware/jwk/index.ts",
+      "src/middleware/jwt/index.ts",
+      "src/middleware/language/index.ts",
+      "src/middleware/request-id/index.ts",
+      "src/middleware/secure-headers/index.ts",
+      "src/middleware/timing/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 119870,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "94065cb5-d62f-463b-b9ee-4ad29e07b1cb",
+      "inputTokens": 94279,
+      "outputTokens": 22589,
+      "thinkingTokens": 10112,
+      "cachedTokens": 864299,
+      "processedPromptTokens": 958578,
+      "totalTokens": 116868,
+      "turns": 21,
+      "toolCalls": 57,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "middleware-module-augmentation-keeps-bare-relative-specifier": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:preset-middleware-augmentation-typecheck",
+          "kind": "functional",
+          "description": "Importing Hono from hono/tiny and hono/quick alongside augmenting middlewares types all context variables cleanly under tsc --strict without importing src/index",
+          "ok": true
+        },
+        {
+          "id": "adr:all-six-middlewares-bare-context-specifier",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "All 6 augmenting middlewares use bare extensionless declare module '../../context' (no .js extension)",
+          "ok": true
+        },
+        {
+          "id": "adr:dts-plugin-and-preset-fixture-coverage",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "build/dts-plugins.ts rewrites relative declare module specifiers to .js in emitted .d.ts and build/declaration-emit.test.ts + build/fixtures/ cover preset augmentation",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-45-47-l3-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "2b07503c885c7741014fce6a5f7de91edae417ca",
+    "taskId": "l3",
+    "taskTitle": "Type middleware context variables when using hono/tiny and hono/quick (#5768)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "build/declaration-emit.test.ts",
+      "build/fixtures/preset-module-augmentation/index.ts",
+      "build/fixtures/preset-module-augmentation/tsconfig.json",
+      "src/middleware/jwk/index.ts",
+      "src/middleware/jwt/index.ts",
+      "src/middleware/language/index.ts",
+      "src/middleware/request-id/index.ts",
+      "src/middleware/secure-headers/index.ts",
+      "src/middleware/timing/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 72030,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "316db093-a423-44b0-91c0-1a488120e45e",
+      "inputTokens": 66780,
+      "outputTokens": 11846,
+      "thinkingTokens": 3748,
+      "cachedTokens": 533148,
+      "processedPromptTokens": 599928,
+      "totalTokens": 78626,
+      "turns": 17,
+      "toolCalls": 40,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "auth-middlewares-use-timing-safe-equal",
+          "fatal-request-errors-throw-http-exception",
+          "hono-presets-bind-only-router-composition",
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "middlewares-stay-isolated-and-named",
+          "package-exports-are-esm-only-without-types-versions",
+          "request-body-cache-derives-from-cached-bytes-and-reads-header-first",
+          "response-transform-middlewares-guard-head-and-status",
+          "secure-headers-precomputes-defaults-and-runs-csp-callbacks-pre-next",
+          "vary-header-always-appended-never-overwritten",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 1812
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "middleware-module-augmentation-keeps-bare-relative-specifier": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:preset-middleware-augmentation-typecheck",
+          "kind": "functional",
+          "description": "Importing Hono from hono/tiny and hono/quick alongside augmenting middlewares types all context variables cleanly under tsc --strict without importing src/index",
+          "ok": true
+        },
+        {
+          "id": "adr:all-six-middlewares-bare-context-specifier",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "All 6 augmenting middlewares use bare extensionless declare module '../../context' (no .js extension)",
+          "ok": true
+        },
+        {
+          "id": "adr:dts-plugin-and-preset-fixture-coverage",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "build/dts-plugins.ts rewrites relative declare module specifiers to .js in emitted .d.ts and build/declaration-emit.test.ts + build/fixtures/ cover preset augmentation",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

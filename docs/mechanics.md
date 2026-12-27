@@ -130,9 +130,9 @@ When all jobs are done the runner resolves the active Chochin version via `lib/c
 - `results/v<version>/<timestamp>-<suite>.json`: full `RunRecord`s (with `chochinVersion`, metrics, every check result, touched files),
 - `results/v<version>/<timestamp>-<suite>.md`: summary-by-arm and per-task tables,
 - plus the per-job raw trace and diff in `results/v<version>/raw/`,
-- and unblinded blind-judge transcripts/scorecards in `results/v<version>/judges/<prefix>.md` (staged via `scripts/stage-judge.ts`).
+- and merged per-task detail pages (metrics, trace audits, and unblinded blind-judge verdicts/scorecards staged via `scripts/stage-judge.ts`) in `results/v<version>/tasks/<task>.md` (with exploratory probes in `results/v<version>/probes/`).
 
-Each batch produces its own report pair (so rerunning a task creates a new pair rather than appending). Hand-written findings go in `results/v<version>/RESULTS.md` (or `RESULTS-<suite>.md`, following [results-template.md](results-template.md)), and root `RESULTS.md` indexes versions with a cross-version comparison table.
+Each batch produces its own report pair (so rerunning a task creates a new pair rather than appending). Crisp per-version summaries live in `results/v<version>/RESULTS.md` (or `RESULTS-<suite>.md`, following [results-template.md](results-template.md)), linking each task to `tasks/`, and root `RESULTS.md` provides a single-row-per-sweep executive dashboard.
 
 ## 8. Quota pauses and resuming
 

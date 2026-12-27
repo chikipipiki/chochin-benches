@@ -11,7 +11,7 @@ Reproducible evaluation suite for [Chochin](https://github.com/chikipipiki/choch
 - **Temporal split (zero leakage):** All ADRs (`hono-v3`: 56 ADRs; `hono-v2`: 30 ADRs) are mined strictly from `honojs/hono` commits `<= v5.0.1` (`4768f666`).
 - **Unseen real PRs:** Tasks (`hono-v3`: 10 PRs across `m1`–`m3` mini, `r1`–`r4` regular, `l1`–`l3` large; `hono-v2`: `e1`–`e6`) are real merged PRs *after* `v5.0.1`, checked out at each PR's exact `baseCommit`.
 - **Controlled `hono-v3` harness:** Shares a minimal starter `AGENTS.md` and neutral local Vitest harness (`vitest.local.mjs` + `node_modules` symlink) across arms so results measure architectural context delivery rather than folder-hunting or test-runner config thrashing.
-- **Deterministic + blind LLM judging:** Automated held-out upstream unit-test patches (`vitest` / `tsc --strict`) + static/behavioral ADR checks, verified against each PR's `mergedCommit` oracle, paired with anonymized production-only blind reviews staged via `scripts/stage-judge.ts` (persisted under `results/v<version>/judges/`) and trace audits in [RESULTS.md](RESULTS.md).
+- **Deterministic + blind LLM judging:** Automated held-out upstream unit-test patches (`vitest` / `tsc --strict`) + static/behavioral ADR checks, verified against each PR's `mergedCommit` oracle, paired with anonymized production-only blind reviews staged via `scripts/stage-judge.ts` and persisted alongside full metrics and trace audits in `results/v<version>/tasks/` (indexed from [RESULTS.md](RESULTS.md)).
 - **Cache-agnostic token accounting:** Every report tracks processed prompt tokens (`input + cache_read`) alongside raw `totalTokens` and turns so warm vs cold prompt caches don't skew comparisons.
 
 See [RESULTS.md](RESULTS.md) for the cross-version index and comparison table; each Chochin release keeps self-contained reports, write-ups, and raw JSONL traces/diffs under `results/v<version>/`. For how a run works end to end (workspaces, arms, grading, resuming), read [docs/mechanics.md](docs/mechanics.md); the full doc index is in [docs/README.md](docs/README.md).
@@ -56,7 +56,7 @@ npx tsx scripts/stage-judge.ts \
 - `suites/hono-v3/` — current controlled 10-task `honojs/hono` suite (`baseline/` starter `AGENTS.md`, `overlay/` 56 ADRs, realistic ~8.2k-line `docs-tree/`, held-out test `patches/`, and `tasks/` `m1`–`l3`).
 - `suites/hono-v2/` — historical v2 temporal-split suite (`e1`–`e6`, 30 ADRs, compact compiled `docs-tree/`).
 - `suites/hono/` — earlier v1 synthetic-task pilot suite (kept for historical reference).
-- `results/v<version>/` — self-contained per-Chochin-version reports, `RESULTS*.md`, `raw/` `.diff` / `.jsonl` traces, and `judges/` blind-review verdicts (`results/batches/` holds gitignored checkpoints).
+- `results/v<version>/` — self-contained per-Chochin-version reports, crisp `RESULTS*.md` summaries, merged per-task `tasks/` pages (metrics + trace audits + blind-review verdicts), exploratory `probes/`, and `raw/` `.diff` / `.jsonl` traces (`results/batches/` holds gitignored checkpoints).
 - `docs/` — mechanics, blind judging protocol, results template, and (planned) methodology documentation.
 
 ## License

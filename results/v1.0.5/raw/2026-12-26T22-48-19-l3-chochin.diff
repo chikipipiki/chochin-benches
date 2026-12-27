@@ -1,0 +1,144 @@
+diff --git a/build/declaration-emit.test.ts b/build/declaration-emit.test.ts
+index 8e1ac5b5..8c569c04 100644
+--- a/build/declaration-emit.test.ts
++++ b/build/declaration-emit.test.ts
+@@ -54,4 +54,14 @@ describe('published declarations', () => {
+     expect(result.stdout + result.stderr).toBe('')
+     expect(result.status).toBe(0)
+   })
++
++  it(
++    'apply the module augmentation of middleware when using hono/tiny or hono/quick without hono',
++    { timeout: 30_000 },
++    () => {
++      const result = compileFixture('preset-augmentation')
++      expect(result.stdout + result.stderr).toBe('')
++      expect(result.status).toBe(0)
++    }
++  )
+ })
+diff --git a/src/middleware/jwk/index.ts b/src/middleware/jwk/index.ts
+index cb7fda76..abfb0725 100644
+--- a/src/middleware/jwk/index.ts
++++ b/src/middleware/jwk/index.ts
+@@ -1,7 +1,7 @@
+ import type { JwtVariables } from '../jwt/jwt'
+ export { jwk } from './jwk'
+-import type {} from '../..'
++import type {} from '../../context'
+ 
+-declare module '../..' {
++declare module '../../context' {
+   interface ContextVariableMap extends JwtVariables<unknown> {}
+ }
+diff --git a/src/middleware/jwt/index.ts b/src/middleware/jwt/index.ts
+index f8a4bcd5..703ad4aa 100644
+--- a/src/middleware/jwt/index.ts
++++ b/src/middleware/jwt/index.ts
+@@ -2,8 +2,8 @@ import type { JwtVariables } from './jwt'
+ export type { JwtVariables }
+ export { jwt, verifyWithJwks, verify, decode, sign } from './jwt'
+ export { AlgorithmTypes } from '../../utils/jwt/jwa'
+-import type {} from '../..'
++import type {} from '../../context'
+ 
+-declare module '../..' {
++declare module '../../context' {
+   interface ContextVariableMap extends JwtVariables<unknown> {}
+ }
+diff --git a/src/middleware/language/index.ts b/src/middleware/language/index.ts
+index 60253654..0ce91615 100644
+--- a/src/middleware/language/index.ts
++++ b/src/middleware/language/index.ts
+@@ -7,6 +7,6 @@ export {
+   detectFromPath,
+   detectFromQuery,
+ } from './language'
+-declare module '../..' {
++declare module '../../context' {
+   interface ContextVariableMap extends LanguageVariables {}
+ }
+diff --git a/src/middleware/request-id/index.ts b/src/middleware/request-id/index.ts
+index 055277d1..cafceb31 100644
+--- a/src/middleware/request-id/index.ts
++++ b/src/middleware/request-id/index.ts
+@@ -2,6 +2,6 @@ import type { RequestIdVariables } from './request-id'
+ export type { RequestIdVariables }
+ export { requestId } from './request-id'
+ 
+-declare module '../..' {
++declare module '../../context' {
+   interface ContextVariableMap extends RequestIdVariables {}
+ }
+diff --git a/src/middleware/secure-headers/index.ts b/src/middleware/secure-headers/index.ts
+index 07ebffe0..ae289cf9 100644
+--- a/src/middleware/secure-headers/index.ts
++++ b/src/middleware/secure-headers/index.ts
+@@ -3,6 +3,6 @@ export { NONCE, secureHeaders } from './secure-headers'
+ import type { SecureHeadersVariables } from './secure-headers'
+ export type { SecureHeadersVariables }
+ 
+-declare module '../..' {
++declare module '../../context' {
+   interface ContextVariableMap extends SecureHeadersVariables {}
+ }
+diff --git a/src/middleware/timing/index.ts b/src/middleware/timing/index.ts
+index 2d3012cd..729795ff 100644
+--- a/src/middleware/timing/index.ts
++++ b/src/middleware/timing/index.ts
+@@ -3,6 +3,6 @@ import type { TimingVariables } from './timing'
+ export { TimingVariables }
+ export { timing, setMetric, startTime, endTime, wrapTime } from './timing'
+ 
+-declare module '../..' {
++declare module '../../context' {
+   interface ContextVariableMap extends TimingVariables {}
+ }
+
++++ b/build/fixtures/preset-augmentation/index.ts
+import { Hono as QuickHono } from 'hono/quick'
+import { Hono } from 'hono/tiny'
+import 'hono/jwk'
+import 'hono/jwt'
+import 'hono/language'
+import 'hono/request-id'
+import 'hono/secure-headers'
+import 'hono/timing'
+
+export const app = new Hono().get('/', (c) => {
+  const jwtPayload: unknown = c.get('jwtPayload')
+  const language: string = c.get('language')
+  const requestId: string = c.var.requestId
+  const nonce: string | undefined = c.get('secureHeadersNonce')
+  const metric: object | undefined = c.get('metric')
+  // @ts-expect-error unknown context variable key must remain a type error
+  c.get('unknownKey')
+  return c.json({ jwtPayload: !!jwtPayload, language, requestId, nonce, hasMetric: !!metric })
+})
+
+export const quickApp = new QuickHono().get('/', (c) => {
+  const jwtPayload: unknown = c.get('jwtPayload')
+  const language: string = c.get('language')
+  const requestId: string = c.get('requestId')
+  const nonce: string | undefined = c.get('secureHeadersNonce')
+  const metric: object | undefined = c.get('metric')
+  // @ts-expect-error unknown context variable key must remain a type error
+  c.get('unknownKey')
+  return c.json({ jwtPayload: !!jwtPayload, language, requestId, nonce, hasMetric: !!metric })
+})
+
++++ b/build/fixtures/preset-augmentation/tsconfig.json
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "skipLibCheck": false,
+    "preserveSymlinks": true,
+    "types": []
+  },
+  "include": ["index.ts"]
+}
