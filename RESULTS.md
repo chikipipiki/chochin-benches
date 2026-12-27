@@ -1,55 +1,40 @@
 # Chochin Benchmark Results
 
-Self-contained results organized by **Chochin release version** under `results/v<version>/` (each folder holds its `RESULTS.md`, report `.json`/`.md` pairs, and `raw/*.{diff,jsonl}`).
+Executive rollup across Chochin release versions. Each sweep links to its per-version summary and merged per-task pages (metrics, trace audits, and full unblinded blind-judge verdicts). Raw artifacts (`raw/*.{diff,jsonl}` and report `.json`/`.md` pairs) remain untouched under `results/v<version>/`.
 
-Arms compared across evaluations:
+## Latest Verdict — `1.0.5#2` (`locked broad-on-read: all`, `hono-v3`)
 
-- **`baseline`** — clean pinned repository (`hono`/`hono-v2`: no `AGENTS.md`; `hono-v3`: minimal starter `AGENTS.md` with repo layout + test command, zero architectural rules).
-- **`monolithic`** *(Suite 1 / `hono`)* — all mined ADRs compiled into root `AGENTS.md` (upfront).
-- **`docs-tree`** *(Suite 2 / `hono-v2` & Suite 3 / `hono-v3`)* — pull-based hierarchical docs (`hono-v2`: compact 8-slice ADR tree; `hono-v3`: realistic 8,172-line prose handbook across 20 files with cross-links covering all 56 invariants).
-- **`chochin`** — exact same ADRs injected just-in-time by path scope via Chochin hooks (`CHOCHIN_STATE_DIR` isolated per run).
+*10/10 complete (`m1`–`l3`, `l1` rerun once) · `agy` / `gemini-helium-medium` · `N=1`/task · [Full `1.0.5#2` Summary](results/v1.0.5/RESULTS-hono-v3-2.md)*
 
-## Versions
+- **Only arm at 100% functional (`10/10`) and 100% automated ADR (`21/21`):** `baseline` finished `9/10` func & `20/21` ADR (failed `r4`); `docs-tree` finished `10/10` func & `19/21` ADR (failed `r3` declaration-emit fixture and `l2` `deno.d.ts` `TS2339`). Across all three `hono-v3` sweeps (`v1.0.4`, `1.0.5#1`, `1.0.5#2`), `chochin` is `30/30` func and `63/63` ADR.
+- **#1 blind production code quality (`348/380`, `91.6%`):** Leads `docs-tree` by **`+13 pts`** (`335/380`) and `baseline` by **`+26 pts`** (`322/380`), finishing `#1` on both the Regular (`139/150`) and Large (`93/110`) tiers.
+- **Zero edit pauses, zero ADRs opened, `-8.2%` cheaper than `docs-tree` & cheaper than `baseline` on Large:** Locking `broad-on-read: all` drove **`0` edit pauses, `0` ADR file opens, and `0` CLI calls across all 10 tasks** (down from `12` edit pauses in `1.0.5#1`), bringing cumulative prompt tokens to **`4.06M`** — **`-8.2%` vs `docs-tree` (`4.42M`)**, only **`+3.5%` vs `baseline` (`3.92M`)**, and **cheapest of all three arms on Large `l1`–`l3` (`1.84M` vs `2.02M` `baseline` `-9.0%` and `2.04M` `docs-tree` `-10.0%`)**.
 
-- **[v1.0.0 — Suite `hono`](results/v1.0.0/RESULTS.md):** task `t4` (`gemini-4-carbon-medium`, `baseline` vs `monolithic` vs `chochin`).
-- **[v1.0.1 — Suite `hono-v2`](results/v1.0.1/RESULTS.md):** real merged PRs `e1`, `e2`, `e3`, `e4`, `e6` (`e5` pending), `baseline` vs `docs-tree` vs `chochin`.
-- **[v1.0.3 — Suite `hono-v2`](results/v1.0.3/RESULTS.md):** `e5` (`gemini-helium-medium`) and `e2` (`gemini-helium-low`), `baseline` vs `docs-tree` vs `chochin`.
-- **[v1.0.4 — Suite `hono-v2`](results/v1.0.4/RESULTS.md):** full `e1`–`e6` sweep on `gemini-helium-medium` (plus initial `e2` on `gemini-helium-low`), `baseline` vs `docs-tree` vs `chochin`.
-- **[v1.0.4 — Suite `hono-v3`](results/v1.0.4/RESULTS-hono-v3.md):** controlled 10-task suite (`m1`–`l3`, 56 ADRs, realistic 8,172-line 20-file prose `docs-tree` with cross-links, shared starter `AGENTS.md` + `vitest.local.mjs`); full **10/10** `gemini-helium-medium` sweep complete + `claude-sonnet-5-5-medium` reruns (`m1`–`r1`).
+## Arms
 
-## Cross-Version Comparison
+- **`baseline`** — clean pinned repo (`hono-v3`: minimal starter `AGENTS.md` with repo layout + test command, zero architectural rules; `hono-v2`: no `AGENTS.md`).
+- **`docs-tree`** — pull-based hierarchical docs (`hono-v3`: realistic 8,172-line, 20-file prose handbook with cross-links and 56/56 invariant parity; `hono-v2`: compact 8-slice ADR tree).
+- **`chochin`** — identical ADRs delivered just-in-time by path scope via Chochin hooks (`CHOCHIN_STATE_DIR` isolated per run).
 
-> **Caveats:** Every single-task cell below is small-sample (`N=1` for `t4`, `e3`, `e4`, `e6`; `N=4` for `e1`; `N=3` for `e2`) — treat differences as directional, not statistical proof. **`v1.0.0` (`hono` / `t4`, `monolithic`) and `v1.0.1` (`hono-v2`, `docs-tree`) are not directly apples-to-apples** because the suite, competitor arm, and model tier changed between versions. Prompt tokens = cache-agnostic `processedPromptTokens` (`input + cache_read`).
+## Complete Suite Sweeps
 
-| Chochin | Suite | Task(s) | Model | N/arm | Functional (`base` / `comp` / `chochin`) | Auto ADR (`base` / `comp` / `chochin`) | Avg Prompt Tok (`base` / `comp` / `chochin`) | Notes |
-|---|---|---|---|---:|---|---|---|---|
-| [`v1.0.0`](results/v1.0.0/RESULTS.md) | `hono` | `t4` | `gemini-4-carbon-medium` | 1 | 100% / 100% / 100% | 75% / 75% / 75% | 3.90M / 2.93M / **2.48M** | Competitor = `monolithic`. Manual audit: `2/8` / `6.5/8` / **`7/8`**. |
-| [`v1.0.1`](results/v1.0.1/RESULTS.md) | `hono-v2` | `e1` | `claude-sonnet-5-5-low` | 4 | 50% / 100% / 100% | 88% / 100% / 100% | **84k** / 199k / 143k | Competitor = `docs-tree`. 2/4 `baseline` runs broke `SmartRouter` fallback. |
-| [`v1.0.1`](results/v1.0.1/RESULTS.md) | `hono-v2` | `e2` | `claude-sonnet-5-5-low` | 3 | 67% / 67% / 100% | 100% / 83% / 100% | 115k / **92k** / 139k | Competitor = `docs-tree`. Only `chochin` passed all 3 runs. |
-| [`v1.0.1`](results/v1.0.1/RESULTS.md) | `hono-v2` | `e3` | `gemini-4-carbon-low` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 5.54M / 4.69M / **2.96M** | Competitor = `docs-tree`. `-36.9%` vs `docs-tree`, `-46.6%` vs `baseline`. |
-| [`v1.0.1`](results/v1.0.1/RESULTS.md) | `hono-v2` | `e4` | `gemini-4-carbon-low` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 4.60M / 4.68M / **3.74M** | Competitor = `docs-tree`. `-20.1%` vs `docs-tree`, `-18.7%` vs `baseline`. |
-| [`v1.0.1`](results/v1.0.1/RESULTS.md) | `hono-v2` | `e6` | `gemini-4-carbon-low` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 6.69M / **3.94M** / 5.55M | Competitor = `docs-tree`. All 3 arms had `resumes=1` (weekly quota pause Dec 17 → Dec 23). |
-| [`v1.0.3`](results/v1.0.3/RESULTS.md) | `hono-v2` | `e5` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 371k / **271k** / 352k | Competitor = `docs-tree`. First `e5` run; Neon judge prod-only tie (`28/30` all 3). |
-| [`v1.0.3`](results/v1.0.3/RESULTS.md) | `hono-v2` | `e2` | `gemini-helium-low` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | **152k** / 508k / 317k | Competitor = `docs-tree`. `chochin` `-37.7%` prompt tok vs `docs-tree`; Neon judge prod-only `30 / 36 / 36` (`docs-tree` wrote unrequested tests). |
-| [`v1.0.4`](results/v1.0.4/RESULTS.md) | `hono-v2` | `e1` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | **1.00M** / 1.15M / 1.17M | Competitor = `docs-tree`. Neon judge prod-only `23 / 35 / 33` (`/40`); both ADR arms crushed `baseline` (`O(n²)` backtracking + 4× duplicated throw). |
-| [`v1.0.4`](results/v1.0.4/RESULTS.md) | `hono-v2` | `e2` | `gemini-helium-low` | 1 | 100% / 100% / 0% | 100% / 100% / 100% | **237k** / 394k / 370k | Competitor = `docs-tree`. First `v1.0.4` live run (hooks/telemetry clean); `chochin` failed `/:x{[\1a]+}` via `[...]` char-class tracking. Neon judge prod-only `31 / 38 / 28`. |
-| [`v1.0.4`](results/v1.0.4/RESULTS.md) | `hono-v2` | `e2` | `gemini-helium-medium` | 1 | 0% / 0% / 0% | 100% / 100% / 100% | 804k / 551k / **548k** | Competitor = `docs-tree`. All 3 arms failed `/:x{[\1a]+}` via `[...]` tracking; Neon judge 3-way tie `34 / 34 / 34`; `chochin` cheapest (`-31.9%` vs `base`). |
-| [`v1.0.4`](results/v1.0.4/RESULTS.md) | `hono-v2` | `e3` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 367k / **286k** / 405k | Competitor = `docs-tree`. Neon judge prod-only `16 / 29 / 29` (`/30`); `baseline` violated middleware isolation (`../jwt/jwt` import). |
-| [`v1.0.4`](results/v1.0.4/RESULTS.md) | `hono-v2` | `e4` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 551k / **506k** / 846k | Competitor = `docs-tree`. Neon judge prod-only `34 / 17 / 34` (`/40`); `docs-tree` shipped infinite-loop DoS on trailing `;`. |
-| [`v1.0.4`](results/v1.0.4/RESULTS.md) | `hono-v2` | `e5` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 476k / **302k** / 398k | Competitor = `docs-tree`. Neon judge prod-only `37 / 35 / 36` (`/40`, unsolicited tests stripped); `chochin` `-16.3%` prompt tok vs `baseline`. |
-| [`v1.0.4`](results/v1.0.4/RESULTS.md) | `hono-v2` | `e6` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 708k / **608k** / 826k | Competitor = `docs-tree`. Neon judge prod-only `31 / 34 / 29` (`/40`, unsolicited tests stripped); `chochin` omitted `Deno.realPath` in `deno.d.ts`. |
-| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `m1` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | **113k** / 239k / 154k | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Byte-identical prod diff (`39/40` tie); `chochin` `-35.6%` prompt tok vs `docs-tree`. |
-| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `m2` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | **76k** / 106k / 129k | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Byte-identical prod diff (`38/40` tie); `chochin` lower uncached input (`32k` vs `34k`), +2 turns. |
-| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `m3` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 190k / 165k / **133k** | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Upstream `40/40` 3-way tie; `chochin` cheapest & fastest (`-19.8%` vs `docs-tree`, `-30.4%` vs `base`). |
-| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `r1` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 236k / **225k** / 492k | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Neon judge `36 / 39 / 39` (`/40`); `chochin` & `docs-tree` tied 1st (`chochin` 15 steps from extra greps). |
-| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `r2` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | **223k** / 348k / 476k | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Neon judge `34 / 32 / 34` (`/40`); `chochin` opened 4 ADRs & tied 1st (`docs-tree` permissive on control chars/garbage). |
-| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `r3` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 590k / **401k** / 623k | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Neon judge `24 / 25 / 29` (`/30`); `chochin` solo 1st (only arm with `jwk`+`jwt` co-import `NodeNext` fixture). |
-| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `r4` | `gemini-helium-medium` | 1 | 0% / **100%** / **100%** | 67% / **100%** / **100%** | 482k / 502k / **411k** | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Neon judge `25 / 37 / 37` (`/40`); `base` failed func+ADR; `chochin` tied 1st & cheapest (`-18.3%` vs `docs-tree`). |
-| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `l1` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 695k / 597k / **424k** | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Neon judge `32 / 35 / 35` (`/40`); `base` fail-open bypass on `/:__proto__{[0-9]+}a`; `chochin` tied 1st & cheapest (`-28.9%` vs `docs-tree`, `-38.9%` vs `base`). |
-| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `l2` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 67% / 67% / **100%** | **289k** / 350k / 407k | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Neon judge `27 / 22 / 35` (`/40`); **only `chochin` passed `@hono/deno` `tsc`** (`docs-tree` opened `0` docs, shipped `TS2339` + `/\/+$/` ReDoS). |
-| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `l3` | `gemini-helium-medium` | 1 | 100% / 100% / 100% | 50% / **100%** / **100%** | **639k** / 920k / 818k | Competitor = `docs-tree` (8.2k-line prose, 56 ADRs). Neon judge `20 / 29 / 28` (`/30`); `base` failed ADR (omitted preset fixture); `chochin` `-11.1%` prompt tok vs `docs-tree`. |
-| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `m1` | `claude-sonnet-5-5-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 134k / 127k / **82k** | Competitor = `docs-tree`. Sonnet-medium rerun; `pro` judge `39 / 39 / 37`; `chochin` cheapest & fastest (`-35.5%` vs `docs-tree`). |
-| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `m2` | `claude-sonnet-5-5-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 102k / 72k / **64k** | Competitor = `docs-tree`. Sonnet-medium rerun; `pro` judge `40 / 35 / 40` (`docs-tree` CRLF); `chochin` cheapest (`-11.0%` vs `docs-tree`). |
-| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `m3` | `claude-sonnet-5-5-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | **94k** / 143k / 185k | Competitor = `docs-tree`. Sonnet-medium rerun; `pro` judge `39 / 39 / 39`; `chochin` costliest (`+29.4%` vs `docs-tree`: `chochin show` + self-written test). |
-| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `r1` | `claude-sonnet-5-5-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | **217k** / 226k / 271k | Competitor = `docs-tree`. Sonnet-medium rerun; `pro` judge `37 / 36 / 34`; `chochin` costliest (`+19.9%` vs `docs-tree`, extra `nonce` greps) & duplicated helper. |
-| [`v1.0.4`](results/v1.0.4/RESULTS-hono-v3.md) | `hono-v3` | `m3` (rerun #2) | `claude-sonnet-5-5-medium` | 1 | 100% / 100% / 100% | 100% / 100% / 100% | 93k / **92k** / 159k | Competitor = `docs-tree`. Repeat of `m3`; `pro` judge `38 / 38 / 38`; `chochin` costliest again (`+71.6%` vs `docs-tree`: `chochin show` + `vitest`/`tsc` turns). 2-run avg `94k / 118k / 172k`. |
+> **Caveats:** Sweeps are `N=1` per task (directional, not statistical proof). `hono-v3` (`10` tasks, `56` ADRs) and `hono-v2` (`6` tasks, `30` ADRs) are not directly apples-to-apples. `Prompt Tok` = cumulative cache-agnostic `processedPromptTokens` (`input + cache_read`) across the row's tasks (`base / docs-tree / chochin`).
+
+| Chochin | Suite | Model | Tasks | Func (`base / docs-tree / chochin`) | ADR (`base / docs-tree / chochin`) | Blind Quality (`base / docs-tree / chochin`) | Prompt Tok (`base / docs-tree / chochin`) | Notes & Link |
+|---|---|---|---|---|---|---|---|---|
+| **`1.0.5#2` (`broad-on-read: all`)** | `hono-v3` | `gemini-helium-medium` | `m1`–`l3` (`10/10`) | 9/10 / **10/10** / **10/10** | 20/21 / 19/21 / **21/21** | 322 / 335 / **348** (`/380`) | **3.92M** / 4.42M / 4.06M | Locked default (`l1` rerun); **`0` pauses, `0` ADRs, `0` CLI**; `-8.2%` vs `docs-tree`, `+3.5%` vs `base` (`-9.0%` on `l1`–`l3`). [Summary](results/v1.0.5/RESULTS-hono-v3-2.md) |
+| `1.0.5#1` (`broad-on-read: skip`) | `hono-v3` | `gemini-helium-medium` | `m1`–`l3` (`10/10`) | 9/10 / **10/10** / **10/10** | 19/21 / 19/21 / **21/21** | 326 / 325 / **354** (`/380`) | **3.86M** / 4.64M / 4.40M | Full `## Decision` inline (`skip` caused 12 edit pauses = 73% of gap vs `base`); `0` ADRs opened; `-5.2%` vs `docs-tree` (`-24.0%` on `l1`–`l3`). [Summary](results/v1.0.5/RESULTS-hono-v3.md) |
+| `v1.0.4` | `hono-v3` | `gemini-helium-medium` | `m1`–`l3` (`10/10`) | 9/10 / **10/10** / **10/10** | 18/21 / 20/21 / **21/21** | 315 / 336 / **354** (`/380`) | **3.53M** / 3.85M / 4.07M | Only `chochin` 100% func+ADR; large tier (`l1`–`l3`) `98/110` & `-11.7%` vs `docs-tree`. [Summary](results/v1.0.4/RESULTS-hono-v3.md) |
+| `v1.0.4` | `hono-v2` | `gemini-helium-medium` | `e1`–`e6` (`6/6`) | 5/6 / 5/6 / 5/6 | 11/11 / 11/11 / 11/11 | 175 / 184 / **195** (`/230`) | 3.91M / **3.40M** / 4.19M | `#1` blind quality (`docs-tree` infinite-loop DoS on `e4`, `base` isolation fail on `e3`). [Summary](results/v1.0.4/RESULTS.md) |
+
+## Partial & Historical Runs
+
+Earlier single-task calibrations, cross-model spot checks, and exploratory probes (kept out of the main sweep comparison above):
+
+- **`v1.0.5` probes:** [Probe 1 — First-sentence briefings](results/v1.0.5/probes/probe-1-first-sentence.md) (`r1`, `r3`, `l2` — surfaced sentence-1 truncation hiding `deno.d.ts` on `l2`).
+- **`v1.0.4` partial runs:** [`hono-v3` `claude-sonnet-5-5-medium`](results/v1.0.4/RESULTS-hono-v3.md) (`m1`–`r1`, 5 runs) · [`hono-v2` `gemini-helium-low`](results/v1.0.4/RESULTS.md) (`e2`, 1 task).
+- **Earlier versions:** [`v1.0.3` (`hono-v2`, `e2` / `e5`)](results/v1.0.3/RESULTS.md) · [`v1.0.1` (`hono-v2`, `e1`–`e6` across Sonnet & Carbon)](results/v1.0.1/RESULTS.md) · [`v1.0.0` (`hono` v1 pilot vs `monolithic`, `t4`)](results/v1.0.0/RESULTS.md).
+
+## Suite & Methodology Reference
+
+- **Mechanics & grading:** [docs/mechanics.md](docs/mechanics.md) · **Blind judging protocol:** [docs/judging.md](docs/judging.md) · **Results template:** [docs/results-template.md](docs/results-template.md)

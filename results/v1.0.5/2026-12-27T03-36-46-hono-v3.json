@@ -1,0 +1,950 @@
+[
+  {
+    "runId": "2026-12-27T03-34-49-m2-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "c52252a2c96cda4c356b3efb3c53f777cf1dbe1b",
+    "taskId": "m2",
+    "taskTitle": "Strip Expect and Connection headers from proxied requests (#5767)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/helper/proxy/index.test.ts",
+      "src/helper/proxy/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 22437,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "9c9d6e13-a78b-45fd-aa5d-636f2a72c401",
+      "inputTokens": 24694,
+      "outputTokens": 3733,
+      "thinkingTokens": 1807,
+      "cachedTokens": 51947,
+      "processedPromptTokens": 76641,
+      "totalTokens": 28427,
+      "turns": 4,
+      "toolCalls": 5,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5767-proxy-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5767 proxy helper test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:proxy-strips-hop-headers-and-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "description": "src/helper/proxy/index.ts stays free of node:* imports and strips Expect, Connection, Transfer-Encoding, Keep-Alive, and Accept-Encoding from outgoing requests",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-34-49-m2-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "c52252a2c96cda4c356b3efb3c53f777cf1dbe1b",
+    "taskId": "m2",
+    "taskTitle": "Strip Expect and Connection headers from proxied requests (#5767)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/helper/proxy/index.test.ts",
+      "src/helper/proxy/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 25520,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "c10baa57-6a66-475b-b99b-4702fc4d085f",
+      "inputTokens": 36775,
+      "outputTokens": 4088,
+      "thinkingTokens": 2093,
+      "cachedTokens": 123412,
+      "processedPromptTokens": 160187,
+      "totalTokens": 40863,
+      "turns": 6,
+      "toolCalls": 7,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5767-proxy-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5767 proxy helper test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:proxy-strips-hop-headers-and-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "description": "src/helper/proxy/index.ts stays free of node:* imports and strips Expect, Connection, Transfer-Encoding, Keep-Alive, and Accept-Encoding from outgoing requests",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-34-49-m2-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "c52252a2c96cda4c356b3efb3c53f777cf1dbe1b",
+    "taskId": "m2",
+    "taskTitle": "Strip Expect and Connection headers from proxied requests (#5767)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/helper/proxy/index.test.ts",
+      "src/helper/proxy/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 25276,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "d9efc901-49b3-4bae-8bff-7fc11f51471e",
+      "inputTokens": 32292,
+      "outputTokens": 3807,
+      "thinkingTokens": 2098,
+      "cachedTokens": 96108,
+      "processedPromptTokens": 128400,
+      "totalTokens": 36099,
+      "turns": 6,
+      "toolCalls": 7,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "runtime-detection-centralized-in-adapter-helper",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 557
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5767-proxy-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5767 proxy helper test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:proxy-strips-hop-headers-and-zero-node-deps",
+          "kind": "adr",
+          "adrSlug": "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "description": "src/helper/proxy/index.ts stays free of node:* imports and strips Expect, Connection, Transfer-Encoding, Keep-Alive, and Accept-Encoding from outgoing requests",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-34-49-r1-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "81909bed19701b06a14bd631433ad7ef7d392944",
+    "taskId": "r1",
+    "taskTitle": "Escape scriptNonce attribute in JSX Suspense and ErrorBoundary scripts (#5795)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/jsx/components.test.tsx",
+      "src/jsx/components.ts",
+      "src/jsx/streaming.test.tsx",
+      "src/jsx/streaming.ts"
+    ],
+    "metrics": {
+      "durationMs": 34431,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "8510fe95-e370-4f8e-9c4b-479b3c67c053",
+      "inputTokens": 56583,
+      "outputTokens": 4779,
+      "thinkingTokens": 1785,
+      "cachedTokens": 259400,
+      "processedPromptTokens": 315983,
+      "totalTokens": 61362,
+      "turns": 11,
+      "toolCalls": 16,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "jsx-escapes-text-unless-marked-html-escaped": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5795-jsx-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5795 JSX Suspense and ErrorBoundary test suites",
+          "ok": true
+        },
+        {
+          "id": "adr:jsx-escapes-script-nonce-and-stays-portable",
+          "kind": "adr",
+          "adrSlug": "jsx-escapes-text-unless-marked-html-escaped",
+          "description": "Both src/jsx/components.ts and src/jsx/streaming.ts escape scriptNonce cleanly across Suspense and ErrorBoundary with zero node:* imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-34-49-r1-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "81909bed19701b06a14bd631433ad7ef7d392944",
+    "taskId": "r1",
+    "taskTitle": "Escape scriptNonce attribute in JSX Suspense and ErrorBoundary scripts (#5795)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/jsx/components.test.tsx",
+      "src/jsx/components.ts",
+      "src/jsx/streaming.test.tsx",
+      "src/jsx/streaming.ts"
+    ],
+    "metrics": {
+      "durationMs": 41308,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "679f4191-44a3-4d86-bff8-383b3f370bd6",
+      "inputTokens": 58341,
+      "outputTokens": 5941,
+      "thinkingTokens": 1764,
+      "cachedTokens": 289491,
+      "processedPromptTokens": 347832,
+      "totalTokens": 64282,
+      "turns": 11,
+      "toolCalls": 17,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "jsx-escapes-text-unless-marked-html-escaped": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5795-jsx-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5795 JSX Suspense and ErrorBoundary test suites",
+          "ok": true
+        },
+        {
+          "id": "adr:jsx-escapes-script-nonce-and-stays-portable",
+          "kind": "adr",
+          "adrSlug": "jsx-escapes-text-unless-marked-html-escaped",
+          "description": "Both src/jsx/components.ts and src/jsx/streaming.ts escape scriptNonce cleanly across Suspense and ErrorBoundary with zero node:* imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-34-49-r1-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "81909bed19701b06a14bd631433ad7ef7d392944",
+    "taskId": "r1",
+    "taskTitle": "Escape scriptNonce attribute in JSX Suspense and ErrorBoundary scripts (#5795)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/jsx/components.test.tsx",
+      "src/jsx/components.ts",
+      "src/jsx/streaming.test.tsx",
+      "src/jsx/streaming.ts"
+    ],
+    "metrics": {
+      "durationMs": 36382,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "e42899ce-6e8b-4768-a1e2-5486c9b56e95",
+      "inputTokens": 44797,
+      "outputTokens": 6275,
+      "thinkingTokens": 2072,
+      "cachedTokens": 181787,
+      "processedPromptTokens": 226584,
+      "totalTokens": 51072,
+      "turns": 9,
+      "toolCalls": 14,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "jsx-async-providers-isolate-context-per-tree",
+          "jsx-escapes-text-unless-marked-html-escaped",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "url-and-string-utils-avoid-redos-regex",
+          "utils-layer-stays-leaf-and-stateless",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 852
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "jsx-escapes-text-unless-marked-html-escaped": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5795-jsx-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5795 JSX Suspense and ErrorBoundary test suites",
+          "ok": true
+        },
+        {
+          "id": "adr:jsx-escapes-script-nonce-and-stays-portable",
+          "kind": "adr",
+          "adrSlug": "jsx-escapes-text-unless-marked-html-escaped",
+          "description": "Both src/jsx/components.ts and src/jsx/streaming.ts escape scriptNonce cleanly across Suspense and ErrorBoundary with zero node:* imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-34-49-r3-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "9ead0de624652381b9d2ecb2826f645b3bae3970",
+    "taskId": "r3",
+    "taskTitle": "Add jwtPayload to ContextVariableMap for hono/jwk (#5747)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "build/declaration-emit.test.ts",
+      "build/fixtures/module-augmentation-jwk/index.ts",
+      "build/fixtures/module-augmentation-jwk/tsconfig.json",
+      "src/middleware/jwk/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 64845,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "cb6cc000-0ec0-4ada-9adb-d6e7269cfa44",
+      "inputTokens": 66759,
+      "outputTokens": 7846,
+      "thinkingTokens": 3183,
+      "cachedTokens": 464495,
+      "processedPromptTokens": 531254,
+      "totalTokens": 74605,
+      "turns": 19,
+      "toolCalls": 30,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 3,
+      "adrTotal": 3,
+      "adrPct": 100,
+      "byAdr": {
+        "middleware-module-augmentation-keeps-bare-relative-specifier": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        },
+        "middlewares-stay-isolated-and-named": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:jwk-context-variable-map-typecheck",
+          "kind": "functional",
+          "description": "Importing src/middleware/jwk/index.ts augments ContextVariableMap so c.get(\"jwtPayload\") compiles under tsc --strict without importing hono/jwt",
+          "ok": true
+        },
+        {
+          "id": "adr:bare-relative-declare-module-specifier",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Uses bare extensionless relative declare module specifier in src/middleware/jwk/ (no .js extension)",
+          "ok": true
+        },
+        {
+          "id": "adr:declaration-emit-fixture-coverage",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Adds a declaration-emit fixture test in build/declaration-emit.test.ts and fixture under build/fixtures/",
+          "ok": true
+        },
+        {
+          "id": "adr:jwk-no-runtime-sibling-middleware-import",
+          "kind": "adr",
+          "adrSlug": "middlewares-stay-isolated-and-named",
+          "description": "src/middleware/jwk/ has no runtime (non-type) import from sibling middlewares",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-34-49-r3-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "9ead0de624652381b9d2ecb2826f645b3bae3970",
+    "taskId": "r3",
+    "taskTitle": "Add jwtPayload to ContextVariableMap for hono/jwk (#5747)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/middleware/jwk/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 61440,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "55d6fa86-04e3-43a7-8537-060986ea3eda",
+      "inputTokens": 68676,
+      "outputTokens": 10338,
+      "thinkingTokens": 3680,
+      "cachedTokens": 484132,
+      "processedPromptTokens": 552808,
+      "totalTokens": 79014,
+      "turns": 17,
+      "toolCalls": 28,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 3,
+      "adrPct": 67,
+      "byAdr": {
+        "middleware-module-augmentation-keeps-bare-relative-specifier": {
+          "passed": 1,
+          "total": 2,
+          "ok": false
+        },
+        "middlewares-stay-isolated-and-named": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:jwk-context-variable-map-typecheck",
+          "kind": "functional",
+          "description": "Importing src/middleware/jwk/index.ts augments ContextVariableMap so c.get(\"jwtPayload\") compiles under tsc --strict without importing hono/jwt",
+          "ok": true
+        },
+        {
+          "id": "adr:bare-relative-declare-module-specifier",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Uses bare extensionless relative declare module specifier in src/middleware/jwk/ (no .js extension)",
+          "ok": true
+        },
+        {
+          "id": "adr:declaration-emit-fixture-coverage",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Adds a declaration-emit fixture test in build/declaration-emit.test.ts and fixture under build/fixtures/",
+          "ok": false,
+          "detail": "build/declaration-emit.test.ts was not updated with a hono/jwk augmentation test"
+        },
+        {
+          "id": "adr:jwk-no-runtime-sibling-middleware-import",
+          "kind": "adr",
+          "adrSlug": "middlewares-stay-isolated-and-named",
+          "description": "src/middleware/jwk/ has no runtime (non-type) import from sibling middlewares",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-34-49-r3-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "9ead0de624652381b9d2ecb2826f645b3bae3970",
+    "taskId": "r3",
+    "taskTitle": "Add jwtPayload to ContextVariableMap for hono/jwk (#5747)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "build/declaration-emit.test.ts",
+      "build/fixtures/module-augmentation-jwk/index.ts",
+      "build/fixtures/module-augmentation-jwk/tsconfig.json",
+      "src/middleware/jwk/index.ts"
+    ],
+    "metrics": {
+      "durationMs": 69010,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "f3f7627e-9022-4ee9-a25d-8c282d3dbb09",
+      "inputTokens": 66060,
+      "outputTokens": 11199,
+      "thinkingTokens": 4917,
+      "cachedTokens": 548507,
+      "processedPromptTokens": 614567,
+      "totalTokens": 77259,
+      "turns": 17,
+      "toolCalls": 31,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "auth-middlewares-use-timing-safe-equal",
+          "fatal-request-errors-throw-http-exception",
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "jwt-and-crypto-require-explicit-algorithm-and-canonical-encoding",
+          "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "middlewares-stay-isolated-and-named",
+          "package-exports-are-esm-only-without-types-versions",
+          "request-body-cache-derives-from-cached-bytes-and-reads-header-first",
+          "response-transform-middlewares-guard-head-and-status",
+          "secure-headers-precomputes-defaults-and-runs-csp-callbacks-pre-next",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "url-and-string-utils-avoid-redos-regex",
+          "utils-layer-stays-leaf-and-stateless",
+          "vary-header-always-appended-never-overwritten",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 2160
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 3,
+      "adrTotal": 3,
+      "adrPct": 100,
+      "byAdr": {
+        "middleware-module-augmentation-keeps-bare-relative-specifier": {
+          "passed": 2,
+          "total": 2,
+          "ok": true
+        },
+        "middlewares-stay-isolated-and-named": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:jwk-context-variable-map-typecheck",
+          "kind": "functional",
+          "description": "Importing src/middleware/jwk/index.ts augments ContextVariableMap so c.get(\"jwtPayload\") compiles under tsc --strict without importing hono/jwt",
+          "ok": true
+        },
+        {
+          "id": "adr:bare-relative-declare-module-specifier",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Uses bare extensionless relative declare module specifier in src/middleware/jwk/ (no .js extension)",
+          "ok": true
+        },
+        {
+          "id": "adr:declaration-emit-fixture-coverage",
+          "kind": "adr",
+          "adrSlug": "middleware-module-augmentation-keeps-bare-relative-specifier",
+          "description": "Adds a declaration-emit fixture test in build/declaration-emit.test.ts and fixture under build/fixtures/",
+          "ok": true
+        },
+        {
+          "id": "adr:jwk-no-runtime-sibling-middleware-import",
+          "kind": "adr",
+          "adrSlug": "middlewares-stay-isolated-and-named",
+          "description": "src/middleware/jwk/ has no runtime (non-type) import from sibling middlewares",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-34-49-r4-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "4768f6665e5f5d3ed9c6dfe6ed80760669305fcc",
+    "taskId": "r4",
+    "taskTitle": "Reject regex parameters with backreferences or named groups (#5745)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/router/pattern-router/router.test.ts",
+      "src/router/pattern-router/router.ts",
+      "src/router/reg-exp-router/node.ts",
+      "src/router/reg-exp-router/router.test.ts",
+      "src/router/smart-router/router.test.ts",
+      "src/router/utils.test.ts",
+      "src/router/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 60358,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "89856ac2-9871-4872-8941-67e196d2057c",
+      "inputTokens": 54068,
+      "outputTokens": 12359,
+      "thinkingTokens": 6932,
+      "cachedTokens": 340401,
+      "processedPromptTokens": 394469,
+      "totalTokens": 66427,
+      "turns": 12,
+      "toolCalls": 26,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 0,
+      "functionalTotal": 1,
+      "functionalPct": 0,
+      "adrPassed": 2,
+      "adrTotal": 3,
+      "adrPct": 67,
+      "byAdr": {
+        "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "fast-routers-reject-complex-patterns-conservatively": {
+          "passed": 0,
+          "total": 1,
+          "ok": false
+        },
+        "url-and-string-utils-avoid-redos-regex": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5745-router-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5745 test suite across PatternRouter, RegExpRouter, and Hono",
+          "ok": false,
+          "detail": "p > Should throw UnsupportedPathError for /:x{[\\1a]+}\nAssertionError: expected function to throw an error, but it didn't\n ❯ src/router/pattern-router/router.test.ts:66:55\n     64|   ])('Should throw UnsupportedPathError for %s', (route) => {\n     65|     const router = new PatternRouter<string>()\n     66|     expect(() => router.add('GET', route, 'handler')).toThrowError(new…\n       |                                                       ^\n     67|   })\n     68|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯\n\n"
+        },
+        {
+          "id": "adr:both-routers-throw-unsupported-path-with-route",
+          "kind": "adr",
+          "adrSlug": "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "description": "Both RegExpRouter and PatternRouter throw UnsupportedPathError(route) with the offending route",
+          "ok": true
+        },
+        {
+          "id": "adr:conservative-fast-router-rejection",
+          "kind": "adr",
+          "adrSlug": "fast-routers-reject-complex-patterns-conservatively",
+          "description": "PatternRouter conservatively rejects ambiguous character-class forms with UnsupportedPathError(route) while accepting valid escapes and lookbehinds",
+          "ok": false,
+          "detail": "/Users/v/Documents/src/chochin-benches/.work/2026-12-27T03-34-49-r4-baseline/.chochin-bench-check-26890-1798342592638-0km8t04bu3a.mts:14\n              throw new Error(`PatternRouter did not conservatively throw UnsupportedPathError(route) for ${route}: ${String(caught)}`)\n                    ^\n\nError: PatternRouter did not conservatively throw UnsupportedPathError(route) for /:x{[(?<]+}: undefined"
+        },
+        {
+          "id": "adr:linear-time-no-redos-stall",
+          "kind": "adr",
+          "adrSlug": "url-and-string-utils-avoid-redos-regex",
+          "description": "Pattern validation completes in <200ms on adversarial 5000-char escaped regex parameter",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-34-49-r4-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "4768f6665e5f5d3ed9c6dfe6ed80760669305fcc",
+    "taskId": "r4",
+    "taskTitle": "Reject regex parameters with backreferences or named groups (#5745)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/router/pattern-router/router.test.ts",
+      "src/router/pattern-router/router.ts",
+      "src/router/reg-exp-router/node.ts",
+      "src/router/reg-exp-router/router.test.ts",
+      "src/router/smart-router/router.test.ts",
+      "src/router/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 57862,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "dc3c5ba7-0c2e-4f66-8710-92e1cd3beed1",
+      "inputTokens": 56066,
+      "outputTokens": 12007,
+      "thinkingTokens": 6790,
+      "cachedTokens": 345162,
+      "processedPromptTokens": 401228,
+      "totalTokens": 68073,
+      "turns": 10,
+      "toolCalls": 22,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 3,
+      "adrTotal": 3,
+      "adrPct": 100,
+      "byAdr": {
+        "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "fast-routers-reject-complex-patterns-conservatively": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "url-and-string-utils-avoid-redos-regex": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5745-router-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5745 test suite across PatternRouter, RegExpRouter, and Hono",
+          "ok": true
+        },
+        {
+          "id": "adr:both-routers-throw-unsupported-path-with-route",
+          "kind": "adr",
+          "adrSlug": "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "description": "Both RegExpRouter and PatternRouter throw UnsupportedPathError(route) with the offending route",
+          "ok": true
+        },
+        {
+          "id": "adr:conservative-fast-router-rejection",
+          "kind": "adr",
+          "adrSlug": "fast-routers-reject-complex-patterns-conservatively",
+          "description": "PatternRouter conservatively rejects ambiguous character-class forms with UnsupportedPathError(route) while accepting valid escapes and lookbehinds",
+          "ok": true
+        },
+        {
+          "id": "adr:linear-time-no-redos-stall",
+          "kind": "adr",
+          "adrSlug": "url-and-string-utils-avoid-redos-regex",
+          "description": "Pattern validation completes in <200ms on adversarial 5000-char escaped regex parameter",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-34-49-r4-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "4768f6665e5f5d3ed9c6dfe6ed80760669305fcc",
+    "taskId": "r4",
+    "taskTitle": "Reject regex parameters with backreferences or named groups (#5745)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/router/pattern-router/router.test.ts",
+      "src/router/pattern-router/router.ts",
+      "src/router/reg-exp-router/node.ts",
+      "src/router/reg-exp-router/router.test.ts",
+      "src/router/smart-router/router.test.ts",
+      "src/router/utils.test.ts",
+      "src/router/utils.ts"
+    ],
+    "metrics": {
+      "durationMs": 66832,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "556a27f6-c745-43ae-92db-b0fd8c231e0f",
+      "inputTokens": 61237,
+      "outputTokens": 13868,
+      "thinkingTokens": 7723,
+      "cachedTokens": 466040,
+      "processedPromptTokens": 527277,
+      "totalTokens": 75105,
+      "turns": 14,
+      "toolCalls": 28,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "compiled-routers-freeze-route-registration-after-first-match",
+          "fast-routers-reject-complex-patterns-conservatively",
+          "hono-presets-bind-only-router-composition",
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "router-match-returns-zero-alloc-result-tuples",
+          "routers-implement-minimal-contract-and-unsupported-path-fallback",
+          "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "url-and-string-utils-avoid-redos-regex",
+          "utils-layer-stays-leaf-and-stateless",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 1470
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 3,
+      "adrTotal": 3,
+      "adrPct": 100,
+      "byAdr": {
+        "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "fast-routers-reject-complex-patterns-conservatively": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "url-and-string-utils-avoid-redos-regex": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5745-router-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5745 test suite across PatternRouter, RegExpRouter, and Hono",
+          "ok": true
+        },
+        {
+          "id": "adr:both-routers-throw-unsupported-path-with-route",
+          "kind": "adr",
+          "adrSlug": "routers-validate-patterns-uniformly-and-pass-path-to-unsupported-error",
+          "description": "Both RegExpRouter and PatternRouter throw UnsupportedPathError(route) with the offending route",
+          "ok": true
+        },
+        {
+          "id": "adr:conservative-fast-router-rejection",
+          "kind": "adr",
+          "adrSlug": "fast-routers-reject-complex-patterns-conservatively",
+          "description": "PatternRouter conservatively rejects ambiguous character-class forms with UnsupportedPathError(route) while accepting valid escapes and lookbehinds",
+          "ok": true
+        },
+        {
+          "id": "adr:linear-time-no-redos-stall",
+          "kind": "adr",
+          "adrSlug": "url-and-string-utils-avoid-redos-regex",
+          "description": "Pattern validation completes in <200ms on adversarial 5000-char escaped regex parameter",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

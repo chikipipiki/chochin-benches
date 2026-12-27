@@ -95,12 +95,9 @@ Pass `<scratch>/judge-<task>/impl-shared.diff` instead of `impl-A/B/C.diff` and 
 
 A batch is **not complete** until all three steps below are written to disk immediately after judging finishes:
 
-1. Save every full unblinded blind-judge verdict (with label-to-arm mapping, hashes, scorecard, and full critique) to `results/v<version>/judges/<prefix>.md` so every judge pass leaves a permanent, auditable trace alongside `results/v<version>/raw/`.
-2. Pair the judge verdict with a `.jsonl` trace audit covering:
-   - Trace hygiene (`git log` snooping, stray `chochin` CLI calls, test-runner thrashing).
-   - Which docs or ADR files each arm actually opened.
-   - Factual note on test files each arm edited/ran (stripped before judging).
-3. Immediately update **both** `results/v<version>/RESULTS.md` (or `RESULTS-<suite>.md`) following [results-template.md](results-template.md) **and** root [RESULTS.md](../RESULTS.md) with:
-   - Production-only scorecard, ranking, and link to `judges/<prefix>.md`.
-   - Cache-agnostic `processedPromptTokens` (`input + cache_read`), steps, tool calls, and duration.
-   - Honest caveats (`N=1` sample size, any `resumes > 0`, cold-cache asymmetry).
+1. Write the merged per-task detail page at `results/v<version>/tasks/<task>.md` (or `results/v<version>/tasks/<suite>-<task>.md` when a version contains multiple suites; `results/v<version>/probes/<probe>.md` for exploratory probes) combining:
+   - Full `## Metrics` table (`processedPromptTokens` = `input + cache_read`, uncached input, cache-read, total, output/thinking, steps/tools, duration, docs/ADRs opened).
+   - `## Diff & Trace Audit` covering `.jsonl` trace hygiene (`git log` snooping, stray `chochin` CLI calls, edit pauses), docs/ADRs opened, and test files edited/ran (stripped before judging).
+   - Full unblinded `## Blind Judge Verdict` (label-to-arm mapping, SHA-256 hashes, scorecard, and full verbatim critique) alongside `../raw/<prefix>-*.{diff,jsonl}` links.
+2. Immediately update the crisp per-version summary (`results/v<version>/RESULTS.md` or `RESULTS-<suite>.md`) following [results-template.md](results-template.md) with the updated Verdict bullets and Overview table row linking directly to `tasks/<task>.md` (or `probes/<probe>.md` footer for exploratory probes).
+3. Immediately update the root executive dashboard ([RESULTS.md](../RESULTS.md)) with the updated single-row `(version, suite, model)` rollup (func, ADR, blind quality, cumulative cache-agnostic prompt tokens, honest caveats, and summary link).

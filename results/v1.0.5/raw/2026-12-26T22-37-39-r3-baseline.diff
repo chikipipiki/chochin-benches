@@ -1,0 +1,12 @@
+diff --git a/src/middleware/jwk/index.ts b/src/middleware/jwk/index.ts
+index f4066e00..cb7fda76 100644
+--- a/src/middleware/jwk/index.ts
++++ b/src/middleware/jwk/index.ts
+@@ -1 +1,7 @@
++import type { JwtVariables } from '../jwt/jwt'
+ export { jwk } from './jwk'
++import type {} from '../..'
++
++declare module '../..' {
++  interface ContextVariableMap extends JwtVariables<unknown> {}
++}

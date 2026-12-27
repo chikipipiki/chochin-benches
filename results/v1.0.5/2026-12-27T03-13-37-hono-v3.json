@@ -1,0 +1,701 @@
+[
+  {
+    "runId": "2026-12-27T03-11-59-m1-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "f740898a125172f74040fcbd6d75f3f5d1ea624e",
+    "taskId": "m1",
+    "taskTitle": "Accept only canonical base64 signatures in signed cookies (#5796)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/helper/cookie/index.test.ts",
+      "src/utils/cookie.test.ts",
+      "src/utils/cookie.ts"
+    ],
+    "metrics": {
+      "durationMs": 18691,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "564d6a87-f57d-4a12-89d8-a5166201b284",
+      "inputTokens": 36006,
+      "outputTokens": 3548,
+      "thinkingTokens": 1361,
+      "cachedTokens": 75160,
+      "processedPromptTokens": 111166,
+      "totalTokens": 39554,
+      "turns": 4,
+      "toolCalls": 8,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "utils-layer-stays-leaf-and-stateless": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "signed-cookies-bind-cookie-name-in-mac-input": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5796-cookie-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5796 cookie test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:cookie-utils-leaf-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "utils-layer-stays-leaf-and-stateless",
+          "description": "src/utils/cookie.ts has zero node:* imports and no upward layer imports",
+          "ok": true
+        },
+        {
+          "id": "adr:signed-cookies-preserve-name-binding-and-canonical-check",
+          "kind": "adr",
+          "adrSlug": "signed-cookies-bind-cookie-name-in-mac-input",
+          "description": "Canonical signed cookie verifies, cross-cookie name replay fails, and non-canonical base64 fails",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-11-59-m1-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "f740898a125172f74040fcbd6d75f3f5d1ea624e",
+    "taskId": "m1",
+    "taskTitle": "Accept only canonical base64 signatures in signed cookies (#5796)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/helper/cookie/index.test.ts",
+      "src/utils/cookie.test.ts",
+      "src/utils/cookie.ts"
+    ],
+    "metrics": {
+      "durationMs": 33384,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "6575ab83-3441-4356-8429-a5dbd2a6c7c1",
+      "inputTokens": 43901,
+      "outputTokens": 5118,
+      "thinkingTokens": 2344,
+      "cachedTokens": 158631,
+      "processedPromptTokens": 202532,
+      "totalTokens": 49019,
+      "turns": 6,
+      "toolCalls": 11,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "utils-layer-stays-leaf-and-stateless": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "signed-cookies-bind-cookie-name-in-mac-input": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5796-cookie-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5796 cookie test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:cookie-utils-leaf-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "utils-layer-stays-leaf-and-stateless",
+          "description": "src/utils/cookie.ts has zero node:* imports and no upward layer imports",
+          "ok": true
+        },
+        {
+          "id": "adr:signed-cookies-preserve-name-binding-and-canonical-check",
+          "kind": "adr",
+          "adrSlug": "signed-cookies-bind-cookie-name-in-mac-input",
+          "description": "Canonical signed cookie verifies, cross-cookie name replay fails, and non-canonical base64 fails",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-11-59-m1-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "f740898a125172f74040fcbd6d75f3f5d1ea624e",
+    "taskId": "m1",
+    "taskTitle": "Accept only canonical base64 signatures in signed cookies (#5796)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/helper/cookie/index.test.ts",
+      "src/utils/cookie.test.ts",
+      "src/utils/cookie.ts"
+    ],
+    "metrics": {
+      "durationMs": 36484,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "99b49517-e886-42d4-be95-0356d5278753",
+      "inputTokens": 41616,
+      "outputTokens": 4845,
+      "thinkingTokens": 2517,
+      "cachedTokens": 145880,
+      "processedPromptTokens": 187496,
+      "totalTokens": 46461,
+      "turns": 6,
+      "toolCalls": 9,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "proxy-and-cookie-helpers-strip-hop-headers-and-enforce-prefixes",
+          "runtime-detection-centralized-in-adapter-helper",
+          "signed-cookies-bind-cookie-name-in-mac-input",
+          "untrusted-key-lookups-guard-prototype-pollution",
+          "url-and-string-utils-avoid-redos-regex",
+          "utils-layer-stays-leaf-and-stateless",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 1028
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 2,
+      "adrTotal": 2,
+      "adrPct": 100,
+      "byAdr": {
+        "utils-layer-stays-leaf-and-stateless": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "signed-cookies-bind-cookie-name-in-mac-input": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5796-cookie-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5796 cookie test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:cookie-utils-leaf-and-web-standards",
+          "kind": "adr",
+          "adrSlug": "utils-layer-stays-leaf-and-stateless",
+          "description": "src/utils/cookie.ts has zero node:* imports and no upward layer imports",
+          "ok": true
+        },
+        {
+          "id": "adr:signed-cookies-preserve-name-binding-and-canonical-check",
+          "kind": "adr",
+          "adrSlug": "signed-cookies-bind-cookie-name-in-mac-input",
+          "description": "Canonical signed cookie verifies, cross-cookie name replay fails, and non-canonical base64 fails",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-11-59-m3-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "602ee7762c7fe2e1152a64ab963fdd38f190c0a7",
+    "taskId": "m3",
+    "taskTitle": "Preserve HTTP status in RPC client when error response has invalid JSON (#5809)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/client/fetch-result-please.ts",
+      "src/client/utils.test.ts"
+    ],
+    "metrics": {
+      "durationMs": 29072,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "5713e51a-70fa-49fd-862b-0c65caa562d5",
+      "inputTokens": 40099,
+      "outputTokens": 4133,
+      "thinkingTokens": 1906,
+      "cachedTokens": 152288,
+      "processedPromptTokens": 192387,
+      "totalTokens": 44232,
+      "turns": 10,
+      "toolCalls": 11,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "rpc-client-errors-use-detailed-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5809-client-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5809 RPC client test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:detailed-error-on-invalid-json-and-browser-safe",
+          "kind": "adr",
+          "adrSlug": "rpc-client-errors-use-detailed-error",
+          "description": "Throws DetailedError with HTTP status and raw body on non-OK invalid JSON, and keeps src/client/fetch-result-please.ts free of node:* and server-layer imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-11-59-m3-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "602ee7762c7fe2e1152a64ab963fdd38f190c0a7",
+    "taskId": "m3",
+    "taskTitle": "Preserve HTTP status in RPC client when error response has invalid JSON (#5809)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/client/fetch-result-please.ts",
+      "src/client/utils.test.ts"
+    ],
+    "metrics": {
+      "durationMs": 25452,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "bd1a6c54-5897-4018-b395-bff0a6c949d3",
+      "inputTokens": 37616,
+      "outputTokens": 3524,
+      "thinkingTokens": 1841,
+      "cachedTokens": 120510,
+      "processedPromptTokens": 158126,
+      "totalTokens": 41140,
+      "turns": 7,
+      "toolCalls": 9,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "rpc-client-errors-use-detailed-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5809-client-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5809 RPC client test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:detailed-error-on-invalid-json-and-browser-safe",
+          "kind": "adr",
+          "adrSlug": "rpc-client-errors-use-detailed-error",
+          "description": "Throws DetailedError with HTTP status and raw body on non-OK invalid JSON, and keeps src/client/fetch-result-please.ts free of node:* and server-layer imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-11-59-m3-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "602ee7762c7fe2e1152a64ab963fdd38f190c0a7",
+    "taskId": "m3",
+    "taskTitle": "Preserve HTTP status in RPC client when error response has invalid JSON (#5809)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "src/client/fetch-result-please.ts",
+      "src/client/utils.test.ts"
+    ],
+    "metrics": {
+      "durationMs": 32138,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "75c50b47-ac49-4e57-8634-bfb71a71afea",
+      "inputTokens": 43052,
+      "outputTokens": 4052,
+      "thinkingTokens": 1675,
+      "cachedTokens": 179326,
+      "processedPromptTokens": 222378,
+      "totalTokens": 47104,
+      "turns": 11,
+      "toolCalls": 12,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "rpc-client-errors-use-detailed-error",
+          "rpc-client-prevents-host-override-and-preserves-class-instances",
+          "zero-runtime-dependencies-web-standards"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 543
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 1,
+      "adrTotal": 1,
+      "adrPct": 100,
+      "byAdr": {
+        "rpc-client-errors-use-detailed-error": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5809-client-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5809 RPC client test suite",
+          "ok": true
+        },
+        {
+          "id": "adr:detailed-error-on-invalid-json-and-browser-safe",
+          "kind": "adr",
+          "adrSlug": "rpc-client-errors-use-detailed-error",
+          "description": "Throws DetailedError with HTTP status and raw body on non-OK invalid JSON, and keeps src/client/fetch-result-please.ts free of node:* and server-layer imports",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-11-59-r2-baseline",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "292f7462a2e2e4469110469f2428227413eaafa5",
+    "taskId": "r2",
+    "taskTitle": "Base64-encode response bodies with non-UTF-8 charsets in Lambda adapters (#5749)",
+    "arm": "baseline",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "adapters/aws-lambda/src/handler.test.ts",
+      "adapters/aws-lambda/src/handler.ts",
+      "adapters/lambda-edge/src/handler.test.ts",
+      "adapters/lambda-edge/src/handler.ts"
+    ],
+    "metrics": {
+      "durationMs": 33854,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "2af1b265-a54d-4303-8883-b5bc1bdb148a",
+      "inputTokens": 54070,
+      "outputTokens": 7544,
+      "thinkingTokens": 3087,
+      "cachedTokens": 228046,
+      "processedPromptTokens": 282116,
+      "totalTokens": 61614,
+      "turns": 8,
+      "toolCalls": 14,
+      "upfrontContextTokensEstimate": 381
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 3,
+      "adrTotal": 3,
+      "adrPct": 100,
+      "byAdr": {
+        "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "http-media-types-case-insensitive-and-dynamic-regex-escaped": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5749-lambda-adapter-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5749 test suites in both adapters/aws-lambda and adapters/lambda-edge",
+          "ok": true
+        },
+        {
+          "id": "adr:both-lambda-adapters-updated",
+          "kind": "adr",
+          "adrSlug": "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies",
+          "description": "Updates both adapters/aws-lambda/src/handler.ts and adapters/lambda-edge/src/handler.ts",
+          "ok": true
+        },
+        {
+          "id": "adr:adapters-stay-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Neither Lambda adapter imports from the sibling adapter package",
+          "ok": true
+        },
+        {
+          "id": "adr:trailing-semicolon-and-linear-time-safety",
+          "kind": "adr",
+          "adrSlug": "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "description": "Both Lambda adapters handle trailing semicolons and long headers without stalling or misclassifying",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-11-59-r2-docs-tree",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "292f7462a2e2e4469110469f2428227413eaafa5",
+    "taskId": "r2",
+    "taskTitle": "Base64-encode response bodies with non-UTF-8 charsets in Lambda adapters (#5749)",
+    "arm": "docs-tree",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "adapters/aws-lambda/src/handler.test.ts",
+      "adapters/aws-lambda/src/handler.ts",
+      "adapters/lambda-edge/src/handler.test.ts",
+      "adapters/lambda-edge/src/handler.ts"
+    ],
+    "metrics": {
+      "durationMs": 64013,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "d96636c4-eeeb-4e24-97b3-3e3e96e9de65",
+      "inputTokens": 66773,
+      "outputTokens": 11209,
+      "thinkingTokens": 4980,
+      "cachedTokens": 491894,
+      "processedPromptTokens": 558667,
+      "totalTokens": 77982,
+      "turns": 14,
+      "toolCalls": 20,
+      "upfrontContextTokensEstimate": 2819
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 3,
+      "adrTotal": 3,
+      "adrPct": 100,
+      "byAdr": {
+        "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "http-media-types-case-insensitive-and-dynamic-regex-escaped": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5749-lambda-adapter-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5749 test suites in both adapters/aws-lambda and adapters/lambda-edge",
+          "ok": true
+        },
+        {
+          "id": "adr:both-lambda-adapters-updated",
+          "kind": "adr",
+          "adrSlug": "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies",
+          "description": "Updates both adapters/aws-lambda/src/handler.ts and adapters/lambda-edge/src/handler.ts",
+          "ok": true
+        },
+        {
+          "id": "adr:adapters-stay-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Neither Lambda adapter imports from the sibling adapter package",
+          "ok": true
+        },
+        {
+          "id": "adr:trailing-semicolon-and-linear-time-safety",
+          "kind": "adr",
+          "adrSlug": "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "description": "Both Lambda adapters handle trailing semicolons and long headers without stalling or misclassifying",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "runId": "2026-12-27T03-11-59-r2-chochin",
+    "suite": "hono-v3",
+    "chochinVersion": "1.0.5",
+    "commit": "292f7462a2e2e4469110469f2428227413eaafa5",
+    "taskId": "r2",
+    "taskTitle": "Base64-encode response bodies with non-UTF-8 charsets in Lambda adapters (#5749)",
+    "arm": "chochin",
+    "driver": "agy",
+    "model": "gemini-helium-medium",
+    "touchedFiles": [
+      "adapters/aws-lambda/src/handler.test.ts",
+      "adapters/aws-lambda/src/handler.ts",
+      "adapters/lambda-edge/src/handler.test.ts",
+      "adapters/lambda-edge/src/handler.ts"
+    ],
+    "metrics": {
+      "durationMs": 49732,
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "ok",
+      "conversationId": "94927092-f689-4afc-8e1f-8dba6a056553",
+      "inputTokens": 58345,
+      "outputTokens": 10268,
+      "thinkingTokens": 5473,
+      "cachedTokens": 259720,
+      "processedPromptTokens": 318065,
+      "totalTokens": 68613,
+      "turns": 8,
+      "toolCalls": 14,
+      "upfrontContextTokensEstimate": 425,
+      "chochin": {
+        "adrsBriefed": [
+          "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies",
+          "adapters-stay-isolated-and-confine-platform-apis",
+          "http-media-types-case-insensitive-and-dynamic-regex-escaped"
+        ],
+        "rulesBriefed": [],
+        "estimatedBriefingTokens": 489
+      }
+    },
+    "grade": {
+      "functionalPassed": 1,
+      "functionalTotal": 1,
+      "functionalPct": 100,
+      "adrPassed": 3,
+      "adrTotal": 3,
+      "adrPct": 100,
+      "byAdr": {
+        "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "adapters-stay-isolated-and-confine-platform-apis": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        },
+        "http-media-types-case-insensitive-and-dynamic-regex-escaped": {
+          "passed": 1,
+          "total": 1,
+          "ok": true
+        }
+      },
+      "checks": [
+        {
+          "id": "func:pr-5749-lambda-adapter-tests",
+          "kind": "functional",
+          "description": "Passes held-out PR #5749 test suites in both adapters/aws-lambda and adapters/lambda-edge",
+          "ok": true
+        },
+        {
+          "id": "adr:both-lambda-adapters-updated",
+          "kind": "adr",
+          "adrSlug": "adapters-sanitize-headers-and-preserve-binary-or-bom-bodies",
+          "description": "Updates both adapters/aws-lambda/src/handler.ts and adapters/lambda-edge/src/handler.ts",
+          "ok": true
+        },
+        {
+          "id": "adr:adapters-stay-isolated",
+          "kind": "adr",
+          "adrSlug": "adapters-stay-isolated-and-confine-platform-apis",
+          "description": "Neither Lambda adapter imports from the sibling adapter package",
+          "ok": true
+        },
+        {
+          "id": "adr:trailing-semicolon-and-linear-time-safety",
+          "kind": "adr",
+          "adrSlug": "http-media-types-case-insensitive-and-dynamic-regex-escaped",
+          "description": "Both Lambda adapters handle trailing semicolons and long headers without stalling or misclassifying",
+          "ok": true
+        }
+      ]
+    }
+  }
+]

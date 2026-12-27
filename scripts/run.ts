@@ -176,7 +176,7 @@ function verifyChochinHookRoundtrip(
   const lintOk = lintRes.status === 0
 
   const convId = `dryrun-${Date.now()}`
-  const targetFile = path.join(workDir, 'src', 'middleware', 'basic-auth', 'index.ts')
+  const targetFile = path.join(workDir, 'src', 'client', 'client.ts')
   const env = { ...process.env, CHOCHIN_STATE_DIR: stateDir }
 
   const postReadInput = JSON.stringify({
@@ -211,6 +211,9 @@ function verifyChochinHookRoundtrip(
     }
     const msg = out.injectSteps?.[0]?.systemMessage?.systemMessage ?? ''
     for (const m of msg.matchAll(/docs\/chochin\/adr\/([a-z0-9-]+)\.md/g)) {
+      briefedSlugs.push(m[1])
+    }
+    for (const m of msg.matchAll(/^\s{2}([a-z0-9-]+)\s+\[(?:accepted|undecided)\]/gm)) {
       briefedSlugs.push(m[1])
     }
   } catch {

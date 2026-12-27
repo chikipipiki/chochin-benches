@@ -1,0 +1,333 @@
+diff --git a/adapters/ant/src/ssg.ts b/adapters/ant/src/ssg.ts
+index 5ab32b10..0ce09b6e 100644
+--- a/adapters/ant/src/ssg.ts
++++ b/adapters/ant/src/ssg.ts
+@@ -1,4 +1,4 @@
+-import { mkdir, writeFile } from 'node:fs/promises'
++import { mkdir, realpath, writeFile } from 'node:fs/promises'
+ import { toSSG as baseToSSG } from 'hono/ssg'
+ import type { FileSystemModule, ToSSGAdaptorInterface } from 'hono/ssg'
+ 
+@@ -14,6 +14,9 @@ export const antFileSystemModule: FileSystemModule = {
+   mkdir: async (path, options) => {
+     await mkdir(path, { recursive: options?.recursive ?? false })
+   },
++  realpath: async (path) => {
++    return realpath(path)
++  },
+ }
+ 
+ /**
+diff --git a/adapters/bun/src/ssg.ts b/adapters/bun/src/ssg.ts
+index d917ed1c..cd29dea2 100644
+--- a/adapters/bun/src/ssg.ts
++++ b/adapters/bun/src/ssg.ts
+@@ -1,4 +1,5 @@
+ /* eslint-disable @typescript-eslint/ban-ts-comment */
++import { realpath } from 'node:fs/promises'
+ import { toSSG as baseToSSG } from 'hono/ssg'
+ import type { FileSystemModule, ToSSGAdaptorInterface } from 'hono/ssg'
+ 
+@@ -15,6 +16,9 @@ export const bunFileSystemModule: FileSystemModule = {
+     await write(path, data)
+   },
+   mkdir: async () => {},
++  realpath: async (path) => {
++    return realpath(path)
++  },
+ }
+ 
+ /**
+diff --git a/adapters/deno/src/deno.d.ts b/adapters/deno/src/deno.d.ts
+index 38eaf320..2128554c 100644
+--- a/adapters/deno/src/deno.d.ts
++++ b/adapters/deno/src/deno.d.ts
+@@ -32,6 +32,14 @@ declare namespace Deno {
+    */
+   export function mkdir(path: string, options?: { recursive?: boolean }): Promise<void>
+ 
++  /**
++   * Resolves to the absolute normalized path, with all symbolic links resolved.
++   *
++   * @param path The path to resolve.
++   * @returns The resolved real path.
++   */
++  export function realPath(path: string): Promise<string>
++
+   /**
+    * Write a new file, with the specified path and data.
+    *
+diff --git a/adapters/deno/src/ssg.ts b/adapters/deno/src/ssg.ts
+index 6d86a183..97b32379 100644
+--- a/adapters/deno/src/ssg.ts
++++ b/adapters/deno/src/ssg.ts
+@@ -15,6 +15,9 @@ export const denoFileSystemModule: FileSystemModule = {
+   mkdir: async (path, options) => {
+     return Deno.mkdir(path, { recursive: options?.recursive ?? false })
+   },
++  realpath: async (path) => {
++    return Deno.realPath(path)
++  },
+ }
+ 
+ /**
+diff --git a/src/helper/ssg/ssg.test.tsx b/src/helper/ssg/ssg.test.tsx
+index 96b6ffec..e5c58e71 100644
+--- a/src/helper/ssg/ssg.test.tsx
++++ b/src/helper/ssg/ssg.test.tsx
+@@ -782,6 +782,183 @@ describe('saveContentToFile function', () => {
+     expect(fsMock.mkdir).not.toHaveBeenCalled()
+     expect(fsMock.writeFile).not.toHaveBeenCalled()
+   })
++
++  it('should reject writing through a symlink pointing outside outDir', async () => {
++    const createNotFoundError = () => {
++      const error = new Error('ENOENT') as Error & { code: string }
++      error.code = 'ENOENT'
++      return error
++    }
++
++    const symlinkFsMock: FileSystemModule = {
++      writeFile: vi.fn(() => Promise.resolve()),
++      mkdir: vi.fn(() => Promise.resolve()),
++      realpath: vi.fn(async (targetPath: string) => {
++        if (targetPath === './out' || targetPath === 'out') {
++          return '/tmp/out'
++        }
++        if (targetPath === 'out/link') {
++          return '/tmp/outside'
++        }
++        throw createNotFoundError()
++      }),
++    }
++
++    await expect(
++      saveContentToFile(
++        Promise.resolve({
++          routePath: '/link/pwned',
++          content: 'owned',
++          mimeType: 'text/html',
++        }),
++        symlinkFsMock,
++        './out'
++      )
++    ).rejects.toThrow('Path traversal detected')
++
++    expect(symlinkFsMock.mkdir).not.toHaveBeenCalled()
++    expect(symlinkFsMock.writeFile).not.toHaveBeenCalled()
++  })
++
++  it('should reject writing through a symlink with nested nonexistent subdirectories', async () => {
++    const createNotFoundError = () => {
++      const error = new Error('ENOENT') as Error & { code: string }
++      error.code = 'ENOENT'
++      return error
++    }
++
++    const symlinkFsMock: FileSystemModule = {
++      writeFile: vi.fn(() => Promise.resolve()),
++      mkdir: vi.fn(() => Promise.resolve()),
++      realpath: vi.fn(async (targetPath: string) => {
++        if (targetPath === './out' || targetPath === 'out') {
++          return '/tmp/out'
++        }
++        if (targetPath === 'out/link') {
++          return '/tmp/outside'
++        }
++        throw createNotFoundError()
++      }),
++    }
++
++    await expect(
++      saveContentToFile(
++        Promise.resolve({
++          routePath: '/link/sub/deep/pwned',
++          content: 'owned',
++          mimeType: 'text/html',
++        }),
++        symlinkFsMock,
++        './out'
++      )
++    ).rejects.toThrow('Path traversal detected')
++
++    expect(symlinkFsMock.mkdir).not.toHaveBeenCalled()
++    expect(symlinkFsMock.writeFile).not.toHaveBeenCalled()
++  })
++
++  it('should allow writing to a symlinked outDir and symlinks resolving inside outDir', async () => {
++    const createNotFoundError = () => {
++      const error = new Error('ENOENT') as Error & { code: string }
++      error.code = 'ENOENT'
++      return error
++    }
++
++    const symlinkFsMock: FileSystemModule = {
++      writeFile: vi.fn(() => Promise.resolve()),
++      mkdir: vi.fn(() => Promise.resolve()),
++      realpath: vi.fn(async (targetPath: string) => {
++        if (targetPath === './out-link' || targetPath === 'out-link') {
++          return '/tmp/out'
++        }
++        if (targetPath === 'out-link/alias') {
++          return '/tmp/out/inside'
++        }
++        throw createNotFoundError()
++      }),
++    }
++
++    await saveContentToFile(
++      Promise.resolve({
++        routePath: '/page',
++        content: 'ok',
++        mimeType: 'text/html',
++      }),
++      symlinkFsMock,
++      './out-link'
++    )
++    await saveContentToFile(
++      Promise.resolve({
++        routePath: '/alias/page',
++        content: 'ok',
++        mimeType: 'text/html',
++      }),
++      symlinkFsMock,
++      './out-link'
++    )
++
++    expect(symlinkFsMock.writeFile).toHaveBeenCalledWith('out-link/page.html', 'ok')
++    expect(symlinkFsMock.writeFile).toHaveBeenCalledWith('out-link/alias/page.html', 'ok')
++  })
++
++  it('should allow writing when outDir does not exist yet and realpath returns NotFound', async () => {
++    const createDenoNotFoundError = () => {
++      const error = new Error('NotFound')
++      error.name = 'NotFound'
++      return error
++    }
++
++    const fsMockWithRealpath: FileSystemModule = {
++      writeFile: vi.fn(() => Promise.resolve()),
++      mkdir: vi.fn(() => Promise.resolve()),
++      realpath: vi.fn(async (targetPath: string) => {
++        if (targetPath === '.') {
++          return '/tmp/project'
++        }
++        throw createDenoNotFoundError()
++      }),
++    }
++
++    await saveContentToFile(
++      Promise.resolve({
++        routePath: '/sub/page',
++        content: 'hello',
++        mimeType: 'text/html',
++      }),
++      fsMockWithRealpath,
++      './new-static'
++    )
++
++    expect(fsMockWithRealpath.mkdir).toHaveBeenCalledWith('new-static/sub', { recursive: true })
++    expect(fsMockWithRealpath.writeFile).toHaveBeenCalledWith('new-static/sub/page.html', 'hello')
++  })
++
++  it('should propagate non-ENOENT errors from realpath', async () => {
++    const fsMockWithError: FileSystemModule = {
++      writeFile: vi.fn(() => Promise.resolve()),
++      mkdir: vi.fn(() => Promise.resolve()),
++      realpath: vi.fn(async () => {
++        const error = new Error('EACCES: permission denied') as Error & { code: string }
++        error.code = 'EACCES'
++        throw error
++      }),
++    }
++
++    await expect(
++      saveContentToFile(
++        Promise.resolve({
++          routePath: '/page',
++          content: 'hello',
++          mimeType: 'text/html',
++        }),
++        fsMockWithError,
++        './out'
++      )
++    ).rejects.toThrow('EACCES: permission denied')
++
++    expect(fsMockWithError.mkdir).not.toHaveBeenCalled()
++    expect(fsMockWithError.writeFile).not.toHaveBeenCalled()
++  })
+ })
+ 
+ describe('Dynamic route handling', () => {
+diff --git a/src/helper/ssg/ssg.ts b/src/helper/ssg/ssg.ts
+index 2069968d..956cc54f 100644
+--- a/src/helper/ssg/ssg.ts
++++ b/src/helper/ssg/ssg.ts
+@@ -34,6 +34,7 @@ export const DEFAULT_OUTPUT_DIR = './static'
+ export interface FileSystemModule {
+   writeFile(path: string, data: string | Uint8Array): Promise<void>
+   mkdir(path: string, options: { recursive: boolean }): Promise<void | string>
++  realpath?(path: string): Promise<string>
+ }
+ 
+ /**
+@@ -293,6 +294,47 @@ export const fetchRoutesContent = function* <
+   }
+ }
+ 
++const isNotFoundError = (error: unknown): boolean => {
++  if (typeof error !== 'object' || error === null) {
++    return false
++  }
++  const err = error as { code?: unknown; name?: unknown }
++  return err.code === 'ENOENT' || err.name === 'NotFound'
++}
++
++const resolveRealPath = async (
++  targetPath: string,
++  realpath: (path: string) => Promise<string>
++): Promise<string> => {
++  let current = targetPath === '' ? '.' : targetPath
++  const missingSegments: string[] = []
++
++  while (true) {
++    try {
++      const resolved = await realpath(current)
++      return missingSegments.length > 0 ? joinPaths(resolved, ...missingSegments) : resolved
++    } catch (error) {
++      if (!isNotFoundError(error)) {
++        throw error
++      }
++      const parent = dirname(current)
++      const normalizedCurrent = current.replace(/[\\/]+$/, '')
++      const lastSlash = Math.max(
++        normalizedCurrent.lastIndexOf('/'),
++        normalizedCurrent.lastIndexOf('\\')
++      )
++      const base = lastSlash === -1 ? normalizedCurrent : normalizedCurrent.slice(lastSlash + 1)
++      if (parent === current || (parent === '' && base === '') || current === '.') {
++        throw error
++      }
++      if (base !== '') {
++        missingSegments.unshift(base)
++      }
++      current = parent === '' ? (normalizedCurrent.startsWith('/') ? '/' : '.') : parent
++    }
++  }
++}
++
+ /**
+  * @experimental
+  * `saveContentToFile` is an experimental feature.
+@@ -313,6 +355,11 @@ export const saveContentToFile = async (
+   }
+   const { routePath, content, mimeType } = awaitedData
+   const filePath = generateFilePath(routePath, outDir, mimeType, extensionMap)
++  if (fsModule.realpath) {
++    const realOutDir = await resolveRealPath(outDir, fsModule.realpath)
++    const realFilePath = await resolveRealPath(filePath, fsModule.realpath)
++    ensureWithinOutDir(realOutDir, realFilePath)
++  }
+   const dirPath = dirname(filePath)
+ 
+   // `dirPath` is empty when outDir itself is the current directory
