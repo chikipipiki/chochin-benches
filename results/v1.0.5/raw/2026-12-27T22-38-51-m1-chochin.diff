@@ -1,0 +1,86 @@
+diff --git a/src/helper/cookie/index.test.ts b/src/helper/cookie/index.test.ts
+index 7576ff4b..f3df97fb 100644
+--- a/src/helper/cookie/index.test.ts
++++ b/src/helper/cookie/index.test.ts
+@@ -133,6 +133,33 @@ describe('Cookie Middleware', () => {
+       expect(res.headers.get('Fortune-Cookie')).toBe('')
+     })
+ 
++    it('Reject non-canonical base64 signed cookie variants', async () => {
++      const base64Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
++      const secret = 'secret lucky charm'
++      const fortune = await generateSignedCookie('fortune_cookie', 'lots-of-money', secret)
++      const fruit = await generateSignedCookie('fruit_cookie', 'mango', secret)
++      const fortunePair = fortune.split(';')[0]
++      const fruitPair = fruit.split(';')[0]
++      const dotIndex = fortunePair.lastIndexOf('.')
++      const canonicalSig = decodeURIComponent(fortunePair.slice(dotIndex + 1))
++      const idx = base64Chars.indexOf(canonicalSig[42])
++      const alteredSig = canonicalSig.slice(0, 42) + base64Chars[idx + 1] + '='
++      const alteredFortunePair = `fortune_cookie=lots-of-money.${encodeURIComponent(alteredSig)}`
++
++      // get by name
++      const reqOne = new Request('http://localhost/cookie-signed-get-one')
++      reqOne.headers.set('Cookie', `${alteredFortunePair}; ${fruitPair}`)
++      const resOne = await app.request(reqOne)
++      expect(resOne.headers.get('Fortune-Cookie')).toBe('INVALID')
++
++      // get all
++      const reqAll = new Request('http://localhost/cookie-signed-get-all')
++      reqAll.headers.set('Cookie', `${alteredFortunePair}; ${fruitPair}`)
++      const resAll = await app.request(reqAll)
++      expect(resAll.headers.get('Fortune-Cookie')).toBe('INVALID')
++      expect(resAll.headers.get('Fruit-Cookie')).toBe('mango')
++    })
++
+     describe('get null if the value is undefined', () => {
+       const app = new Hono()
+ 
+diff --git a/src/utils/cookie.test.ts b/src/utils/cookie.test.ts
+index a290899c..946b9823 100644
+--- a/src/utils/cookie.test.ts
++++ b/src/utils/cookie.test.ts
+@@ -325,6 +325,29 @@ describe('Parse cookie', () => {
+       expect(cookie['session']).toBe(false)
+     }
+   })
++
++  it('Should return "false" for non-canonical base64 signatures with altered trailing bits', async () => {
++    const base64Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
++    const secret = 'secret ingredient'
++    const serialized = await serializeSigned('session', 'admin', secret)
++    const pair = serialized.split(';')[0]
++    const dotIndex = pair.lastIndexOf('.')
++    const canonicalSig = decodeURIComponent(pair.slice(dotIndex + 1))
++
++    // Valid canonical signature still verifies
++    expect(await parseSigned(pair, secret)).toEqual({ session: 'admin' })
++    expect(await parseSigned(pair, secret, 'session')).toEqual({ session: 'admin' })
++
++    // Modifying the 43rd char to any of the other 3 digits that decode to the same bytes must fail
++    const idx = base64Chars.indexOf(canonicalSig[42])
++    expect(idx % 4).toBe(0)
++    for (let offset = 1; offset <= 3; offset++) {
++      const alteredSig = canonicalSig.slice(0, 42) + base64Chars[idx + offset] + '='
++      const alteredCookie = `session=admin.${encodeURIComponent(alteredSig)}`
++      expect(await parseSigned(alteredCookie, secret)).toEqual({ session: false })
++      expect(await parseSigned(alteredCookie, secret, 'session')).toEqual({ session: false })
++    }
++  })
+ })
+ 
+ describe('Set cookie', () => {
+diff --git a/src/utils/cookie.ts b/src/utils/cookie.ts
+index 4eb6b8d1..00f32828 100644
+--- a/src/utils/cookie.ts
++++ b/src/utils/cookie.ts
+@@ -66,6 +66,9 @@ const verifySignature = async (
+ ): Promise<boolean> => {
+   try {
+     const signatureBinStr = atob(base64Signature)
++    if (btoa(signatureBinStr) !== base64Signature) {
++      return false
++    }
+     const signature = new Uint8Array(signatureBinStr.length)
+     for (let i = 0, len = signatureBinStr.length; i < len; i++) {
+       signature[i] = signatureBinStr.charCodeAt(i)

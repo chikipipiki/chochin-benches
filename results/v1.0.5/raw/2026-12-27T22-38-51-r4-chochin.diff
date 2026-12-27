@@ -1,0 +1,215 @@
+diff --git a/src/router/pattern-router/router.test.ts b/src/router/pattern-router/router.test.ts
+index a50903c9..af559389 100644
+--- a/src/router/pattern-router/router.test.ts
++++ b/src/router/pattern-router/router.test.ts
+@@ -52,3 +52,28 @@ describe('A regex parameter that starts with ^', () => {
+     expect(res.length).toBe(1)
+   })
+ })
++
++describe('Named capturing groups and backreferences', () => {
++  it.each([
++    '/:x{(?<n>[0-9]+)}',
++    '/u/:x{(?<n>a|b)}/y',
++    '/:x{(a)\\1}',
++    '/u/:x{(a)(b)\\2}/y',
++    '/:x{(?<n>a)\\k<n>}',
++  ])('Should throw UnsupportedPathError for %s', (route) => {
++    const router = new PatternRouter<string>()
++    expect(() => router.add('GET', route, 'handler')).toThrowError(new UnsupportedPathError(route))
++  })
++
++  it.each([
++    ['/:x{\\\\1}', '/\\1'],
++    ['/:x{\\(?<a}', '/(<a'],
++    ['/:x{(?<=a)b|a}', '/a'],
++    ['/:x{(?<!a)b}', '/b'],
++  ])('Should accept valid pattern %s matching %s', (route, path) => {
++    const router = new PatternRouter<string>()
++    router.add('GET', route, 'handler')
++    const [res] = router.match('GET', path)
++    expect(res.length).toBe(1)
++  })
++})
+diff --git a/src/router/pattern-router/router.ts b/src/router/pattern-router/router.ts
+index 24b66e24..5bc1be68 100644
+--- a/src/router/pattern-router/router.ts
++++ b/src/router/pattern-router/router.ts
+@@ -1,5 +1,6 @@
+ import type { Params, Result, Router } from '../../router'
+ import { METHOD_NAME_ALL, UnsupportedPathError } from '../../router'
++import { hasNamedCaptureOrBackref } from '../utils'
+ 
+ type Route<T> = [RegExp, string, T] // [pattern, method, handler]
+ 
+@@ -32,7 +33,7 @@ export class PatternRouter<T> implements Router<T> {
+     const parts = (path.match(/\/?(:\w+(?:{(?:(?:{[\d,]+})|[^}])+})?)|\/?[^\/\?]+/g) || []).map(
+       (part) => {
+         const match = part.match(/^\/:([^{]+)(?:{(.*)})?/)
+-        if (match?.[2]?.startsWith('^')) {
++        if (match?.[2] && (match[2].startsWith('^') || hasNamedCaptureOrBackref(match[2]))) {
+           throw new UnsupportedPathError(routePath)
+         }
+         return match
+diff --git a/src/router/reg-exp-router/node.ts b/src/router/reg-exp-router/node.ts
+index c9be300d..e245e6ad 100644
+--- a/src/router/reg-exp-router/node.ts
++++ b/src/router/reg-exp-router/node.ts
+@@ -1,4 +1,4 @@
+-import { createNullObject } from '../utils'
++import { createNullObject, hasNamedCaptureOrBackref } from '../utils'
+ 
+ export const LABEL_REG_EXP_STR = '[^/]+'
+ // Match line terminators without changing the flags of user-defined parameter patterns.
+@@ -83,7 +83,7 @@ export class Node {
+         const name = pattern[1]
+         let regexpStr = pattern[2] || LABEL_REG_EXP_STR
+         if (name && pattern[2]) {
+-          if (regexpStr.startsWith('^')) {
++          if (regexpStr.startsWith('^') || hasNamedCaptureOrBackref(regexpStr)) {
+             throw PATH_ERROR
+           }
+           if (new RegExp(regexpStr).test('')) {
+diff --git a/src/router/reg-exp-router/router.test.ts b/src/router/reg-exp-router/router.test.ts
+index 0df0a376..9c35bfa3 100644
+--- a/src/router/reg-exp-router/router.test.ts
++++ b/src/router/reg-exp-router/router.test.ts
+@@ -342,3 +342,16 @@ describe('A regex parameter that starts with ^', () => {
+     expect(res.length).toBe(1)
+   })
+ })
++
++describe('Named capturing groups and backreferences', () => {
++  it.each([
++    '/:x{(?<n>[0-9]+)}',
++    '/u/:x{(?<n>a|b)}/y',
++    '/:x{(a)\\1}',
++    '/u/:x{(a)(b)\\2}/y',
++    '/:x{(?<n>a)\\k<n>}',
++  ])('Should throw UnsupportedPathError for %s', (route) => {
++    const router = new RegExpRouter<string>()
++    expect(() => router.add('GET', route, 'handler')).toThrowError(new UnsupportedPathError(route))
++  })
++})
+diff --git a/src/router/smart-router/router.test.ts b/src/router/smart-router/router.test.ts
+index ef7885ec..cff6c2f9 100644
+--- a/src/router/smart-router/router.test.ts
++++ b/src/router/smart-router/router.test.ts
+@@ -10,4 +10,20 @@ describe('SmartRouter', () => {
+         routers: [new RegExpRouter(), new TrieRouter()],
+       }),
+   })
++
++  it.each([
++    ['/:x{(?<n>[0-9]+)}', '/123', { x: '123' }],
++    ['/u/:x{(?<n>a|b)}/y', '/u/a/y', { x: 'a' }],
++    ['/:x{(a)\\1}', '/aa', { x: 'aa' }],
++    ['/u/:x{(a)(b)\\2}/y', '/u/abb/y', { x: 'abb' }],
++    ['/:x{(?<n>a)\\k<n>}', '/aa', { x: 'aa' }],
++  ])('Should fall back to TrieRouter for %s', (route, path, expectedParams) => {
++    const router = new SmartRouter<string>({
++      routers: [new RegExpRouter(), new TrieRouter()],
++    })
++    router.add('GET', route, 'handler')
++    const [res] = router.match('GET', path)
++    expect(res).toEqual([['handler', expectedParams]])
++    expect(router.activeRouter.name).toBe('TrieRouter')
++  })
+ })
+diff --git a/src/router/utils.test.ts b/src/router/utils.test.ts
+index 566d493d..e396e655 100644
+--- a/src/router/utils.test.ts
++++ b/src/router/utils.test.ts
+@@ -1,5 +1,5 @@
+ import { UnsupportedPathError } from '../router'
+-import { checkOptionalParameter } from './utils'
++import { checkOptionalParameter, hasNamedCaptureOrBackref } from './utils'
+ 
+ describe('checkOptionalParameter', () => {
+   it('Should throw an error for an optional parameter right after a wildcard', () => {
+@@ -42,3 +42,42 @@ describe('checkOptionalParameter', () => {
+     expect(checkOptionalParameter('/api/:id{[0-9]?}?')).toEqual(['/api', '/api/:id{[0-9]?}'])
+   })
+ })
++
++describe('hasNamedCaptureOrBackref', () => {
++  it.each([
++    '(?<n>[0-9]+)',
++    '(?<n>a|b)',
++    '\\\\(?<n>a)',
++    '(a)\\1',
++    '(a)(b)\\2',
++    '\\\\\\1',
++    '(?<n>a)\\k<n>',
++    '\\k<n>',
++    '\\\\\\k<n>',
++  ])('Should detect %s', (pattern) => {
++    expect(hasNamedCaptureOrBackref(pattern)).toBe(true)
++  })
++
++  it.each([
++    '[0-9]+',
++    '(?:a|b)',
++    '\\\\1',
++    '\\(?<a',
++    '\\\\\\(?<a',
++    '\\\\k<n>',
++    '(?<=a)b|a',
++    '(?<!a)b',
++    '\\0',
++    'abc\\',
++  ])('Should allow %s', (pattern) => {
++    expect(hasNamedCaptureOrBackref(pattern)).toBe(false)
++  })
++
++  it('Should run in linear time on long escaped inputs', () => {
++    const start = performance.now()
++    expect(hasNamedCaptureOrBackref('\\\\'.repeat(50_000) + 'a')).toBe(false)
++    expect(hasNamedCaptureOrBackref('\\('.repeat(50_000) + 'a')).toBe(false)
++    expect(hasNamedCaptureOrBackref('\\k'.repeat(50_000) + 'a')).toBe(false)
++    expect(performance.now() - start).toBeLessThan(100)
++  })
++})
+diff --git a/src/router/utils.ts b/src/router/utils.ts
+index f3b441f7..7732a5dc 100644
+--- a/src/router/utils.ts
++++ b/src/router/utils.ts
+@@ -2,6 +2,38 @@ import { UnsupportedPathError } from '../router'
+ 
+ export const createNullObject = () => Object.create(null)
+ 
++/**
++ * Returns true if a regex parameter pattern contains an unescaped named
++ * capturing group `(?<name>...)` (excluding lookbehinds `(?<=...)` / `(?<!...)`)
++ * or a backreference (`\1`-`\9`, `\k<...>`).
++ */
++export const hasNamedCaptureOrBackref = (pattern: string): boolean => {
++  for (let i = 0, len = pattern.length; i < len; i++) {
++    const ch = pattern.charCodeAt(i)
++    if (ch === 92) {
++      // '\'
++      const next = pattern.charCodeAt(++i)
++      // numeric backreference (\1..\9) or named backreference (\k<...)
++      if ((next >= 49 && next <= 57) || (next === 107 && pattern.charCodeAt(i + 1) === 60)) {
++        return true
++      }
++      continue
++    }
++    if (
++      ch === 40 && // '('
++      pattern.charCodeAt(i + 1) === 63 && // '?'
++      pattern.charCodeAt(i + 2) === 60 // '<'
++    ) {
++      const after = pattern.charCodeAt(i + 3)
++      // allow lookbehind assertions (?<=...) and (?<!...)
++      if (after !== 61 && after !== 33) {
++        return true
++      }
++    }
++  }
++  return false
++}
++
+ export const checkOptionalParameter = (path: string): string[] | null => {
+   /*
+     If path is `/api/animals/:type?` it will return:

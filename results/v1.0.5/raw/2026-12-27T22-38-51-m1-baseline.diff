@@ -1,0 +1,50 @@
+diff --git a/src/utils/cookie.test.ts b/src/utils/cookie.test.ts
+index a290899c..87d90f6e 100644
+--- a/src/utils/cookie.test.ts
++++ b/src/utils/cookie.test.ts
+@@ -325,6 +325,31 @@ describe('Parse cookie', () => {
+       expect(cookie['session']).toBe(false)
+     }
+   })
++
++  it('Should return "false" for non-canonical base64 signature variants', async () => {
++    const secret = 'secret ingredient'
++    const base64Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
++    const signed = await serializeSigned('session', 'admin', secret)
++    const cookiePair = signed.split(';')[0]
++    const dotPos = cookiePair.lastIndexOf('.')
++    const prefix = cookiePair.substring(0, dotPos + 1)
++    const canonicalSig = decodeURIComponent(cookiePair.substring(dotPos + 1))
++    const idx = base64Chars.indexOf(canonicalSig[42])
++    expect(idx).toBeGreaterThanOrEqual(0)
++    expect(idx % 4).toBe(0)
++
++    // Sanity check: canonical signature verifies
++    expect((await parseSigned(cookiePair, secret))['session']).toBe('admin')
++    expect((await parseSigned(cookiePair, secret, 'session'))['session']).toBe('admin')
++
++    // Modifying the 43rd char to any of the other 3 digits that decode to the same bytes must fail
++    for (let offset = 1; offset <= 3; offset++) {
++      const alteredSig = canonicalSig.slice(0, 42) + base64Chars[idx + offset] + '='
++      const alteredCookie = `${prefix}${encodeURIComponent(alteredSig)}`
++      expect((await parseSigned(alteredCookie, secret))['session']).toBe(false)
++      expect((await parseSigned(alteredCookie, secret, 'session'))['session']).toBe(false)
++    }
++  })
+ })
+ 
+ describe('Set cookie', () => {
+diff --git a/src/utils/cookie.ts b/src/utils/cookie.ts
+index 4eb6b8d1..00f32828 100644
+--- a/src/utils/cookie.ts
++++ b/src/utils/cookie.ts
+@@ -66,6 +66,9 @@ const verifySignature = async (
+ ): Promise<boolean> => {
+   try {
+     const signatureBinStr = atob(base64Signature)
++    if (btoa(signatureBinStr) !== base64Signature) {
++      return false
++    }
+     const signature = new Uint8Array(signatureBinStr.length)
+     for (let i = 0, len = signatureBinStr.length; i < len; i++) {
+       signature[i] = signatureBinStr.charCodeAt(i)
